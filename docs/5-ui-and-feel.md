@@ -14,6 +14,7 @@
    The turning knob sits clear of the tool, on the side with room, so the finger does not cover what it turns.
 4. **Say no gently.** A spot that is not allowed turns the tool red while dragging. Letting go returns it to where it was.
 5. **Start playing at once.** No menus, sign-ups or permission questions before the first drop. ([Games][g])
+   A new player lands in level 1. The menu greets everyone who has won something.
 6. **Show and hide with context.** ([Game controls][gc]) This is Apple's version of our "nothing without a purpose".
 7. **Buttons react visibly, audibly and by touch.** ([Game controls][gc])
 8. **Never by colour, sound or vibration alone.** ([Accessibility][a])
@@ -26,13 +27,31 @@
 How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 *Not built yet:* a still view of the whole machine for Reduce Motion. For now only the opening slide is left out.
 
-## Moving between levels
+## The menu
 
-- After a win the big button goes to the next level, and "Try again" sits beside it for anyone chasing stars.
-- Any win opens the next level. Stars never lock anything.
-- Small arrows beside the title lead to levels already reached. They are hidden when there is nowhere to go.
-- After 5 misses the arrow to the next level appears, so nobody is stuck for good.
-- The game opens on the level you left. Hints stop once a level has been won.
+- Levels are grouped by chapter. Each one is a small picture of its machine, with its stars below.
+- A chapter shows how many levels are won and how many stars are collected.
+- The level to play next has a red frame, and the big button at the bottom, under the thumb, starts it.
+- Locked levels show a padlock and a number, so there is always something ahead.
+- Any win opens the next level, with any number of stars. The challenge is in the stars, never in getting through:
+  Cut the Rope found that people who got stuck left ([Game design](3-game-design.md)).
+- *Known risk:* there is no way past a level that a player cannot solve. An earlier version opened the next one after 5 misses.
+  The best repair is a hint that shows where one tool goes. *Not built yet.*
+- The pictures come from the real game: run `scripts/level-pictures.mjs` after changing a level. A test complains when they are old.
+
+## Inside a level
+
+The header holds the menu button, the name and the stars. There are no arrows to other levels.
+Going back by a swipe from the edge is off, because players drag tools there.
+
+## The party after a win
+
+- The ball lands first. The window comes 0.7 seconds later, so nobody misses the catch.
+- The stars pop in one by one, each with its bell, and confetti flies. More stars, more confetti.
+- "Next level" is the biggest button. "Replay" and "Menu" sit below it.
+- With a star missing, one short line says how many are left. With all three it is a cheer.
+- The last level of a chapter says so and names the next chapter.
+- With Reduce Motion on there is no confetti and the stars are simply there.
 
 ## How it feels
 
@@ -47,6 +66,7 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 | Domino or marble knocks | | Tiny glass click, never more than about 20 a second | |
 | Star | Pops and fills in at the top | Brass bell | Sharp tap |
 | Catch | Basket dips, brass sparks | Rising chime | Success |
+| Party | Stars pop in one by one, confetti | A bell for each star | Sharp taps |
 | Miss | Ball returns, ghost trail stays | Soft thud | Soft tap |
 
 Sound follows the iPhone's silent switch and does not stop the player's own music.

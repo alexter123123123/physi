@@ -1,7 +1,7 @@
 # Physi
 
 Read `docs/README.md` before adding a tool, a level or a screen. Stay on Expo SDK 58 until Expo Go on the App Store moves on.
-The game is one screen, so there is no router yet.
+Two screens: the menu (`src/app/index.tsx`) and a level (`src/app/level/[number].tsx`).
 
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 

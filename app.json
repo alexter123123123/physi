@@ -2,6 +2,7 @@
   "expo": {
     "name": "Physi",
     "slug": "physi",
+    "scheme": "physi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -29,7 +30,8 @@
         }
       ],
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      "expo-router"
     ],
     "backgroundColor": "#e9e4d4"
   }

@@ -31,7 +31,6 @@ export function layoutFor(width: number, height: number, insets: { top: number; 
     trayScale: three ? 0.62 : 0.82,
     /** Sits under the stars, over the board. Levels keep that corner free. */
     ghost: { x: BOARD.width - 40, y: headerY + 52 },
-    again: { x: 196, y: mid },
   };
 }
 

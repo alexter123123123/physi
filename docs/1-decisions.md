@@ -30,6 +30,9 @@ Out of three drawn options (one busy screen, a tall workshop, a big board with p
 After the first big machine: go ahead with the rest of chapter 2. That machine moved from level 13
 to level 21, because easier levels now lead up to it.
 
+After chapter 2, the same day: a menu with the levels grouped by chapter and their stars, the next level opens only after a win,
+a party window after every win, and no arrows between levels in the header. See [Screens, touch and feel](5-ui-and-feel.md).
+
 ## House rule: nothing without a purpose
 
 The first drawing showed a plank in the tray that level 1 never needed. It was rightly questioned. So:

@@ -45,7 +45,6 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
   const [phase, setPhase] = useState<Phase>('edit');
   const [stars, setStars] = useState<boolean[]>(() => level.stars.map(() => false));
   const [trail, setTrail] = useState<Point[] | null>(null);
-  const [misses, setMisses] = useState(0);
   const frame = useRef(0);
   const putBack = useRef<() => void>(() => {});
 
@@ -235,7 +234,6 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
           setPhase('won');
         } else if (sim.result === 'miss' && after > 0.55) {
           setTrail(dots);
-          setMisses((n) => n + 1);
           reset();
           if (chain) {
             const spot = sim.stoppedAt;
@@ -252,5 +250,5 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  return { phase, stars, trail, misses, stop, mark, ball, scene, sag, burst, dip, start, reset };
+  return { phase, stars, trail, stop, mark, ball, scene, sag, burst, dip, start, reset };
 }

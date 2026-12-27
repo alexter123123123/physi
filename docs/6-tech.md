@@ -32,7 +32,8 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 | --- | --- |
 | `src/game` | Physics, sizes, placement rules |
 | `src/levels` | One file per chapter |
-| `src/ui` | Screen, art, sound, touch |
+| `src/app` | The two screens, by Expo Router: the menu and a level |
+| `src/ui` | What the screens show: art, sound, touch |
 | `scripts` | Level checker, sound maker |
 
 [db]: https://expo.dev/blog/doodle-brawl-drawn-in-code

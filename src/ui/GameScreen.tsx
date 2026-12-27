@@ -22,6 +22,7 @@ import { useCamera } from './useCamera';
 import { useRun, type Phase } from './useRun';
 import { useSetting } from './useSetting';
 import { basketHidden, KNOB_DISTANCE, MARKER, useTools, type ToolState } from './useTools';
+import { WinCard } from './WinCard';
 
 const rad = (deg: number) => {
   'worklet';
@@ -30,22 +31,17 @@ const rad = (deg: number) => {
 
 const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Iron ball', fan: 'Fan', balloon: 'Balloon' };
 
-/** After this many misses a player may move on, so nobody gets stuck for good. */
-const SKIP_AFTER = 5;
-
 type Props = {
   level: Level;
   /** Won before, so there is nothing left to teach. */
   done: boolean;
   onWon: (level: number, stars: number) => void;
-  /** Left out when there is no level that way. */
-  onBack?: () => void;
+  onMenu: () => void;
+  /** Left out in the last level. */
   onNext?: () => void;
-  /** The next level has been reached before. */
-  nextOpen: boolean;
 };
 
-export function GameScreen({ level, done, onWon, onBack, onNext, nextOpen }: Props) {
+export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const L = useMemo(
@@ -77,14 +73,10 @@ export function GameScreen({ level, done, onWon, onBack, onNext, nextOpen }: Pro
   useEffect(() => {
     if (won) onWon(level.number, got);
   }, [got, level.number, onWon, won]);
-  const next = won ? onNext : undefined;
   const onPlay = () => {
-    if (next) next();
-    else if (phase === 'edit') run.start(placed, tools);
+    if (phase === 'edit') run.start(placed, tools);
     else run.reset();
   };
-  const all = got === level.stars.length;
-  const skip = nextOpen || run.misses >= SKIP_AFTER;
 
   const windy = !!level.fans || level.tools.some((t) => t.kind === 'fan');
   const flow = useFlow(windy);
@@ -166,28 +158,28 @@ export function GameScreen({ level, done, onWon, onBack, onNext, nextOpen }: Pro
               <Bench L={L} />
               {tall && <HeaderBand L={L} />}
               {tall && <BasketMarker shown={marker} />}
-              {!won && L.slots.map((s) => <Slot key={s.x} {...s} />)}
-              {!won && tools.map((t) => (isOn(t) && !isCarried(t) ? null : sprite(t, isOn(t), true)))}
+              {L.slots.map((s) => <Slot key={s.x} {...s} />)}
+              {tools.map((t) => (isOn(t) && !isCarried(t) ? null : sprite(t, isOn(t), true)))}
               {demo && !touched && phase === 'edit' && <Demo from={homes[0]} to={demo} />}
               {level.stars.map((_, i) => (
                 <Group key={i} transform={[{ translateX: BOARD.width - 84 + i * 30 }, { translateY: L.headerY }]}>
                   <StarShape size={11} outline={run.stars[i] ? undefined : C.ink} />
                 </Group>
               ))}
-              <PlayButton L={L} icon={next ? 'next' : phase} pressed={pressed} nudge={!!demo && phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
+              <PlayButton L={L} icon={phase} pressed={pressed} nudge={!!demo && phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
               {run.trail && !won && <GhostIcon {...L.ghost} on={ghostOn} />}
-              {next && <AgainIcon {...L.again} />}
             </Group>
           </Canvas>
         </View>
       </GestureDetector>
 
-      <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: onBack ? 4 : 20, right: 130 }]}>
-        {onBack && <NavArrow label="Previous level" text="‹" onPress={onBack} />}
+      <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: 4, right: 130 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="All levels" onPress={onMenu} style={styles.menu}>
+          {[0, 1, 2, 3].map((i) => <View key={i} style={styles.square} />)}
+        </Pressable>
         <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
           {level.number}. {level.name}
         </Text>
-        {onNext && skip && !won && <NavArrow label="Next level" text="›" onPress={onNext} />}
       </View>
       <View
         accessible
@@ -196,7 +188,7 @@ export function GameScreen({ level, done, onWon, onBack, onNext, nextOpen }: Pro
         style={[styles.header, { top: insets.top, right: 16, width: 100 }]}
       />
 
-      {!won && tools.map((t, i) => {
+      {tools.map((t, i) => {
         const s = L.slots[i];
         const away = held?.id === t.id || placed.some((p) => p.id === t.id);
         return (
@@ -211,17 +203,6 @@ export function GameScreen({ level, done, onWon, onBack, onNext, nextOpen }: Pro
         );
       })}
 
-      {won && (
-        <View pointerEvents="none" style={[styles.result, px(24, L.slots[0].y), { height: L.slots[0].h * L.scale, width: (next ? 130 : L.play.x - L.play.r - 40) * L.scale }]}>
-          <Text style={[styles.resultTitle, { fontSize: (next ? 20 : 24) * L.scale }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>In the basket!</Text>
-          <Text style={[styles.resultText, { fontSize: 15 * L.scale, lineHeight: 20 * L.scale }]} maxFontSizeMultiplier={1.2}>
-            {next
-              ? all ? 'All 3 stars!' : `${got} of ${level.stars.length} stars`
-              : `${all ? 'All 3' : `${got} of ${level.stars.length}`} stars. That was the last level so far.`}
-          </Text>
-        </View>
-      )}
-
       {run.trail && !won && (
         <Pressable
           accessibilityRole="switch"
@@ -234,34 +215,16 @@ export function GameScreen({ level, done, onWon, onBack, onNext, nextOpen }: Pro
         </Pressable>
       )}
 
-      {next && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Try again"
-          onPress={run.reset}
-          style={[styles.ghost, px(L.again.x - 40, L.again.y - 43), { width: 80 * L.scale, height: 86 * L.scale }]}
-        >
-          <Text style={[styles.ghostLabel, { fontSize: 14 * L.scale }]} maxFontSizeMultiplier={1.2}>Try again</Text>
-        </Pressable>
-      )}
-
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={next ? 'Next level' : phase === 'edit' ? 'Drop the ball' : phase === 'run' ? 'Stop' : 'Try again'}
+        accessibilityLabel={phase === 'edit' ? 'Drop the ball' : phase === 'run' ? 'Stop' : 'Try again'}
         onPressIn={() => { pressed.value = withTiming(0.92, { duration: 60 }); }}
         onPressOut={() => { pressed.value = withSpring(1, { damping: 9, stiffness: 320 }); }}
         onPress={onPlay}
         style={[styles.play, px(L.play.x - 46, L.play.y - 46), { width: 92 * L.scale, height: 92 * L.scale }]}
       />
+      {won && <WinCard level={level} got={got} feedback={feedback} onNext={onNext} onAgain={run.reset} onMenu={onMenu} />}
     </View>
-  );
-}
-
-function NavArrow({ label, text, onPress }: { label: string; text: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.arrow}>
-      <Text style={styles.arrowText} allowFontScaling={false}>{text}</Text>
-    </Pressable>
   );
 }
 
@@ -511,7 +474,7 @@ function Burst({ at, progress }: { at: Point; progress: SharedValue<number> }) {
   return <Path path={path} color="#cf9f3f" opacity={opacity} />;
 }
 
-function PlayButton({ L, icon, pressed, nudge }: { L: Layout; icon: Phase | 'next'; pressed: SharedValue<number>; nudge: boolean }) {
+export function PlayButton({ L, icon, pressed, nudge }: { L: Pick<Layout, 'play'>; icon: Phase; pressed: SharedValue<number>; nudge: boolean }) {
   const { x, y, r } = L.play;
   const still = useReducedMotion();
   const ring = useSharedValue(0);
@@ -536,9 +499,6 @@ function PlayButton({ L, icon, pressed, nudge }: { L: Layout; icon: Phase | 'nex
       {icon === 'edit' && <Path path="M-9 -14L15 0L-9 14Z" style="stroke" strokeWidth={5} strokeJoin="round" color="#fff3dd" />}
       {icon === 'run' && <RoundedRect x={-12} y={-12} width={24} height={24} r={4} color="#fff3dd" />}
       {icon === 'won' && <Again color="#fff3dd" />}
-      {icon === 'next' && (
-        <Path path="M-15 0H14M3 -12L15 0L3 12" style="stroke" strokeWidth={5.5} strokeCap="round" strokeJoin="round" color="#fff3dd" />
-      )}
     </Group>
   );
 }
@@ -551,12 +511,6 @@ function Again({ color }: { color: string }) {
     </>
   );
 }
-
-const AgainIcon = ({ x, y }: Point) => (
-  <Group transform={[{ translateX: x }, { translateY: y - 12 }, { scale: 0.85 }]}>
-    <Again color="#f6dc93" />
-  </Group>
-);
 
 function GhostIcon({ x, y, on }: Point & { on: boolean }) {
   const color = on ? C.ink : '#7d8b94';
@@ -577,13 +531,10 @@ const styles = StyleSheet.create({
   header: { position: 'absolute', height: 52, justifyContent: 'center' },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
   title: { fontFamily: FONT, fontSize: 22, color: C.ink, flexShrink: 1 },
-  arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  arrowText: { fontFamily: FONT, fontSize: 34, lineHeight: 38, color: C.ink },
+  menu: { width: 44, height: 44, justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center', gap: 4, paddingHorizontal: 10 },
+  square: { width: 9, height: 9, borderRadius: 2, backgroundColor: C.ink },
   slotLabel: { position: 'absolute', textAlign: 'center', fontFamily: FONT, fontSize: 14, color: C.cream },
   ghost: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6 },
   ghostLabel: { fontFamily: FONT, fontSize: 14, color: C.cream },
   play: { position: 'absolute' },
-  result: { position: 'absolute', justifyContent: 'center' },
-  resultTitle: { fontFamily: FONT, fontSize: 24, color: '#f6dc93' },
-  resultText: { fontFamily: FONT, fontSize: 15, lineHeight: 20, color: C.cream, marginTop: 2 },
 });

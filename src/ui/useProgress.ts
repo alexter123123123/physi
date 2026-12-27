@@ -1,36 +1,44 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { LEVELS } from '../levels';
+import type { Best } from '../levels/progress';
 
 const KEY = 'progress';
 
-/** `at` is the index of the open level, `reached` the furthest one opened so far. `best` holds the most stars won, by level number. */
-type Progress = { at: number; reached: number; best: Record<number, number> };
+type Saved = {
+  best: Best;
+  /** Nothing has been won or opened on this phone yet. */
+  fresh: boolean;
+  /** A level is on screen. */
+  begin: () => void;
+  won: (number: number, stars: number) => void;
+};
 
-/** Which level is open and which ones are done, remembered between launches. */
-export function useProgress() {
-  const [progress, setProgress] = useState<Progress | null>(null);
+/** What has been won, remembered between launches. Null while it is being read. */
+export function useSavedProgress(): Saved | null {
+  const [best, setBest] = useState<Best | null>(null);
+  const [fresh, setFresh] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((saved) => {
-        const p: Partial<Progress> = saved ? JSON.parse(saved) : {};
-        const at = LEVELS[p.at ?? 0] ? (p.at ?? 0) : 0;
-        setProgress({ at, reached: Math.max(at, p.reached ?? 0), best: p.best ?? {} });
-      })
-      .catch(() => setProgress({ at: 0, reached: 0, best: {} }));
+    const start = (saved: Best) => {
+      setFresh(!Object.keys(saved).length);
+      setBest(saved);
+    };
+    AsyncStorage.getItem(KEY).then((saved) => start((saved && JSON.parse(saved).best) || {})).catch(() => start({}));
   }, []);
 
   useEffect(() => {
-    if (progress) AsyncStorage.setItem(KEY, JSON.stringify(progress)).catch(() => {});
-  }, [progress]);
+    if (best) AsyncStorage.setItem(KEY, JSON.stringify({ best })).catch(() => {});
+  }, [best]);
 
-  const open = useCallback((at: number) => setProgress((p) => p && { ...p, at, reached: Math.max(at, p.reached) }), []);
-
+  const begin = useCallback(() => setFresh(false), []);
   const won = useCallback((number: number, stars: number) => {
-    setProgress((p) => p && { ...p, best: { ...p.best, [number]: Math.max(stars, p.best[number] ?? 0) } });
+    setBest((b) => b && { ...b, [number]: Math.max(stars, b[number] ?? 0) });
   }, []);
 
-  return { progress, open, won };
+  return useMemo(() => best && { best, fresh, begin, won }, [begin, best, fresh, won]);
 }
+
+export const ProgressContext = createContext<Saved | null>(null);
+
+export const useProgress = () => use(ProgressContext)!;
