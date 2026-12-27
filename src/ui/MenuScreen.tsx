@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   count: { fontFamily: FONT, fontSize: 16, lineHeight: 22, color: C.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
-  card: { borderRadius: 8, borderWidth: 2, borderColor: '#b87a3f', backgroundColor: C.sheet, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  card: { borderRadius: 8, borderWidth: 2, borderColor: C.walnut[1], backgroundColor: C.sheet, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   next: { borderColor: C.red, borderWidth: 4 },
   shut: { borderColor: 'rgba(23,50,74,0.25)', borderStyle: 'dashed' },
   picture: { width: '100%', height: '100%' },

@@ -29,7 +29,7 @@ const rad = (deg: number) => {
   return (deg * Math.PI) / 180;
 };
 
-const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Iron ball', fan: 'Fan', balloon: 'Balloon' };
+const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon' };
 
 type Props = {
   level: Level;
@@ -195,8 +195,10 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
           <Text
             key={t.id}
             pointerEvents="none"
+            numberOfLines={1}
+            adjustsFontSizeToFit
             maxFontSizeMultiplier={1.2}
-            style={[styles.slotLabel, px(s.x, s.y + s.h), { width: s.w * L.scale, marginTop: -24 * L.scale, fontSize: 14 * L.scale, opacity: away ? 0 : 1 }]}
+            style={[styles.slotLabel, px(s.x, s.y + s.h), { width: s.w * L.scale, marginTop: -24 * L.scale, fontSize: (tools.length > 2 ? 12.5 : 14) * L.scale, opacity: away ? 0 : 1 }]}
           >
             {NAMES[t.kind]}
           </Text>
@@ -263,8 +265,8 @@ const BasketMarker = memo(function BasketMarker({ shown }: { shown: SharedValue<
     <Group transform={[{ translateX: MARKER.x }, { translateY: MARKER.y }]} opacity={shown}>
       <Circle r={MARKER.r} color="rgba(243,227,196,0.94)"><Shadow dx={0} dy={2} blur={4} color={C.shadow} /></Circle>
       <Circle r={MARKER.r} style="stroke" strokeWidth={1.6} color={C.ink} />
-      <Path path="M-12 -11H12L10 5H-10Z" color="#b57e3a" />
-      <Path path="M-12 -11H12L10 5H-10ZM-11 -4H11M-4 -11V5M4 -11V5" style="stroke" strokeWidth={1.4} strokeJoin="round" color="#5b3a16" />
+      <Path path="M-12 -11H12L10 5H-10Z" color="#8a5a3a" />
+      <Path path="M-12 -11H12L10 5H-10ZM-11.3 -5.5H11.3M-10.5 0H10.5M-4 -11V5M4 -11V5" style="stroke" strokeWidth={1.4} strokeJoin="round" color="#2c170d" />
       <Path path="M-6 10L0 16L6 10" style="stroke" strokeWidth={2.6} strokeCap="round" strokeJoin="round" color={C.ink} />
     </Group>
   );
@@ -348,7 +350,7 @@ function ToolSprite({ tool, sag, flow, reach, nail, view }: SpriteProps) {
   const transform = useDerivedValue(() => [
     { translateX: tool.x.value },
     { translateY: tool.y.value - (view && !tool.docked.value ? view.value : 0) },
-    { rotate: loose ? 0 : rad(tool.turn.value) }, // the iron ball turns its marks itself, so its shine stays put
+    { rotate: loose ? 0 : rad(tool.turn.value) }, // the bowling ball turns its marks itself, so its shine stays put
     { scale: tool.scale.value },
   ]);
   return (

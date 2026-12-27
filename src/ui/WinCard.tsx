@@ -102,7 +102,7 @@ function BigStar({ index, won, raised, still }: { index: number; won: boolean; r
   );
 }
 
-const COLOURS = [C.rubber[0], C.brass[0], C.balloon[0], '#7fb56c', C.cream];
+const COLOURS = [C.redLight, C.brass[0], C.balloon[0], '#7fb56c', C.cream];
 
 const Confetti = memo(function Confetti({ count }: { count: number }) {
   const { width, height } = useWindowDimensions();
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   fill: { ...StyleSheet.absoluteFill },
   dim: { backgroundColor: 'rgba(43,27,14,0.55)' },
   middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: C.sheet, borderRadius: 18, borderWidth: 6, borderColor: '#b87a3f', padding: 18, paddingTop: 22, alignItems: 'center' },
+  card: { backgroundColor: C.sheet, borderRadius: 18, borderWidth: 6, borderColor: C.walnut[1], padding: 18, paddingTop: 22, alignItems: 'center' },
   stars: { flexDirection: 'row', height: 96, alignItems: 'flex-end' },
   star: { width: 80, height: 80 },
   raised: { width: 80, height: 80, marginBottom: 14 },

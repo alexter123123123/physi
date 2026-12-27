@@ -33,6 +33,10 @@ to level 21, because easier levels now lead up to it.
 After chapter 2, the same day: a menu with the levels grouped by chapter and their stars, the next level opens only after a win,
 a party window after every win, and no arrows between levels in the header. See [Screens, touch and feel](5-ui-and-feel.md).
 
+The looks were chosen from pictures the same day: a [basketball](../design/art-options/balls.png), the
+[dark old workshop](../design/art-options/parts.png) with walnut boards, iron fittings, a leather trampoline and a barrel, and none of the
+[metal balls](../design/art-options/metal-balls.png). That became a bowling ball. The code still calls it `iron`.
+
 ## House rule: nothing without a purpose
 
 The first drawing showed a plank in the tray that level 1 never needed. It was rightly questioned. So:

@@ -41,24 +41,24 @@ and turns tried on a coarse grid win, while the other tools stay in their proven
 
 | | Name | What it shows | Player gets | First try that fails | Room |
 | --- | --- | --- | --- | --- | --- |
-| 13 | Heave Ho | A weight going down here lifts something up over there | Iron ball | Dropping it on the red ball | 7% |
-| 14 | Tunnel | Dominoes carry a push where no ball could fit | Iron ball, trampoline | Iron ball on the roof | 21%, 1% |
+| 13 | Heave Ho | A weight going down here lifts something up over there | Bowling ball | Dropping it on the basketball | 7% |
+| 14 | Tunnel | Dominoes carry a push where no ball could fit | Bowling ball, trampoline | Bowling ball on the roof | 21%, 1% |
 | 15 | Going Up | Something that goes up can make something else come down | **Balloon** | Balloon under the wrong end | 9% |
 | 16 | Giant Killer | A small push can knock over a giant, one size at a time | Plank | Aiming at the giant itself | 5% |
-| 17 | Last Straw | A bucket that is almost full needs only one more marble | Plank | Rolling the marble to the iron ball | 4% |
-| 18 | Sieve | Small things drop through a gap that a big ball rolls straight over | Iron ball, plank | Leaving the marbles to fall past | 10%, 15% |
+| 17 | Last Straw | A bucket that is almost full needs only one more marble | Plank | Rolling the marble to the bowling ball | 4% |
+| 18 | Sieve | Small things drop through a gap that a big ball rolls straight over | Bowling ball, plank | Leaving the marbles to fall past | 10%, 15% |
 | 19 | Ceiling | For a balloon, the ceiling is the floor | Plank | Plank tilted as if for a ball | 2% |
 | 20 | Shut the Gate | A gate that opens the way below shuts the way above | Plank | Guiding the ball with the plank | 3% |
 | 21 | Top Shelf | Nobody knows where one marble goes, but the weight of the crowd always arrives | Two planks, trampoline | | 11%, 4%, 6% |
-| 22 | Pulled Away | Take away what holds a thing up, and it falls by itself | Iron ball | Iron ball on the roof | 7% |
+| 22 | Pulled Away | Take away what holds a thing up, and it falls by itself | Bowling ball | Bowling ball on the roof | 7% |
 | 23 | Full House | Sometimes the job is to keep things out | Plank | A flat lid: it keeps the ball out as well | 24% |
-| 24 | The Big One | A heavy landing on one end throws the other end into the air | Iron ball, plank, trampoline | | 77%, 8%, 17% |
+| 24 | The Big One | A heavy landing on one end throws the other end into the air | Bowling ball, plank, trampoline | | 77%, 8%, 17% |
 
 What changed from the plan:
 
 - "Slightly heavier lifts slowly" became Last Straw. A bucket that is nearly full shows the same thing without a stopwatch.
 - "A crowd jams where one ball slips through" became Sieve. A jam looks like a mistake in the game, a sieve looks like a tool.
-- "Dominoes are a clock" became Shut the Gate. Players dislike puzzles that are only about timing, so the iron ball arrives well before the red one.
+- "Dominoes are a clock" became Shut the Gate. Players dislike puzzles that are only about timing, so the bowling ball arrives well before the basketball.
 - "Leave one gap open" became Full House: eighteen marbles fill the basket to the brim, and then there is no room for the ball.
 - The last level got a new idea of its own, the lever as a catapult, on top of everything that came before.
 
@@ -66,7 +66,7 @@ What changed from the plan:
 
 | Part | How it behaves |
 | --- | --- |
-| Balloon | Rises steadily, and pushes hard enough for the red ball but not for an iron one. Tied to a peg until the drop |
+| Balloon | Rises steadily, and pushes hard enough for the basketball but not for a bowling ball. Tied to a peg until the drop |
 | Lever | A board on a pivot with painted ends and a small stop on the low end. The scene's, not the player's |
 | Flap | A shelf on a hinge. It drops as soon as nothing holds up its loose end |
 | Growing dominoes | Each one is up to 1.35 times the size of the one before |

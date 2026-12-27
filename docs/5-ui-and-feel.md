@@ -62,10 +62,10 @@ Going back by a swipe from the edge is off, because players drag tools there.
 | Turn one step (5 degrees) | Tool turns with the finger, knob grows | | Tick |
 | Let go | Settles | Wood knock | Medium tap |
 | Bounce | Mat bends and springs back | Rubber boing | Heavy tap |
-| Iron ball lands | | Thud with a metal ring | Heavy tap |
+| Bowling ball lands | | Deep, heavy thud | Heavy tap |
 | Domino or marble knocks | | Tiny glass click, never more than about 20 a second | |
 | Star | Pops and fills in at the top | Brass bell | Sharp tap |
-| Catch | Basket dips, brass sparks | Rising chime | Success |
+| Catch | Barrel dips, brass sparks | Rising chime | Success |
 | Party | Stars pop in one by one, confetti | A bell for each star | Sharp taps |
 | Miss | Ball returns, ghost trail stays | Soft thud | Soft tap |
 

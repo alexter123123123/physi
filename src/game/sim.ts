@@ -22,10 +22,10 @@ const AIR = { speed: 11, grip: 0.24 };
 /** Heavy enough to throw the ball, light enough that a seesaw throw peaks smoothly part-way along the arm. */
 const IRON_DENSITY = 2;
 
-/** The bucket holds still under anything lighter than this, in newtons. An iron ball weighs 3, the red ball 0.7. */
+/** The bucket holds still under anything lighter than this, in newtons. The bowling ball weighs 3, the basketball 0.7. */
 const BUCKET_HOLDS = 1.6;
 
-/** A balloon rises steadily at 1.5 m/s and pushes with 2 newtons when something is in its way: enough for the red ball, too little for iron. */
+/** A balloon rises steadily at 1.5 m/s and pushes with 2 newtons when something is in its way: enough for the basketball, too little for iron. */
 const BALLOON = { density: 0.55, lift: 2.5, drag: 16 };
 
 const v = (x: number, y: number) => new Vec2(x * M, y * M);
@@ -138,7 +138,7 @@ export class Sim {
     return this.buckets.map((q) => q.joint.getJointTranslation() / M);
   }
 
-  /** Where the action is: the part that was set off last. Once the red ball moves, always the red ball. */
+  /** Where the action is: the part that was set off last. Once the basketball moves, always the basketball. */
   get focus() {
     if (!this.lead) return null;
     if (this.beads.includes(this.lead)) {

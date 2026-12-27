@@ -19,8 +19,8 @@ lesson, an object as a threat, an object as a helper, and one thing setting off 
 | 3 | On a Roll | A slope turns a fall into a roll, a flat plank kills it | **Plank** | Leaving it flat |
 | 4 | Backstop | A plank can stop the ball instead of carrying it | Other use | Another slope |
 | 5 | Flat Out | A moving ball keeps moving, so a *flat* trampoline throws it forward | Breaks level 1 | Turning it towards the basket |
-| 6 | Nudge | A ball that sits still can be knocked by something heavier | **Iron ball** | |
-| 7 | Mind the Gap | The iron ball helps by lying still: it fills a hole | Other use | |
+| 6 | Nudge | A ball that sits still can be knocked by something heavier | **Bowling ball** | |
+| 7 | Mind the Gap | The bowling ball helps by lying still: it fills a hole | Other use | |
 | 8 | Lift-Off | On a seesaw, one fall becomes another throw | **Seesaw** | |
 | 9 | Closer In | Landing nearer the middle throws higher than landing on the end | Surprise | The end of the arm |
 | 10 | Windbreak | Wind carries the ball away, and a plank can block it | **Fan**, as a threat; first pair of tools | Ignoring the wind |
@@ -33,7 +33,7 @@ Level 11 is meant to be the hardest. Level 12 looks grand but forgives a lot, so
 
 - All five are in a normal home or workshop, so a player can guess what each does before touching it.
 - Together they give ways to turn, carry, stop, push, throw and blow. Each one has at least two uses.
-- The iron ball and the seesaw give the first "one thing moves another", which later worlds grow from.
+- The bowling ball and the seesaw give the first "one thing moves another", which later worlds grow from.
 - The fan's air is drawn, and the lines stop where a plank stops them. Without that, players of the old games could not tell
   what the wind did.
 
@@ -65,10 +65,10 @@ Measured on 27 December 2026:
 | 3 | Plank | 60 of 3,866 | 22 |
 | 4 | Plank | 157 of 3,403 | 92 |
 | 5 | Trampoline | 86 of 3,336 | 15 |
-| 6 | Iron ball | 59 of 363 | 48 |
-| 7 | Iron ball | 33 of 313 | 33 |
-| 8 | Iron ball | 26 of 361 | 13 |
-| 9 | Iron ball | 10 of 350 | 3 |
+| 6 | Bowling ball | 59 of 363 | 48 |
+| 7 | Bowling ball | 33 of 313 | 33 |
+| 8 | Bowling ball | 26 of 361 | 13 |
+| 9 | Bowling ball | 10 of 350 | 3 |
 | 10 | Plank / trampoline | 76 of 3,010 / 61 of 3,018 | 27 / 9 |
 | 11 | Fan | 18 of 3,198 | 8 |
 | 12 | Plank / trampoline | 114 of 2,648 / 11 of 2,442 | 78 / 8 |

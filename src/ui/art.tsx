@@ -16,24 +16,24 @@ const Drop = () => <Shadow dx={2} dy={5} blur={4} color={C.shadow} />;
 function Wood({ x, y, w, h, r = 2.5, shadow = false }: { x: number; y: number; w: number; h: number; r?: number; shadow?: boolean }) {
   return (
     <RoundedRect x={x} y={y} width={w} height={h} r={r}>
-      <LinearGradient start={vec(0, y)} end={vec(0, y + h)} colors={C.oak} />
+      <LinearGradient start={vec(0, y)} end={vec(0, y + h)} colors={C.walnut} />
       {shadow && <Drop />}
     </RoundedRect>
   );
 }
 
-function Brass({ x, y, w, h, r }: { x: number; y: number; w: number; h: number; r: number }) {
+function Metal({ x, y, w, h, r }: { x: number; y: number; w: number; h: number; r: number }) {
   return (
     <RoundedRect x={x} y={y} width={w} height={h} r={r}>
-      <LinearGradient start={vec(0, y)} end={vec(0, y + h)} colors={C.brass} />
+      <LinearGradient start={vec(0, y)} end={vec(0, y + h)} colors={C.forged} />
     </RoundedRect>
   );
 }
 
 const Screw = ({ x }: { x: number }) => (
   <Group transform={[{ translateX: x }]}>
-    <Brass x={-4} y={-4} w={8} h={8} r={4} />
-    <Path path="M-2.4 -1.4L2.4 1.4" style="stroke" strokeWidth={1.1} color="#5d4212" />
+    <Metal x={-4} y={-4} w={8} h={8} r={4} />
+    <Path path="M-2.4 -1.4L2.4 1.4" style="stroke" strokeWidth={1.1} color="#22292e" />
   </Group>
 );
 
@@ -47,7 +47,7 @@ export const Shelf = memo(function Shelf({ x, y, width, height = SHELF_THICKNESS
       <Wood x={-w / 2} y={-h / 2} w={w} h={h} shadow />
       <Path
         path={`M${-w / 2 + 6} -2.5Q0 -5 ${w / 2 - 6} -2M${-w / 2 + 10} 3Q0 1 ${w / 2 - 12} 4`}
-        style="stroke" strokeWidth={1} color="rgba(123,74,32,0.55)"
+        style="stroke" strokeWidth={1} color="rgba(28,13,6,0.5)"
       />
       <Screw x={-w / 2 + 9} />
       <Screw x={w / 2 - 9} />
@@ -56,12 +56,11 @@ export const Shelf = memo(function Shelf({ x, y, width, height = SHELF_THICKNESS
 });
 
 const basketShape = path('M-41 -26H41L34 34H-34Z');
-const weave = Array.from({ length: 6 * 9 }, (_, i) => ({ r: Math.floor(i / 9), c: i % 9 }));
 
 export const BasketBack = memo(function BasketBack({ x, y }: { x: number; y: number }) {
   return (
     <Group transform={[{ translateX: x }, { translateY: y }]}>
-      <Path path={basketShape} color="#5b3a16"><Drop /></Path>
+      <Path path={basketShape} color="#2c170d"><Drop /></Path>
     </Group>
   );
 });
@@ -73,14 +72,12 @@ export function BasketFront({ x, y, sag }: { x: number; y: number; sag: SharedVa
   ]);
   return (
     <Group transform={transform}>
-      <Path path={basketShape} color="#7d5222" />
       <Group clip={basketShape}>
-        {weave.map(({ r, c }) => (
-          <RoundedRect
-            key={`${r}-${c}`} x={-42 + c * 9.4} y={-22 + r * 10} width={8.6} height={8.6} r={2.6}
-            color={(r + c) % 2 ? '#d9a75f' : '#b57e3a'}
-          />
-        ))}
+        <Path path={basketShape}>
+          <LinearGradient start={vec(-40, 0)} end={vec(40, 0)} colors={['#5a3422', '#a06a44', '#4a2a1a']} />
+        </Path>
+        <Path path="M-30 -30L-24 40M-15 -30L-12 40M0 -30V40M15 -30L12 40M30 -30L24 40" style="stroke" strokeWidth={1.6} color="rgba(30,14,6,0.6)" />
+        <Path path="M-45 -14H45V-7H-45ZM-45 16H45V23H-45Z" color="#4b555b" />
       </Group>
       <Wood x={-45} y={-32} w={90} h={10} r={5} />
     </Group>
@@ -99,7 +96,7 @@ export const Dropper = memo(function Dropper({ x, y, top }: { x: number; y: numb
         path={`M-19 ${claw + 21}Q-20 ${claw + 1} 0 ${claw}Q20 ${claw + 1} 19 ${claw + 21}`}
         style="stroke" strokeWidth={5} strokeCap="round" color="#75838c"
       />
-      <Brass x={-9} y={claw - 5} w={18} h={8} r={2} />
+      <Metal x={-9} y={claw - 5} w={18} h={8} r={2} />
     </Group>
   );
 });
@@ -111,12 +108,11 @@ export function Ball({ x, y, angle, scale }: Record<'x' | 'y' | 'angle' | 'scale
   return (
     <Group transform={move}>
       <Circle r={BALL_RADIUS}>
-        <RadialGradient c={vec(-4, -6)} r={24} colors={C.rubber} />
+        <RadialGradient c={vec(-4, -6)} r={24} colors={C.basketball} />
         <Drop />
       </Circle>
       <Group transform={spin}>
-        <Path path="M-14 -4Q0 5 14 -4" style="stroke" strokeWidth={1.7} color="rgba(107,27,14,0.75)" />
-        <Path path="M-9 -11.5Q0 -6 9 -11.5" style="stroke" strokeWidth={1.4} color="rgba(107,27,14,0.5)" />
+        <Path path="M-14.4 0H14.4M0 -14.4V14.4M-9.6 -11.2Q-1.5 0 -9.6 11.2M9.6 -11.2Q1.5 0 9.6 11.2" style="stroke" strokeWidth={1.7} color="#4a2208" />
       </Group>
       <Oval rect={rect(-9, -10, 8, 5)} color="rgba(255,255,255,0.5)" />
     </Group>
@@ -144,45 +140,53 @@ export function Trampoline({ sag }: { sag: SharedValue<number> }) {
         <Path key={i} path={s} style="stroke" strokeWidth={2.6} strokeJoin="round" strokeCap="round" color="#66757f" />
       ))}
       <Wood x={-40} y={25} w={80} h={8} r={2} shadow />
-      <Path path={mat} style="stroke" strokeWidth={9} strokeCap="round" color={C.red}><Drop /></Path>
+      <Path path={mat} style="stroke" strokeWidth={9} strokeCap="round" color={C.leather[1]}><Drop /></Path>
       <Group transform={[{ translateY: -2.6 }]}>
-        <Path path={mat} style="stroke" strokeWidth={3} strokeCap="round" color={C.redLight} />
+        <Path path={mat} style="stroke" strokeWidth={3} strokeCap="round" color={C.leather[0]} />
       </Group>
-      <Brass x={-46} y={-6.5} w={9} h={12} r={2} />
-      <Brass x={37} y={-6.5} w={9} h={12} r={2} />
+      <Metal x={-46} y={-6.5} w={9} h={12} r={2} />
+      <Metal x={37} y={-6.5} w={9} h={12} r={2} />
     </Group>
   );
 }
 
-/** The player's plank: brass ends, so it does not look like the fixed shelves. */
+/** The player's plank: iron ends and straps, so it does not look like the fixed shelves. */
 export function Plank() {
   const { length: l, thickness: t } = PLANK;
   return (
     <Group>
       <Wood x={-l / 2} y={-t / 2} w={l} h={t} shadow />
-      <Path path="M-38 -2.5Q0 -5 38 -2M-34 3Q0 1 36 3.5" style="stroke" strokeWidth={1} color="rgba(123,74,32,0.55)" />
-      <Brass x={-l / 2} y={-t / 2} w={9} h={t} r={2} />
-      <Brass x={l / 2 - 9} y={-t / 2} w={9} h={t} r={2} />
+      <Path path="M-38 -2.5Q0 -5 38 -2M-34 3Q0 1 36 3.5" style="stroke" strokeWidth={1} color="rgba(28,13,6,0.5)" />
+      <Metal x={-22} y={-t / 2 - 1} w={6} h={t + 2} r={1} />
+      <Metal x={16} y={-t / 2 - 1} w={6} h={t + 2} r={1} />
+      <Metal x={-l / 2} y={-t / 2} w={9} h={t} r={2} />
+      <Metal x={l / 2 - 9} y={-t / 2} w={9} h={t} r={2} />
     </Group>
   );
 }
 
-/** Iron ball around its own centre. The shine stays put while the bolt marks turn. */
+const swirls = path('M-19 3Q-10 -3 -4 5T12 14M-15 12Q-8 9 -3 17M-6 -19Q-1 -12 -9 -7M13 -15Q20 -8 18 2');
+const FINGERS = [[2.5, -8.5, 2.9], [11, -5.5, 2.9], [4.6, 2.2, 3.3]] as const;
+
+/** Bowling ball around its own centre. The shine stays put while the swirls and finger holes turn. */
 export function Iron({ turn }: { turn: SharedValue<number> }) {
   const spin = useDerivedValue(() => [{ rotate: (turn.value * Math.PI) / 180 }]);
   return (
     <Group>
       <Circle r={IRON_RADIUS}>
-        <RadialGradient c={vec(-6, -8)} r={36} colors={C.iron} />
+        <RadialGradient c={vec(-6, -8)} r={36} colors={C.bowling} />
         <Drop />
       </Circle>
       <Group transform={spin}>
-        <Circle r={13} style="stroke" strokeWidth={1.6} color="rgba(15,20,24,0.55)" />
-        {[0, 90, 180, 270].map((a) => (
-          <Circle key={a} cx={13 * Math.cos((a * Math.PI) / 180)} cy={13 * Math.sin((a * Math.PI) / 180)} r={2.4} color="#98a5ad" />
+        <Path path={swirls} style="stroke" strokeWidth={2.2} strokeCap="round" color="rgba(168,196,245,0.32)" />
+        {FINGERS.map(([x, y, r]) => (
+          <Group key={x}>
+            <Circle cx={x} cy={y + 0.9} r={r} color="rgba(190,210,250,0.5)" />
+            <Circle cx={x} cy={y} r={r} color="#070b1c" />
+          </Group>
         ))}
       </Group>
-      <Oval rect={rect(-13, -16, 11, 7)} color="rgba(255,255,255,0.32)" />
+      <Oval rect={rect(-14, -16, 11, 7)} color="rgba(255,255,255,0.6)" />
     </Group>
   );
 }
@@ -190,8 +194,8 @@ export function Iron({ turn }: { turn: SharedValue<number> }) {
 /** The nail a ball hangs from until the drop. Drawn around the ball's centre. */
 export const Nail = ({ r = IRON_RADIUS }: { r?: number }) => (
   <Group>
-    <Path path={`M0 ${-r - 9}V${-r + 1}`} style="stroke" strokeWidth={2.4} color="#5d4212" />
-    <Brass x={-4.5} y={-r - 15} w={9} h={9} r={4.5} />
+    <Path path={`M0 ${-r - 9}V${-r + 1}`} style="stroke" strokeWidth={2.4} color="#22292e" />
+    <Metal x={-4.5} y={-r - 15} w={9} h={9} r={4.5} />
   </Group>
 );
 
@@ -223,7 +227,7 @@ export const Balloon = () => (
 export const Peg = () => (
   <Group>
     <Path path={`M0 ${BR + 5}V${BR + 20}`} style="stroke" strokeWidth={1.8} color="#7a5a33" />
-    <Brass x={-4.5} y={BR + 17} w={9} h={9} r={4.5} />
+    <Metal x={-4.5} y={BR + 17} w={9} h={9} r={4.5} />
   </Group>
 );
 
@@ -269,7 +273,7 @@ export function Seesaw({ x, y, side, tilt }: SeesawSpot & { tilt: SharedValue<nu
   return (
     <Group transform={[{ translateX: x }, { translateY: y }]}>
       <Path path={`M-5 -4H5L20 ${stand}H-20Z`}>
-        <LinearGradient start={vec(0, 0)} end={vec(0, stand)} colors={C.brass} />
+        <LinearGradient start={vec(0, 0)} end={vec(0, stand)} colors={C.forged} />
         <Drop />
       </Path>
       <Group transform={swing}>
@@ -286,7 +290,7 @@ export function Seesaw({ x, y, side, tilt }: SeesawSpot & { tilt: SharedValue<nu
 const Hinge = ({ r }: { r: number }) => (
   <Group>
     <Circle r={r}>
-      <LinearGradient start={vec(0, -r)} end={vec(0, r)} colors={C.brass} />
+      <LinearGradient start={vec(0, -r)} end={vec(0, r)} colors={C.forged} />
       <Drop />
     </Circle>
     <Screw x={0} />
@@ -390,7 +394,7 @@ function MarbleSet({ beads, from = 0, color, shine = false }: { beads: SharedVal
 const Pulley = ({ x, y }: { x: number; y: number }) => (
   <Group transform={[{ translateX: x }, { translateY: y }]}>
     <Circle r={11}>
-      <LinearGradient start={vec(0, -11)} end={vec(0, 11)} colors={C.brass} />
+      <LinearGradient start={vec(0, -11)} end={vec(0, 11)} colors={C.forged} />
       <Drop />
     </Circle>
     <Circle r={7} style="stroke" strokeWidth={1.4} color="rgba(93,66,18,0.7)" />

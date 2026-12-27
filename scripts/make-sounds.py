@@ -21,8 +21,8 @@ def bounce(t):  # rubber mat: pitch dips, then springs up
 def wood(t): return tone(t, 410, 45) + .6 * tone(t, 1030, 70) + .3 * random.uniform(-1, 1) * math.exp(-t * 220)
 def star(t): return sum(a * tone(t, 1318 * k, d) for k, a, d in [(1, 1, 7), (2.76, .45, 12), (5.4, .2, 22)])
 def miss(t): return tone(t, 95 - 40 * t, 14) + .25 * random.uniform(-1, 1) * math.exp(-t * 60)
-def clank(t):  # heavy iron on wood: a dull thud with a short metal ring
-    return tone(t, 120, 26) + sum(a * tone(t, f, d) for f, a, d in [(523, .5, 16), (1247, .35, 20), (2130, .18, 28)]) + .25 * random.uniform(-1, 1) * math.exp(-t * 180)
+def clank(t):  # bowling ball on wood: a deep, heavy thud with a short hard knock on top
+    return tone(t, 74, 13) + .6 * tone(t, 148, 24) + .4 * tone(t, 410, 70) + .2 * tone(t, 930, 120) + .3 * random.uniform(-1, 1) * math.exp(-t * 160)
 def tick(t):  # glass marble or domino: a tiny bright click
     return tone(t, 1850, 130) + .5 * tone(t, 3300, 190) + .2 * random.uniform(-1, 1) * math.exp(-t * 500)
 def win(t):

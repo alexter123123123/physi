@@ -203,7 +203,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
             nextDot += DOT_EVERY;
             const s = snaps[shown];
             dots.push(s.ball);
-            // In a machine the iron balls carry the action, so they leave a trail as well.
+            // In a machine the bowling balls carry the action, so they leave a trail as well.
             if (chain) s.loose.forEach((q, i) => { if (Math.hypot(q.x - snaps[0].loose[i].x, q.y - snaps[0].loose[i].y) > 4) dots.push(q); });
           }
         }
