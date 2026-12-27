@@ -1,0 +1,40 @@
+# Screens, touch and feel
+
+## Numbers from Apple
+
+- Controls used often: at least **44 x 44 pt**. Less important ones: at least 28 x 28 pt. ([Game controls][gc])
+- Text: 17 pt by default, never under **11 pt**. ([Games][g])
+- Keep clear of the Dynamic Island and the Home indicator. ([Game controls][gc])
+
+## Rules
+
+1. **Touch the thing itself.** Drag tools directly. Add a button only when a gesture cannot do it. ([Game controls][gc])
+2. **The finger must never hide the tool.** From the tray, a tool floats above the finger.
+3. **Easy to grab.** The touch area is larger than the drawing.
+4. **Say no gently.** A spot that is not allowed turns the tool red while dragging. Letting go returns it to where it was.
+5. **Start playing at once.** No menus, sign-ups or permission questions before the first drop. ([Games][g])
+6. **Show and hide with context.** ([Game controls][gc]) This is Apple's version of our "nothing without a purpose".
+7. **Buttons react visibly, audibly and by touch.** ([Game controls][gc])
+8. **Never by colour, sound or vibration alone.** ([Accessibility][a])
+9. **Honour Reduce Motion.** The opening demo and the pulsing button hold still when it is on. ([Accessibility][a])
+10. **Offer another way to drag.** Apple asks for an alternative to drag and drop ([Drag and drop][d]).
+    *Not built yet.* The idea: tap a tool, then tap the board.
+
+## How level 1 feels
+
+| Moment | See | Hear | Touch |
+| --- | --- | --- | --- |
+| Pick up | Tool grows and lifts | | Light tap |
+| Move one grid step | Tool clicks into place, drop height updates | | Tick |
+| Let go | Settles | Wood knock | Medium tap |
+| Bounce | Mat bends and springs back | Rubber boing | Heavy tap |
+| Star | Pops and fills in at the top | Brass bell | Sharp tap |
+| Catch | Basket dips, brass sparks | Rising chime | Success |
+| Miss | Ball returns, ghost trail stays | Soft thud | Soft tap |
+
+Sound follows the iPhone's silent switch and does not stop the player's own music.
+
+[g]: https://developer.apple.com/design/human-interface-guidelines/designing-for-games
+[gc]: https://developer.apple.com/design/human-interface-guidelines/game-controls
+[a]: https://developer.apple.com/design/human-interface-guidelines/accessibility
+[d]: https://developer.apple.com/design/human-interface-guidelines/drag-and-drop

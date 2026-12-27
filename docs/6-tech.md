@@ -1,0 +1,33 @@
+# Tech
+
+| Part | Choice | Why |
+| --- | --- | --- |
+| App | Expo SDK 58 | The App Store version of Expo Go was 58.0.9 when this was set up. A newer SDK would not open in it |
+| Physics | Planck 1.5 (Box2D in TypeScript) | Actively maintained, has joints for later chain reactions, stops fast balls passing through thin things |
+| Drawing | React Native Skia | Runs in Expo Go and on the graphics chip. [Doodle Brawl][db], an Expo award winner, pairs it with Planck |
+| Movement and touch | Reanimated, Gesture Handler | Both are in Expo Go |
+
+Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last release was in June 2024.
+
+## Rules
+
+- **Fixed steps.** Physics always advances 1/120 of a second at a time and the picture is blended between steps
+  ([Fix Your Timestep][ft]). The same setup gives the same result on a slow or a fast phone.
+- **One physics file.** The app, the tests and the level checker all use `src/game/sim.ts`, so the checker's answer is the game's answer.
+- **One set of sizes.** Drawing and physics share `src/game/shapes.ts`. What you see is what the ball hits.
+- **`src/game` never imports React.**
+- **100 board units = 1 metre**, with real gravity.
+- Functions called inside `useDerivedValue` need `'worklet'`. A browser does not complain, an iPhone crashes.
+
+## Where things are
+
+| Folder | What |
+| --- | --- |
+| `src/game` | Physics, sizes, placement rules |
+| `src/levels` | One file per level |
+| `src/ui` | Screen, art, sound, touch |
+| `scripts` | Level checker, sound maker |
+
+[db]: https://expo.dev/blog/doodle-brawl-drawn-in-code
+[em]: https://expo.dev/blog/build-2d-game-style-physics-with-matter-js-and-react-native-skia
+[ft]: https://gafferongames.com/post/fix_your_timestep/
