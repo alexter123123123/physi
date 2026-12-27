@@ -9,7 +9,7 @@ Read these before adding a tool, a level or a screen.
 5. [Screens, touch and feel](5-ui-and-feel.md)
 6. [Tech](6-tech.md)
 7. [Chapter 1](7-chapter-1.md): the twelve levels, what each one shows and why
-8. [Chapter 2](8-chapter-2.md): chain reactions, the plan and what is built so far
+8. [Chapter 2](8-chapter-2.md): chain reactions, the twelve levels, the new parts and the sliding view
 9. [Sources](sources.md): everything these are based on
 
 These are notes in our own words. The original articles and slides belong to their authors and this

@@ -1,5 +1,5 @@
 /**
- * Measures levels. Run: npm run check-level           (all levels, about a minute)
+ * Measures levels. Run: npm run check-level           (all levels, a few minutes)
  *                       npm run check-level -- 5      (one level, with a map)
  * Tall levels are searched near each tool's proven spot only, since each run takes many times longer.
  * For each tool, the others stay in their proven spot while this one is tried everywhere.

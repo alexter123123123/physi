@@ -4,7 +4,7 @@ export const BOARD = { width: 390, height: 550 } as const;
 export type Point = { x: number; y: number };
 export type Spot = Point & { angle: number };
 
-export type ToolKind = 'plank' | 'trampoline' | 'iron' | 'fan';
+export type ToolKind = 'plank' | 'trampoline' | 'iron' | 'fan' | 'balloon';
 export type Placed = Spot & { id: string; kind: ToolKind };
 
 /** Fixed wood: a shelf when wide, a wall when tall. */
@@ -13,8 +13,20 @@ export type Wood = Point & { width: number; height?: number; angle?: number };
 /** A seesaw stands in the scene. Its cup is on `side`, which hangs down until something lands on the other arm. */
 export type Seesaw = Point & { side: 'left' | 'right' };
 
-/** Dominoes in a row, standing on a surface at height y. `x` is the first one. */
-export type Dominoes = Point & { count: number; gap: number };
+/**
+ * Dominoes in a row, standing on a surface at height y. `x` is the first one.
+ * `size` scales them, and `grow` makes each one that many times larger than the one before.
+ */
+export type Dominoes = Point & { count: number; gap: number; size?: number; grow?: number };
+
+/** A board on a pivot at its middle. It starts at `rest` degrees and can swing as far as `tip`. A small stop sits on the end that starts low. */
+export type Lever = Point & { rest: number; tip: number };
+
+/**
+ * A shelf hinged at (x, y) that reaches `length` to the right, or to the left when negative. Its free end starts `lift` degrees high.
+ * Unless something holds it up, it drops at once, as far as `drop` degrees below level.
+ */
+export type Flap = Point & { length: number; drop: number; lift?: number };
 
 /** A bucket on a rope over two pulleys. When something heavy lands in it, it sinks and lifts the gate as far. */
 export type Hoist = { bucket: Point; gate: Point; travel: number; pulleys: number };
@@ -37,8 +49,12 @@ export type Level = {
   seesaw?: Seesaw;
   /** Fans that are part of the scene. The player cannot move them. */
   fans?: Spot[];
-  /** Iron balls that are part of the scene. They hang from a nail until the drop, or rest on something. */
-  irons?: (Point & { resting?: boolean })[];
+  /** Iron balls that are part of the scene. They hang from a nail until the drop, or rest on something. `small` makes it a single glass marble. */
+  irons?: (Point & { resting?: boolean; small?: boolean })[];
+  /** Balloons, tied down until the drop. */
+  balloons?: Point[];
+  levers?: Lever[];
+  flaps?: Flap[];
   dominoes?: Dominoes[];
   hoists?: Hoist[];
   /** Marbles, already settled, so they lie still until something lets them go. */

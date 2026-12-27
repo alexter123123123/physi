@@ -22,7 +22,7 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 - **One physics file.** The app, the tests and the level checker all use `src/game/sim.ts`, so the checker's answer is the game's answer.
 - **One set of sizes.** Drawing and physics share `src/game/shapes.ts`. What you see is what the ball hits.
 - **`src/game` never imports React.**
-- **A joint's limits** are measured from where the body starts unless `referenceAngle` is set. The seesaw needs `referenceAngle: 0`.
+- **A joint's limits** are measured from where the body starts unless `referenceAngle` is set. The seesaw, the levers and the flaps need `referenceAngle: 0`.
 - **100 board units = 1 metre**, with real gravity.
 - Functions called inside `useDerivedValue` need `'worklet'`. A browser does not complain, an iPhone crashes.
 

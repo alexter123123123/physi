@@ -33,10 +33,32 @@ for (const level of chapter2) {
       answer.forEach((_, i) => assert.equal(simulate(level, answer.filter((_, j) => j !== i)).result, 'miss'));
     });
 
+    if (level.bait) await t.test('the obvious first try misses', () => {
+      const bait = put(level, level.bait!);
+      assert.ok(legal(level, bait));
+      assert.equal(simulate(level, bait).result, 'miss');
+    });
+
+    // A finger is not a ruler: next to the answer there must be more answers.
+    await t.test('it still wins with any tool one square further', () => {
+      answer.forEach((tool, i) => {
+        const near = [[-GRID, 0], [GRID, 0], [0, -GRID], [0, GRID]].map(([dx, dy]) => answer.map((p, j) => (j === i ? { ...p, x: tool.x + dx, y: tool.y + dy } : p)));
+        const wins = near.filter((placed) => simulate(level, placed).result === 'win').length;
+        assert.ok(wins >= 3, `tool ${i}: ${wins} of 4`);
+      });
+    });
+
+    // Otherwise the view would run to the ball at once, and a miss would not know which link broke.
+    if (level.resting) await t.test('the ball lies still until the chain reaches it', () => {
+      const sim = new Sim(level, answer);
+      while (sim.time < 0.35) sim.step();
+      assert.ok(Math.hypot(sim.ball.x - level.ball.x, sim.ball.y - level.ball.y) < 1.5);
+    });
+
     if (level.marbles) await t.test('the marbles lie still until something lets them go', () => {
       const sim = new Sim(level, []);
       const from = sim.marbles;
-      while (sim.result === 'running') sim.step();
+      while (sim.result === 'running' && sim.sunk.every((s) => s < 1)) sim.step();
       sim.marbles.forEach((m, i) => assert.ok(Math.hypot(m.x - from[i].x, m.y - from[i].y) < 2));
     });
 
@@ -50,13 +72,13 @@ for (const level of chapter2) {
   });
 }
 
-test('level 13: the two middle tools may swap jobs', () => {
-  const level = chapter2[0];
+test('level 21: the two middle tools may swap jobs', () => {
+  const level = chapter2.find((l) => l.number === 21)!;
   assert.equal(simulate(level, put(level, [{ x: 60, y: 180, angle: 30 }, { x: 330, y: 440, angle: -40 }, { x: 350, y: 920, angle: -30 }])).result, 'win');
 });
 
-test('level 13: after a miss the view goes to the link that broke', () => {
-  const level = chapter2[0];
+test('level 21: after a miss the view goes to the link that broke', () => {
+  const level = chapter2.find((l) => l.number === 21)!;
   const stop = (spots: Spot[]) => {
     const sim = new Sim(level, put(level, spots));
     while (sim.result === 'running') sim.step();

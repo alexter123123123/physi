@@ -1,7 +1,7 @@
 import {
   Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Rect, RoundedRect, Shadow, Skia, vec,
 } from '@shopify/react-native-skia';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import {
@@ -10,10 +10,10 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { airLanes, canTurn, windbreaks } from '../game/shapes';
+import { airLanes, canTurn, comesLoose, MARBLE_RADIUS, rowOf, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import {
-  Air, Ball, BasketBack, BasketFront, BucketFront, Dominoes, Dropper, Fan, HoistBack, Iron, Marbles, Nail, OUTLINES, Plank, Seesaw, Shelf, StarShape, Trampoline, trampolineOutline,
+  Air, Ball, Balloon, BasketBack, BasketFront, BucketFront, Dominoes, Dropper, Fan, Flap, GlassMarble, HoistBack, Iron, Lever, Marbles, Nail, OUTLINES, Peg, Plank, Seesaw, Shelf, StarShape, Trampoline, trampolineOutline,
 } from './art';
 import { useFeedback } from './feedback';
 import { layoutFor, type Layout } from './layout';
@@ -28,7 +28,7 @@ const rad = (deg: number) => {
   return (deg * Math.PI) / 180;
 };
 
-const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Iron ball', fan: 'Fan' };
+const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Iron ball', fan: 'Fan', balloon: 'Balloon' };
 
 /** After this many misses a player may move on, so nobody gets stuck for good. */
 const SKIP_AFTER = 5;
@@ -96,6 +96,8 @@ export function GameScreen({ level, done, onWon, onBack, onNext, nextOpen }: Pro
     };
   }, [inAir, level]);
 
+  const tileSizes = useMemo(() => (level.dominoes ?? []).flatMap((d) => rowOf(d).flatMap((t) => [t.width, t.height])), [level]);
+
   const px = (x: number, y: number) => ({ left: L.originX + x * L.scale, top: L.originY + y * L.scale });
 
   const slide = useDerivedValue(() => [{ translateY: -camera.y.value }]);
@@ -131,14 +133,18 @@ export function GameScreen({ level, done, onWon, onBack, onNext, nextOpen }: Pro
               {level.seesaw && <Seesaw {...level.seesaw} tilt={run.scene.tilt} />}
               {level.hoists?.map((h, i) => <HoistBack key={i} hoist={h} sunk={run.scene.sunk} index={i} />)}
               {level.irons?.map((p, i) => !p.resting && (
-                <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Nail /></Group>
+                <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Nail r={p.small ? MARBLE_RADIUS : undefined} /></Group>
               ))}
-              {level.dominoes && <Dominoes tiles={run.scene.tiles} />}
-              {run.scene.irons.map((iron, i) => <SceneIron key={i} {...iron} />)}
+              {level.balloons?.map((p, i) => <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Peg /></Group>)}
+              {level.levers?.map((l, i) => <Lever key={i} {...l} turned={run.scene.turned} index={i} />)}
+              {level.flaps?.map((f, i) => <Flap key={i} {...f} turned={run.scene.turned} index={(level.levers?.length ?? 0) + i} />)}
+              {level.dominoes && <Dominoes tiles={run.scene.tiles} sizes={tileSizes} />}
+              {run.scene.irons.map((iron, i) => <ScenePart key={i} {...iron}>{level.irons![i].small ? <GlassMarble /> : <Iron turn={iron.turn} />}</ScenePart>)}
+              {run.scene.balloons.map((b, i) => <ScenePart key={i} {...b}><Balloon /></ScenePart>)}
               {level.marbles && <Marbles beads={run.scene.beads} />}
               {level.hoists?.map((h, i) => <BucketFront key={i} hoist={h} sunk={run.scene.sunk} index={i} />)}
-              {phase !== 'edit' && placed.map((p) => p.kind === 'iron' && (
-                <Group key={p.id} transform={[{ translateX: p.x }, { translateY: p.y }]}><Nail /></Group>
+              {phase !== 'edit' && placed.map((p) => comesLoose(p.kind) && (
+                <Group key={p.id} transform={[{ translateX: p.x }, { translateY: p.y }]}>{p.kind === 'iron' ? <Nail /> : <Peg />}</Group>
               ))}
               <BasketBack {...level.basket} />
               {level.stars.map((s, i) => <BoardStar key={i} {...s} taken={run.stars[i]} />)}
@@ -365,9 +371,9 @@ function useFlow(on: boolean) {
   return flow;
 }
 
-function SceneIron({ x, y, turn }: Record<'x' | 'y' | 'turn', SharedValue<number>>) {
+function ScenePart({ x, y, children }: Record<'x' | 'y', SharedValue<number>> & { children: ReactNode }) {
   const transform = useDerivedValue(() => [{ translateX: x.value }, { translateY: y.value }]);
-  return <Group transform={transform}><Iron turn={turn} /></Group>;
+  return <Group transform={transform}>{children}</Group>;
 }
 
 type SpriteProps = { tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; reach?: number[]; nail: boolean; view?: SharedValue<number> };
@@ -375,10 +381,11 @@ type SpriteProps = { tool: ToolState; sag: SharedValue<number>; flow: SharedValu
 /** `view` is given for a tool drawn above the bench, which does not slide with the board: in the tray or in the hand. */
 function ToolSprite({ tool, sag, flow, reach, nail, view }: SpriteProps) {
   const { kind } = tool;
+  const loose = comesLoose(kind);
   const transform = useDerivedValue(() => [
     { translateX: tool.x.value },
     { translateY: tool.y.value - (view && !tool.docked.value ? view.value : 0) },
-    { rotate: kind === 'iron' ? 0 : rad(tool.turn.value) }, // the iron ball turns its marks itself, so its shine stays put
+    { rotate: loose ? 0 : rad(tool.turn.value) }, // the iron ball turns its marks itself, so its shine stays put
     { scale: tool.scale.value },
   ]);
   return (
@@ -387,6 +394,8 @@ function ToolSprite({ tool, sag, flow, reach, nail, view }: SpriteProps) {
       {kind === 'plank' && <Plank />}
       {kind === 'iron' && nail && <Nail />}
       {kind === 'iron' && <Iron turn={tool.turn} />}
+      {kind === 'balloon' && nail && <Peg />}
+      {kind === 'balloon' && <Balloon />}
       {kind === 'fan' && reach && <Air reach={reach} flow={flow} />}
       {kind === 'fan' && <Fan spin={flow} />}
       <Path path={OUTLINES[kind]} color="#c8432b" opacity={useDerivedValue(() => tool.blocked.value * 0.7)} />
@@ -401,6 +410,7 @@ const STEMS: Record<ToolKind, { above: number; below: number }> = {
   trampoline: { above: 4, below: 30 },
   plank: { above: 5, below: 5 },
   iron: { above: 0, below: 0 },
+  balloon: { above: 0, below: 0 },
   fan: { above: 26, below: 26 },
 };
 

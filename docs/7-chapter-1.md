@@ -71,7 +71,7 @@ Measured on 27 December 2026:
 | 9 | Iron ball | 10 of 350 | 3 |
 | 10 | Plank / trampoline | 76 of 3,010 / 61 of 3,018 | 27 / 9 |
 | 11 | Fan | 18 of 3,198 | 8 |
-| 12 | Plank / trampoline | 114 of 2,648 / 11 of 2,441 | 78 / 8 |
+| 12 | Plank / trampoline | 114 of 2,648 / 11 of 2,442 | 78 / 8 |
 
 These count the whole board, including places nobody would try, so compare levels with each other rather than reading them as a
 chance of winning. They say nothing about whether a person finds the idea. Only watching people play does.

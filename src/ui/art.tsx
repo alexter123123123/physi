@@ -5,8 +5,8 @@ import {
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BALL_RADIUS, BUCKET, DOMINO, FAN, GATE, IRON_RADIUS, MARBLE_RADIUS, PLANK, SEESAW, SHELF_THICKNESS } from '../game/shapes';
-import type { Hoist, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
+import { BALL_RADIUS, BALLOON_RADIUS, BUCKET, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MARBLE_RADIUS, PLANK, SEESAW, SHELF_THICKNESS } from '../game/shapes';
+import type { Flap as FlapSpot, Hoist, Lever as LeverSpot, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
 import { C } from './theme';
 
 const path = (d: string) => Skia.Path.MakeFromSVGString(d)!;
@@ -187,11 +187,43 @@ export function Iron({ turn }: { turn: SharedValue<number> }) {
   );
 }
 
-/** The nail an iron ball hangs from until the drop. Drawn around the ball's centre. */
-export const Nail = () => (
+/** The nail a ball hangs from until the drop. Drawn around the ball's centre. */
+export const Nail = ({ r = IRON_RADIUS }: { r?: number }) => (
   <Group>
-    <Path path={`M0 ${-IRON_RADIUS - 9}V${-IRON_RADIUS + 1}`} style="stroke" strokeWidth={2.4} color="#5d4212" />
-    <Brass x={-4.5} y={-IRON_RADIUS - 15} w={9} h={9} r={4.5} />
+    <Path path={`M0 ${-r - 9}V${-r + 1}`} style="stroke" strokeWidth={2.4} color="#5d4212" />
+    <Brass x={-4.5} y={-r - 15} w={9} h={9} r={4.5} />
+  </Group>
+);
+
+/** A single glass marble that starts a chain. */
+export const GlassMarble = () => (
+  <Group>
+    <Circle r={MARBLE_RADIUS} color="#dc9f2c"><Drop /></Circle>
+    <Circle r={MARBLE_RADIUS - 0.6} style="stroke" strokeWidth={1.2} color="rgba(23,50,74,0.55)" />
+    <Circle cx={-2.8} cy={-3.2} r={2.3} color="rgba(255,255,255,0.6)" />
+  </Group>
+);
+
+const BR = BALLOON_RADIUS;
+
+/** Balloon around its own centre. Its string stays untied after the drop. */
+export const Balloon = () => (
+  <Group>
+    <Path path={`M0 ${BR + 5}Q5 ${BR + 11} 0 ${BR + 17}`} style="stroke" strokeWidth={1.6} strokeCap="round" color="#7a5a33" />
+    <Path path={`M0 ${BR - 2}L5 ${BR + 6}H-5Z`} color={C.balloon[2]} />
+    <Circle r={BR}>
+      <RadialGradient c={vec(-6, -8)} r={36} colors={C.balloon} />
+      <Shadow dx={2} dy={4} blur={4} color="rgba(43,36,19,0.3)" />
+    </Circle>
+    <Oval rect={rect(-14, -15, 9, 12)} color="rgba(255,255,255,0.5)" />
+  </Group>
+);
+
+/** The string and peg that hold a balloon down until the drop. Drawn around the balloon's centre. */
+export const Peg = () => (
+  <Group>
+    <Path path={`M0 ${BR + 5}V${BR + 20}`} style="stroke" strokeWidth={1.8} color="#7a5a33" />
+    <Brass x={-4.5} y={BR + 17} w={9} h={9} r={4.5} />
   </Group>
 );
 
@@ -251,15 +283,63 @@ export function Seesaw({ x, y, side, tilt }: SeesawSpot & { tilt: SharedValue<nu
   );
 }
 
-/** All dominoes in one go. `tiles` holds x, y and angle of each, one after the other. */
-export function Dominoes({ tiles }: { tiles: SharedValue<number[]> }) {
-  const { width: w, height: h } = DOMINO;
+const Hinge = ({ r }: { r: number }) => (
+  <Group>
+    <Circle r={r}>
+      <LinearGradient start={vec(0, -r)} end={vec(0, r)} colors={C.brass} />
+      <Drop />
+    </Circle>
+    <Screw x={0} />
+  </Group>
+);
+
+type Turning = { turned: SharedValue<number[]>; index: number };
+
+/** A board on a pivot. Its painted ends tell it apart from the fixed shelves. `turned` holds the angle of every moving board, in radians. */
+export function Lever({ x, y, rest, turned, index }: LeverSpot & Turning) {
+  const { arm, thickness: t, stop } = LEVER;
+  const swing = useDerivedValue(() => [{ rotate: turned.value[index] }]);
+  const low = rest > 0 ? 1 : -1;
+  return (
+    <Group transform={[{ translateX: x }, { translateY: y }]}>
+      <Group transform={swing}>
+        <RoundedRect x={low * (arm - 3) - 3} y={-t / 2 - stop} width={6} height={stop + 2} r={2} color="#8f5a2b" />
+        <Wood x={-arm} y={-t / 2} w={arm * 2} h={t} shadow />
+        <RoundedRect x={-arm} y={-t / 2} width={16} height={t} r={2.5} color={C.red} />
+        <RoundedRect x={arm - 16} y={-t / 2} width={16} height={t} r={2.5} color={C.red} />
+      </Group>
+      <Hinge r={10} />
+    </Group>
+  );
+}
+
+/** A shelf that hangs on a hinge at one end, with its loose end painted. */
+export function Flap({ x, y, length, turned, index }: FlapSpot & Turning) {
+  const t = FLAP_THICKNESS;
+  const w = Math.abs(length);
+  const swing = useDerivedValue(() => [{ rotate: turned.value[index] }]);
+  const from = Math.min(0, length);
+  return (
+    <Group transform={[{ translateX: x }, { translateY: y }]}>
+      <Group transform={swing}>
+        <Wood x={from} y={-t / 2} w={w} h={t} shadow />
+        <RoundedRect x={length > 0 ? length - 16 : length} y={-t / 2} width={16} height={t} r={2.5} color={C.red} />
+      </Group>
+      <Hinge r={9} />
+    </Group>
+  );
+}
+
+/** All dominoes in one go. `tiles` holds x, y and angle of each, one after the other, and `sizes` its width and height. */
+export function Dominoes({ tiles, sizes }: { tiles: SharedValue<number[]>; sizes: number[] }) {
   const shape = useDerivedValue(() => {
     const p = Skia.PathBuilder.Make();
     const all = tiles.value;
     for (let i = 0; i < all.length; i += 3) {
       const c = Math.cos(all[i + 2]);
       const s = Math.sin(all[i + 2]);
+      const w = sizes[(i / 3) * 2];
+      const h = sizes[(i / 3) * 2 + 1];
       const at = (x: number, y: number) => [all[i] + x * c - y * s, all[i + 1] + x * s + y * c] as const;
       const [a, b, d, e] = [at(-w / 2, -h / 2), at(w / 2, -h / 2), at(w / 2, h / 2), at(-w / 2, h / 2)];
       const [l, r] = [at(-w / 2, 0), at(w / 2, 0)];
@@ -354,18 +434,19 @@ export function HoistBack({ hoist: { bucket, gate, pulleys }, sunk, index }: Rig
   );
 }
 
-/** The bucket's front. It stops short of the rim, so what has landed inside can be seen. */
+/** The bucket's front: a wire side, so the player can see how full it is. */
 export function BucketFront({ hoist: { bucket }, sunk, index }: Rig) {
   const { width: w, height: h, wall } = BUCKET;
   const sink = useDerivedValue(() => [{ translateX: bucket.x }, { translateY: bucket.y + sunk.value[index] }]);
-  const edge = path(`M${-w / 2} ${-h / 2}H${-w / 2 + wall}V${-h / 2 + 18}H${w / 2 - wall}V${-h / 2}H${w / 2}V${h / 2}H${-w / 2}Z`);
+  const [l, r, top, floor] = [-w / 2 + wall, w / 2 - wall, -h / 2, h / 2 - 8];
+  const frame = path(`M${-w / 2} ${top}H${l}V${floor}H${r}V${top}H${w / 2}V${h / 2}H${-w / 2}Z`);
   return (
     <Group transform={sink}>
-      <Path path={edge}>
+      <Path path={`M${l} ${top + 14}H${r}M${l} ${top + 26}H${r}M-14 ${top + 14}V${floor}M0 ${top + 14}V${floor}M14 ${top + 14}V${floor}`} style="stroke" strokeWidth={1.3} color="rgba(214,223,228,0.75)" />
+      <Path path={frame}>
         <LinearGradient start={vec(-w / 2, 0)} end={vec(w / 2, 0)} colors={['#aab6bd', '#dfe6ea', '#76858f']} />
       </Path>
-      <Path path={edge} style="stroke" strokeWidth={1.2} color="#5b6870" />
-      <Path path={`M${-w / 2} 6H${w / 2}`} style="stroke" strokeWidth={2} color="rgba(70,84,93,0.6)" />
+      <Path path={frame} style="stroke" strokeWidth={1.2} color="#5b6870" />
     </Group>
   );
 }
@@ -377,6 +458,7 @@ export const trampolineOutline = path('M-46 -6H46V5H-46ZM-34 5L-40 33H40L34 5');
 export const OUTLINES: Record<ToolKind, ReturnType<typeof path>> = {
   trampoline: trampolineOutline,
   plank: path(`M${-PLANK.length / 2} ${-PLANK.thickness / 2}H${PLANK.length / 2}V${PLANK.thickness / 2}H${-PLANK.length / 2}Z`),
+  balloon: path(`M${-BR} 0A${BR} ${BR} 0 1 1 ${BR} 0A${BR} ${BR} 0 1 1 ${-BR} 0Z`),
   iron: path(`M${-IRON_RADIUS} 0A${IRON_RADIUS} ${IRON_RADIUS} 0 1 1 ${IRON_RADIUS} 0A${IRON_RADIUS} ${IRON_RADIUS} 0 1 1 ${-IRON_RADIUS} 0Z`),
   fan: path(`M${-FAN.depth / 2} ${-FAN.height / 2}H${FAN.depth / 2}V${FAN.height / 2}H${-FAN.depth / 2}Z`),
 };

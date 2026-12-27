@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { makeMutable, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-import { DOMINO, seesawAngle } from '../game/shapes';
+import { comesLoose, flapAngle, rowOf, seesawAngle } from '../game/shapes';
 import { Sim, stepsPerSecond } from '../game/sim';
 import type { Level, Placed, Point, SimEvent } from '../game/types';
 import type { Feedback } from './feedback';
@@ -18,7 +18,7 @@ const AHEAD = { seconds: 2.5, budget: 6, limit: 13 }; // budget and limit in mil
 
 type Turned = Point & { angle: number };
 type Snap = {
-  ball: Turned; loose: ({ id: string } & Turned)[]; tilt: number | null; tiles: number[]; beads: number[]; sunk: number[];
+  ball: Turned; loose: ({ id: string } & Turned)[]; tilt: number | null; tiles: number[]; beads: number[]; sunk: number[]; turned: number[];
   focus: Point | null; events: SimEvent[];
 };
 
@@ -26,14 +26,18 @@ const flat = (list: readonly Turned[]) => list.flatMap((p) => [p.x, p.y, p.angle
 const mix = (a: number[], b: number[], t: number) => a.map((n, i) => n + (b[i] - n) * t);
 
 const snap = (sim: Sim, events: SimEvent[]): Snap => ({
-  ball: sim.ball, loose: sim.loose, tilt: sim.tilt, tiles: flat(sim.dominoes), beads: flat(sim.marbles), sunk: sim.sunk, focus: sim.focus, events,
+  ball: sim.ball, loose: sim.loose, tilt: sim.tilt, tiles: flat(sim.dominoes), beads: flat(sim.marbles), sunk: sim.sunk, turned: sim.turned, focus: sim.focus, events,
 });
+
+/** A ball or balloon of the scene, which moves on its own once the run starts. */
+const loosePart = (home: Point) => ({ home, x: makeMutable(home.x), y: makeMutable(home.y), turn: makeMutable(0) });
 
 /** How the moving scenery stands before the drop. */
 const atRest = (level: Level) => ({
-  tiles: (level.dominoes ?? []).flatMap((d) => Array.from({ length: d.count }, (_, i) => [d.x + i * d.gap, d.y - DOMINO.height / 2, 0]).flat()),
+  tiles: (level.dominoes ?? []).flatMap((d) => rowOf(d).flatMap((t) => [t.x, t.y, 0])),
   beads: (level.marbles ?? []).flatMap((m) => [m.x, m.y, 0]),
   sunk: (level.hoists ?? []).map(() => 0),
+  turned: [...(level.levers ?? []).map((l) => l.rest), ...(level.flaps ?? []).map(flapAngle)].map((deg) => (deg * Math.PI) / 180),
 });
 
 /** Owns one run: steps the physics, moves the ball on screen, and reports how it went. */
@@ -59,11 +63,14 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
     const rest = atRest(level);
     return {
       tilt: makeMutable(level.seesaw ? seesawAngle(level.seesaw) : 0),
-      irons: (level.irons ?? []).map((p) => ({ x: makeMutable(p.x), y: makeMutable(p.y), turn: makeMutable(0) })),
+      irons: (level.irons ?? []).map(loosePart),
+      balloons: (level.balloons ?? []).map(loosePart),
       /** x, y and angle of each one after the other. */
       tiles: makeMutable(rest.tiles),
       beads: makeMutable(rest.beads),
       sunk: makeMutable(rest.sunk),
+      /** Levers first, then flaps, in radians. */
+      turned: makeMutable(rest.turned),
     };
   }, [level]);
   /** Where the chain stopped, and a ring that marks the spot after a miss. */
@@ -80,15 +87,16 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
     ball.angle.value = 0;
     ball.scale.value = withSequence(withTiming(0.6, { duration: 0 }), withTiming(1, { duration: 160 }));
     if (level.seesaw) scene.tilt.value = withTiming(seesawAngle(level.seesaw), { duration: 160 });
-    scene.irons.forEach((iron, i) => {
-      iron.x.value = level.irons![i].x;
-      iron.y.value = level.irons![i].y;
-      iron.turn.value = 0;
+    [...scene.irons, ...scene.balloons].forEach((part) => {
+      part.x.value = part.home.x;
+      part.y.value = part.home.y;
+      part.turn.value = 0;
     });
     const rest = atRest(level);
     scene.tiles.value = rest.tiles;
     scene.beads.value = rest.beads;
     scene.sunk.value = rest.sunk;
+    scene.turned.value = rest.turned;
     putBack.current();
     burst.value = 0;
     setStars(level.stars.map(() => false));
@@ -100,18 +108,21 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
       cancelAnimationFrame(frame.current);
       const placed = [...spots].sort((a, b) => (a.id < b.id ? -1 : 1)); // the order they were placed in must not matter
       const sim = new Sim(level, placed);
-      const loose = sim.loose.map(({ id }) => tools.find((t) => t.id === id) ?? scene.irons[Number(id.slice('scene-'.length))]);
+      const loose = sim.loose.map(({ id }) => {
+        const [kind, i] = id.split('-');
+        return tools.find((t) => t.id === id) ?? (kind === 'balloon' ? scene.balloons : scene.irons)[Number(i)];
+      });
       putBack.current = () => {
         for (const p of placed) {
           const tool = tools.find((t) => t.id === p.id);
-          if (p.kind !== 'iron' || !tool) continue;
+          if (!tool || !comesLoose(p.kind)) continue;
           tool.x.value = p.x;
           tool.y.value = p.y;
           tool.turn.value = 0;
         }
       };
       const step = 1 / stepsPerSecond(level);
-      const chain = camera.travel > 0;
+      const chain = camera.travel > 0 || !!(level.hoists ?? level.dominoes ?? level.levers ?? level.flaps);
       const dots: Point[] = [];
       const taken = level.stars.map(() => false);
       const snaps: Snap[] = [snap(sim, [])];
@@ -215,6 +226,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
         if (b.tiles.length) scene.tiles.value = mix(a.tiles, b.tiles, t);
         if (b.beads.length) scene.beads.value = mix(a.beads, b.beads, t);
         if (b.sunk.length) scene.sunk.value = mix(a.sunk, b.sunk, t);
+        if (b.turned.length) scene.turned.value = mix(a.turned, b.turned, t);
         if (wait <= 0 && b.focus && shown < decided) camera.follow(b.focus.y, seconds);
 
         const after = (at - decided) * step; // seconds since the run was decided

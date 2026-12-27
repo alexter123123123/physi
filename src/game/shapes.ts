@@ -1,4 +1,4 @@
-import type { Placed, Point, Seesaw, Spot, ToolKind, Wood } from './types';
+import type { Dominoes, Flap, Lever, Placed, Point, Seesaw, Spot, ToolKind, Wood } from './types';
 
 /** Sizes shared by the physics and the drawing, so what you see is what the ball hits. */
 export const BALL_RADIUS = 15;
@@ -30,6 +30,9 @@ export const SEESAW = {
 
 export const DOMINO = { width: 8, height: 46 } as const;
 export const MARBLE_RADIUS = 9;
+export const BALLOON_RADIUS = 22;
+export const LEVER = { arm: 75, thickness: 10, stop: 12 } as const;
+export const FLAP_THICKNESS = 10;
 export const BUCKET = { width: 64, height: 46, wall: 5 } as const;
 export const GATE = { width: 10, height: 84 } as const;
 
@@ -59,10 +62,35 @@ export const TOOL_PARTS: Record<ToolKind, readonly Pts[]> = {
   trampoline: [TRAMPOLINE.mat, TRAMPOLINE.frame],
   iron: [ring(IRON_RADIUS, 12)],
   fan: [rect(FAN.depth, FAN.height)],
+  balloon: [ring(BALLOON_RADIUS, 12)],
 };
 
+/** Iron balls and balloons are let go at the drop. The other tools stay where they are. */
+export const comesLoose = (kind: ToolKind) => kind === 'iron' || kind === 'balloon';
+
 /** Turning a ball changes nothing, so it gets no turning knob. */
-export const canTurn = (kind: ToolKind) => kind !== 'iron';
+export const canTurn = (kind: ToolKind) => !comesLoose(kind);
+
+/** Every domino of a row: its middle and its size. */
+export function rowOf({ x, y, count, gap, size = 1, grow = 1 }: Dominoes) {
+  const out: (Point & { width: number; height: number })[] = [];
+  let scale = size;
+  for (let i = 0, at = x; i < count; i++) {
+    const height = DOMINO.height * scale;
+    out.push({ x: at, y: y - height / 2, width: DOMINO.width * scale, height });
+    at += (gap * scale * (1 + grow)) / 2;
+    scale *= grow;
+  }
+  return out;
+}
+
+export const leverShape = (l: Lever) => place(rect(LEVER.arm * 2, LEVER.thickness), { x: l.x, y: l.y, angle: l.rest });
+
+/** How a flap stands before the drop, in degrees. */
+export const flapAngle = (f: Flap) => (f.length > 0 ? -1 : 1) * (f.lift ?? 0);
+
+export const flapShape = (f: Flap) =>
+  place(rect(Math.abs(f.length), FLAP_THICKNESS).map(([px, py]) => [px + f.length / 2, py] as const), { x: f.x, y: f.y, angle: flapAngle(f) });
 
 export function place(part: Pts, { x, y, angle }: Spot): Point[] {
   const a = (angle * Math.PI) / 180;

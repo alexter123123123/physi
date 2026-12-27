@@ -1,9 +1,9 @@
 import { Box, Circle, Polygon, PrismaticJoint, RevoluteJoint, Vec2, World, type Body, type Contact, type Shape } from 'planck';
 
 import {
-  airLanes, BALL_RADIUS, BASKET, BUCKET, DOMINO, FAN, GATE, IRON_RADIUS, MARBLE_RADIUS, PLANK, SEESAW, seesawAngle, SHELF_THICKNESS, TRAMPOLINE, windbreaks,
+  airLanes, BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, FAN, FLAP_THICKNESS, flapAngle, GATE, IRON_RADIUS, LEVER, MARBLE_RADIUS, PLANK, SEESAW, seesawAngle, SHELF_THICKNESS, rowOf, TRAMPOLINE, windbreaks,
 } from './shapes';
-import { BOARD, levelHeight, type Hoist, type Level, type Placed, type SimEvent, type Spot, type Surface } from './types';
+import { BOARD, levelHeight, type Flap, type Hoist, type Level, type Lever, type Placed, type SimEvent, type Spot, type Surface } from './types';
 
 /**
  * The run always advances in fixed steps, so the same setup always gives the same result.
@@ -25,6 +25,9 @@ const IRON_DENSITY = 2;
 /** The bucket holds still under anything lighter than this, in newtons. An iron ball weighs 3, the red ball 0.7. */
 const BUCKET_HOLDS = 1.6;
 
+/** A balloon rises steadily at 1.5 m/s and pushes with 2 newtons when something is in its way: enough for the red ball, too little for iron. */
+const BALLOON = { density: 0.55, lift: 2.5, drag: 16 };
+
 const v = (x: number, y: number) => new Vec2(x * M, y * M);
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const poly = (pts: readonly (readonly [number, number])[]) => new Polygon(pts.map(([x, y]) => v(x, y)));
@@ -37,7 +40,9 @@ export class Sim {
 
   private world = new World({ gravity: new Vec2(0, GRAVITY) });
   private body: Body;
+  /** Iron balls, single marbles and balloons: the scene's and the player's. */
   private irons: { id: string; body: Body }[] = [];
+  private boards: Body[] = [];
   private tipper: Body | null = null;
   private tiles: Body[] = [];
   private beads: Body[] = [];
@@ -73,12 +78,17 @@ export class Sim {
         this.solid('wood', p, 0.2, [box(PLANK.length, PLANK.thickness)]);
       } else if (p.kind === 'fan') {
         fans.push(p);
+      } else if (p.kind === 'balloon') {
+        this.irons.push({ id: p.id, body: this.balloon(p.x, p.y) });
       } else {
         this.irons.push({ id: p.id, body: this.round(p, IRON_RADIUS, IRON_DENSITY, 0.15, 'iron') });
       }
     }
-    level.irons?.forEach((p, i) => this.irons.push({ id: `scene-${i}`, body: this.round(p, IRON_RADIUS, IRON_DENSITY, 0.15, 'iron') }));
-    for (const row of level.dominoes ?? []) for (let i = 0; i < row.count; i++) this.tiles.push(this.domino(row.x + i * row.gap, row.y));
+    level.irons?.forEach((p, i) => this.irons.push({ id: `iron-${i}`, body: p.small ? this.marble(p.x, p.y) : this.round(p, IRON_RADIUS, IRON_DENSITY, 0.15, 'iron') }));
+    level.balloons?.forEach((p, i) => this.irons.push({ id: `balloon-${i}`, body: this.balloon(p.x, p.y) }));
+    for (const row of level.dominoes ?? []) for (const t of rowOf(row)) this.tiles.push(this.domino(t));
+    for (const l of level.levers ?? []) this.boards.push(this.lever(l));
+    for (const f of level.flaps ?? []) this.boards.push(this.flap(f));
     for (const p of level.marbles ?? []) this.beads.push(this.marble(p.x, p.y));
     for (const h of level.hoists ?? []) this.buckets.push(this.buildHoist(h));
     for (const f of fans) this.solid('wood', f, 0.2, [box(FAN.depth, FAN.height)]);
@@ -88,7 +98,7 @@ export class Sim {
     if (level.seesaw) this.tipper = this.buildSeesaw(level.seesaw);
     this.body = this.round(level.ball, BALL_RADIUS, 1, 0, 'ball'); // each surface decides how bouncy it is
 
-    for (const body of [...this.irons.map((q) => q.body), ...this.tiles, ...this.buckets.map((q) => q.body), ...(this.tipper ? [this.tipper] : []), ...this.beads, this.body]) {
+    for (const body of [...this.irons.map((q) => q.body), ...this.tiles, ...this.buckets.map((q) => q.body), ...(this.tipper ? [this.tipper] : []), ...this.boards, ...this.beads, this.body]) {
       const p = body.getPosition();
       this.pieces.push({ body, x: p.x, y: p.y, angle: body.getAngle(), moved: false });
     }
@@ -108,6 +118,11 @@ export class Sim {
   /** The seesaw's tilt in degrees, or null when the level has none. */
   get tilt() {
     return this.tipper && (this.tipper.getAngle() * 180) / Math.PI;
+  }
+
+  /** Levers first, then flaps: how far each is turned, in radians. */
+  get turned() {
+    return this.boards.map((b) => b.getAngle());
   }
 
   get dominoes() {
@@ -195,9 +210,10 @@ export class Sim {
   /** Nothing is moving, or can still move, that could reach the ball. */
   private allStill() {
     const still = (b: Body) => b.getLinearVelocity().length() < 0.05 && Math.abs(b.getAngularVelocity()) < 0.1;
-    const gone = (b: Body) => b.getPosition().x < -0.3 || b.getPosition().x > BOARD.width * M + 0.3;
+    const gone = (b: Body) => b.getPosition().x < -0.3 || b.getPosition().x > BOARD.width * M + 0.3 || b.getPosition().y < -0.6;
     const settled = (b: Body) => gone(b) || (b.getLinearVelocity().length() < 0.12 && Math.abs(b.getAngularVelocity()) < 1.5);
     if (![...this.tiles, ...this.beads].every(settled) || !this.buckets.every((q) => still(q.body))) return false;
+    if (!this.boards.every(still)) return false;
     return (
       still(this.body) &&
       this.irons.every(({ body }) => still(body) || gone(body)) &&
@@ -230,7 +246,7 @@ export class Sim {
   private touch(c: Contact) {
     const a = c.getFixtureA();
     const b = c.getFixtureB();
-    const names = [a.getUserData(), b.getUserData()] as (Surface | 'ball' | 'domino' | 'marble')[];
+    const names = [a.getUserData(), b.getUserData()] as (Surface | 'ball' | 'domino' | 'marble' | 'balloon')[];
     const n = c.getWorldManifold(null)?.normal;
     const va = a.getBody().getLinearVelocity();
     const vb = b.getBody().getLinearVelocity();
@@ -238,11 +254,13 @@ export class Sim {
     const dy = va.y - vb.y;
     const speed = n ? Math.abs(dx * n.x + dy * n.y) : Math.hypot(dx, dy);
     if (!names.includes('ball')) {
+      if (names.includes('balloon')) return;
       if (names.includes('marble') || names.includes('domino')) this.events.push({ type: 'tick', speed });
       else this.events.push({ type: 'clank', speed });
       return;
     }
     const other = names[names[0] === 'ball' ? 1 : 0];
+    if (other === 'balloon') return;
     if (other === 'marble' || other === 'domino') {
       this.events.push({ type: 'tick', speed });
       return;
@@ -276,9 +294,48 @@ export class Sim {
     return body;
   }
 
-  private domino(x: number, y: number) {
-    const body = this.world.createBody({ type: 'dynamic', position: v(x, y - DOMINO.height / 2) });
-    body.createFixture({ shape: box(DOMINO.width, DOMINO.height), density: 1.2, friction: 0.35, restitution: 0.05, userData: 'domino' });
+  private balloon(x: number, y: number) {
+    const body = this.world.createBody({ type: 'dynamic', position: v(x, y), gravityScale: -BALLOON.lift, linearDamping: BALLOON.drag, angularDamping: 2 });
+    body.createFixture({ shape: new Circle(BALLOON_RADIUS * M), density: BALLOON.density, friction: 0.2, restitution: 0.2, userData: 'balloon' });
+    return body;
+  }
+
+  private hinged(at: { x: number; y: number }, angle: number, lo: number, hi: number, grip: number, shapes: Shape[]) {
+    const body = this.world.createBody({ type: 'dynamic', position: v(at.x, at.y), angle: rad(angle) });
+    for (const shape of shapes) body.createFixture({ shape, density: 0.6, friction: 0.35, restitution: 0.05, userData: 'wood' });
+    this.world.createJoint(new RevoluteJoint({
+      bodyA: this.world.createBody({ position: v(at.x, at.y) }),
+      bodyB: body,
+      localAnchorA: new Vec2(0, 0),
+      localAnchorB: new Vec2(0, 0),
+      referenceAngle: 0,
+      enableLimit: true,
+      lowerAngle: rad(lo),
+      upperAngle: rad(hi),
+      enableMotor: true, // a little friction in the hinge, so boards do not swing forever
+      motorSpeed: 0,
+      maxMotorTorque: grip,
+    }));
+    return body;
+  }
+
+  private lever({ x, y, rest, tip }: Lever) {
+    const { arm, thickness, stop } = LEVER;
+    const low = rest > 0 ? 1 : -1; // turned clockwise, the right end starts low
+    return this.hinged({ x, y }, rest, Math.min(rest, tip), Math.max(rest, tip), 0.02, [
+      box(arm * 2, thickness), box(6, stop, low * (arm - 3), -thickness / 2 - stop / 2),
+    ]);
+  }
+
+  private flap(f: Flap) {
+    const { x, y, length, drop } = f;
+    const [lo, hi] = length > 0 ? [flapAngle(f) - 1, drop] : [-drop, flapAngle(f) + 1];
+    return this.hinged({ x, y }, flapAngle(f), lo, hi, 0.005, [box(Math.abs(length), FLAP_THICKNESS, length / 2)]);
+  }
+
+  private domino({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
+    const body = this.world.createBody({ type: 'dynamic', position: v(x, y) });
+    body.createFixture({ shape: box(width, height), density: 1.2, friction: 0.35, restitution: 0.05, userData: 'domino' });
     return body;
   }
 

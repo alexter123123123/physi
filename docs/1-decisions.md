@@ -27,6 +27,9 @@ After chapter 1, the same day: chapter 1 is right. The next one should be more c
 Out of three drawn options (one busy screen, a tall workshop, a big board with pinch zoom) the tall workshop was chosen. See
 [Chapter 2](8-chapter-2.md).
 
+After the first big machine: go ahead with the rest of chapter 2. That machine moved from level 13
+to level 21, because easier levels now lead up to it.
+
 ## House rule: nothing without a purpose
 
 The first drawing showed a plank in the tray that level 1 never needed. It was rightly questioned. So:

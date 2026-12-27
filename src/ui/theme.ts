@@ -8,6 +8,7 @@ export const C = {
   brass: ['#f6dc93', '#cf9f3f', '#8a6420'],
   steel: ['#dfe6ea', '#76858f'],
   iron: ['#8d9aa3', '#4a565e', '#20282d'],
+  balloon: ['#8fc7e8', '#3f8fc4', '#22618f'],
   rubber: ['#f0785a', '#c8432b', '#7f2415'],
   bench: ['#5a3a21', '#3e2614'],
   red: '#a8321f',

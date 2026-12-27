@@ -1,14 +1,15 @@
 # Chapter 2: chain reactions
 
-The machine is already built, but a few links are missing. One drop sets off five to nine steps. The board is two screens high and
-slides with one thumb. **Status: one big machine is built to try (level 13). The plan below is a draft until it has been played.**
+The machine is already built, but one to three links are missing. The first levels show one new thing on one screen. From level 18
+the board can be taller than the screen and slides with one thumb. **Status: all twelve levels (13 to 24) are built and tested by
+computer. No person has played them yet, except level 21.**
 
 ## What makes a chain reaction fun rather than annoying
 
 The research notes behind this are linked in [Sources](sources.md), 30 to 38.
 
 - **Ask "what could carry this push across?"** Players call ready-made machines with pieces to fill in "simply a jigsaw puzzle"
-  ([reviews][r]). So never show an outline of the missing part, and let any tool that does the job count. In level 13 the middle
+  ([reviews][r]). So never show an outline of the missing part, and let any tool that does the job count. In level 21 the middle
   plank and the trampoline can swap jobs.
 - **Wild to look at, certain in the end.** Nobody can say where one marble goes, but a crowd of them always fills the bucket. Messy
   things only count by their total weight. No level may depend on where one marble lands.
@@ -16,7 +17,7 @@ The research notes behind this are linked in [Sources](sources.md), 30 to 38.
   complain about most ([reviews][r]). Everything after the player's last link must always work.
 - **The view follows one thing** and never an average of several, and after a miss it goes to the part that was never set off.
 - **Winning areas are wide.** A funnel or a wall behind each gap is cheaper than asking for an exact angle. The middle link of
-  level 13 first worked at a single angle only. One small funnel fixed it.
+  level 21 first worked at a single angle only. One small funnel fixed it.
 
 ## What we measured in our own physics
 
@@ -29,26 +30,48 @@ The research notes behind this are linked in [Sources](sources.md), 30 to 38.
 | One ball dropped through pegs can land anywhere | Never use it for a link |
 | A ball released by a gate always starts the same way | Best ending: a gate, not a shove from the crowd |
 
-## Draft of the levels
+| Ready-to-roll parts creep a few units into place when the level starts | Save their settled spot, or the view runs to them |
+| A marble that meets the ball near the basket can spoil the ending | Walls and few marbles (9 in level 24) keep them away |
+| A ball can wedge between the basket's rim and a wall | Leave no gap there, or one wider than the ball |
 
-Each needs its own true sentence that no level in chapter 1 uses. "Tested" means a small trial in our physics, not a finished level.
+## The levels
 
-| | What it shows | Parts | First try that fails | Trial |
-| --- | --- | --- | --- | --- |
-| 13 | Weight down here lifts something up there | **Bucket and gate**, iron ball | Bouncing the ball up at the gate | Tested |
-| 14 | A row of dominoes forgets how hard it was hit | **Dominoes** | Iron ball straight at the target | Tested |
-| 15 | Something going up can make something fall | **Balloon** | Throwing a ball up | Not yet |
-| 16 | A small push fells a giant, one size at a time | Growing dominoes | Small one straight at the giant | Tested |
-| 17 | Slightly heavier is a slow lift, much heavier a fast one | Bucket, two balls | Iron ball: the gate opens too early | Tested |
-| 18 | A crowd jams where one ball slips through | **Marbles**, planks | Narrowing the funnel to aim better | Tested |
-| 19 | For a balloon the ceiling is the floor | Balloon, plank | Plank underneath | Not yet |
-| 20 | Dominoes are a clock | Dominoes, bucket | Shortest row | Tested |
-| 21 | Nobody knows where one marble goes, but the crowd's weight always arrives | Marbles, bucket | Aiming a single ball | Built, now playing as level 13 |
-| 22 | Taking a support away starts a machine as surely as a push | Prop, dominoes | Pushing the load itself | Not yet |
-| 23 | Sometimes the missing link is a break: leave one gap open | Everything | Filling every gap | Not yet, meant to be the hardest |
-| 24 | The grand machine | Everything | | An easy, loud finish |
+Each has its own true sentence that no other level uses; it is the `idea` in `src/levels/chapter2.ts`. "Room" is how many of the spots
+and turns tried on a coarse grid win, while the other tools stay in their proven spot. On tall boards only the area around that spot is tried.
 
-The first levels are one screen high. The board grows once dominoes and buckets are familiar.
+| | Name | What it shows | Player gets | First try that fails | Room |
+| --- | --- | --- | --- | --- | --- |
+| 13 | Heave Ho | A weight going down here lifts something up over there | Iron ball | Dropping it on the red ball | 7% |
+| 14 | Tunnel | Dominoes carry a push where no ball could fit | Iron ball, trampoline | Iron ball on the roof | 21%, 1% |
+| 15 | Going Up | Something that goes up can make something else come down | **Balloon** | Balloon under the wrong end | 9% |
+| 16 | Giant Killer | A small push can knock over a giant, one size at a time | Plank | Aiming at the giant itself | 5% |
+| 17 | Last Straw | A bucket that is almost full needs only one more marble | Plank | Rolling the marble to the iron ball | 4% |
+| 18 | Sieve | Small things drop through a gap that a big ball rolls straight over | Iron ball, plank | Leaving the marbles to fall past | 10%, 15% |
+| 19 | Ceiling | For a balloon, the ceiling is the floor | Plank | Plank tilted as if for a ball | 2% |
+| 20 | Shut the Gate | A gate that opens the way below shuts the way above | Plank | Guiding the ball with the plank | 3% |
+| 21 | Top Shelf | Nobody knows where one marble goes, but the weight of the crowd always arrives | Two planks, trampoline | | 11%, 4%, 6% |
+| 22 | Pulled Away | Take away what holds a thing up, and it falls by itself | Iron ball | Iron ball on the roof | 7% |
+| 23 | Full House | Sometimes the job is to keep things out | Plank | A flat lid: it keeps the ball out as well | 24% |
+| 24 | The Big One | A heavy landing on one end throws the other end into the air | Iron ball, plank, trampoline | | 77%, 8%, 17% |
+
+What changed from the plan:
+
+- "Slightly heavier lifts slowly" became Last Straw. A bucket that is nearly full shows the same thing without a stopwatch.
+- "A crowd jams where one ball slips through" became Sieve. A jam looks like a mistake in the game, a sieve looks like a tool.
+- "Dominoes are a clock" became Shut the Gate. Players dislike puzzles that are only about timing, so the iron ball arrives well before the red one.
+- "Leave one gap open" became Full House: eighteen marbles fill the basket to the brim, and then there is no room for the ball.
+- The last level got a new idea of its own, the lever as a catapult, on top of everything that came before.
+
+## New parts
+
+| Part | How it behaves |
+| --- | --- |
+| Balloon | Rises steadily, and pushes hard enough for the red ball but not for an iron one. Tied to a peg until the drop |
+| Lever | A board on a pivot with painted ends and a small stop on the low end. The scene's, not the player's |
+| Flap | A shelf on a hinge. It drops as soon as nothing holds up its loose end |
+| Growing dominoes | Each one is up to 1.35 times the size of the one before |
+| Single marble | Hangs from a nail and starts a chain |
+| Bucket | Now has a wire side, so its contents can be counted |
 
 ## The view on tall boards
 

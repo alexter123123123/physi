@@ -1,4 +1,4 @@
-import { BALL_RADIUS, BASKET, BUCKET, DOMINO, fanShape, GATE, IRON_RADIUS, MARBLE_RADIUS, place, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
+import { BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
 import { BOARD, type Level, type Placed, type Point, type Spot, type ToolKind } from './types';
 
 /** Tools snap to this many board units, so aiming never needs pixel precision. */
@@ -67,9 +67,21 @@ function sceneShapes(level: Level): Point[][] {
     ...(level.fans ?? []).map(fanShape),
   ];
   for (const p of level.irons ?? []) {
-    shapes.push(p.resting ? box(p.x - IRON_RADIUS, p.y - IRON_RADIUS, p.x + IRON_RADIUS, p.y + IRON_RADIUS) : box(p.x - 24, p.y - IRON_RADIUS - 15, p.x + 24, p.y + IRON_RADIUS));
+    const r = p.small ? MARBLE_RADIUS : IRON_RADIUS;
+    shapes.push(box(p.x - r, p.y - r - (p.resting ? 0 : 15), p.x + r, p.y + r));
   }
-  for (const d of level.dominoes ?? []) shapes.push(box(d.x - DOMINO.width / 2, d.y - DOMINO.height, d.x + (d.count - 1) * d.gap + DOMINO.width / 2, d.y));
+  for (const b of level.balloons ?? []) shapes.push(box(b.x - BALLOON_RADIUS, b.y - BALLOON_RADIUS, b.x + BALLOON_RADIUS, b.y + BALLOON_RADIUS));
+  for (const l of level.levers ?? []) shapes.push(leverShape(l));
+  for (const f of level.flaps ?? []) shapes.push(flapShape(f));
+  for (const d of level.dominoes ?? []) {
+    const row = rowOf(d);
+    // One block from the first to the last, so nothing can be squeezed in between small gaps. Wide gaps stay open.
+    row.forEach((t, i) => {
+      const next = row[i + 1];
+      const to = next && next.x - t.x < 40 ? next.x : t.x;
+      shapes.push(box(t.x - t.width / 2, t.y - t.height / 2, to + t.width / 2, d.y));
+    });
+  }
   for (const m of level.marbles ?? []) shapes.push(box(m.x - MARBLE_RADIUS, m.y - MARBLE_RADIUS, m.x + MARBLE_RADIUS, m.y + MARBLE_RADIUS));
   for (const h of level.hoists ?? []) {
     // The whole way the bucket and the gate travel has to stay free.
