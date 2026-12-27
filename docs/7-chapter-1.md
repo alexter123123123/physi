@@ -62,8 +62,8 @@ Measured on 27 December 2026:
 | --- | --- | --- | --- |
 | 1 | Trampoline | 85 of 3,795 | 20 |
 | 2 | Trampoline | 31 of 3,739 | 12 |
-| 3 | Plank | 60 of 3,880 | 22 |
-| 4 | Plank | 159 of 3,427 | 94 |
+| 3 | Plank | 60 of 3,866 | 22 |
+| 4 | Plank | 157 of 3,403 | 92 |
 | 5 | Trampoline | 86 of 3,336 | 15 |
 | 6 | Iron ball | 59 of 363 | 48 |
 | 7 | Iron ball | 33 of 313 | 33 |
@@ -71,7 +71,7 @@ Measured on 27 December 2026:
 | 9 | Iron ball | 10 of 350 | 3 |
 | 10 | Plank / trampoline | 76 of 3,010 / 61 of 3,018 | 27 / 9 |
 | 11 | Fan | 18 of 3,198 | 8 |
-| 12 | Plank / trampoline | 114 of 2,659 / 11 of 2,444 | 78 / 7 |
+| 12 | Plank / trampoline | 114 of 2,648 / 11 of 2,441 | 78 / 8 |
 
 These count the whole board, including places nobody would try, so compare levels with each other rather than reading them as a
 chance of winning. They say nothing about whether a person finds the idea. Only watching people play does.
