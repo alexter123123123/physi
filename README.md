@@ -23,7 +23,7 @@ npx expo start
 | Command | What it does |
 | --- | --- |
 | `npm run web` | Play in a browser |
-| `npm run check-level` | Try every trampoline spot in the level and map which ones win |
+| `npm run check-level` | Try every height and turn of the trampoline and map which ones win |
 | `npm test` | Run the level tests |
 | `npm run typecheck` | Check the code |
 

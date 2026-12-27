@@ -23,6 +23,7 @@ export class Sim {
   private events: SimEvent[] = [];
   private inBasketFor = 0;
   private stillFor = 0;
+  private matHits = { x: 0, count: 0 };
 
   constructor(private level: Level, placed: readonly Placed[]) {
     this.stars = level.stars.map(() => false);
@@ -58,6 +59,13 @@ export class Sim {
       const speed = n ? Math.abs(vel.x * n.x + vel.y * n.y) : vel.length();
       this.events.push({ type: 'bounce', surface, speed });
       if (surface === 'bench') this.finish('miss');
+      if (surface === 'mat') {
+        // Bouncing on one spot goes nowhere. Three times is enough to see it; do not make the player wait.
+        const { x } = this.ball;
+        const samePlace = this.matHits.count > 0 && Math.abs(x - this.matHits.x) < 1;
+        this.matHits = { x, count: samePlace ? this.matHits.count + 1 : 1 };
+        if (this.matHits.count === 3) this.finish('miss');
+      }
     });
   }
 

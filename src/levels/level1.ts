@@ -12,6 +12,6 @@ export const level1: Level = {
     { x: 160, y: 118 },
     { x: 284, y: 330 },
   ],
-  tools: [{ kind: 'trampoline', angle: 10 }],
-  demo: { x: 80, y: 220 },
+  tools: [{ kind: 'trampoline' }],
+  demo: { x: 80, y: 220, angle: 20 },
 };

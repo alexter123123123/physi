@@ -17,10 +17,10 @@ export type Level = {
   /** Fixed wooden shelves. Every shelf must have a job in the level. */
   shelves: { x: number; y: number; width: number }[];
   stars: Point[];
-  /** Tools the player gets. `angle` is the tilt the tool comes with, in degrees. */
-  tools: { kind: ToolKind; angle: number }[];
-  /** Where the wordless first-time demo puts the tool. Must NOT solve the level. */
-  demo: Point;
+  /** Tools the player gets. They always come out of the tray flat: turning them is part of the puzzle. */
+  tools: { kind: ToolKind }[];
+  /** Where the wordless first-time demo puts and turns the tool. Must NOT solve the level. */
+  demo: Point & { angle: number };
 };
 
 export type SimEvent =

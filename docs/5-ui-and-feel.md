@@ -11,6 +11,7 @@
 1. **Touch the thing itself.** Drag tools directly. Add a button only when a gesture cannot do it. ([Game controls][gc])
 2. **The finger must never hide the tool.** From the tray, a tool floats above the finger.
 3. **Easy to grab.** The touch area is larger than the drawing.
+   The turning knob sits clear of the tool, on the side with room, so the finger does not cover what it turns.
 4. **Say no gently.** A spot that is not allowed turns the tool red while dragging. Letting go returns it to where it was.
 5. **Start playing at once.** No menus, sign-ups or permission questions before the first drop. ([Games][g])
 6. **Show and hide with context.** ([Game controls][gc]) This is Apple's version of our "nothing without a purpose".
@@ -25,7 +26,8 @@
 | Moment | See | Hear | Touch |
 | --- | --- | --- | --- |
 | Pick up | Tool grows and lifts | | Light tap |
-| Move one grid step | Tool clicks into place, drop height updates | | Tick |
+| Move one grid step | Tool clicks into place | | Tick |
+| Turn one step (5 degrees) | Tool turns with the finger, knob grows | | Tick |
 | Let go | Settles | Wood knock | Medium tap |
 | Bounce | Mat bends and springs back | Rubber boing | Heavy tap |
 | Star | Pops and fills in at the top | Brass bell | Sharp tap |

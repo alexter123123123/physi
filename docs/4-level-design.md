@@ -2,12 +2,12 @@
 
 ## Principles
 
-1. **One idea per level.** Write it as a sentence first. Level 1: "a longer drop makes a bigger bounce."
+1. **One idea per level.** Write it as a sentence first. Level 1: "turn the trampoline to send the ball sideways."
 2. **Find an interaction, then force it.** Play with two tools until something interesting happens, then build the level where
    that is the way through. ([Traynor][t])
 3. **As easy as possible while still showing the idea.** Remove steps, tools and empty space until it breaks. ([Traynor][t])
-4. **Take away what is not needed yet.** Early levels hide controls the player has not met. Level 1 has no rotating.
-   ([Cornell][c])
+4. **Take away what is not needed yet.** Early levels hide controls the player has not met. ([Cornell][c])
+   Never take away the thinking: a tool that arrives already turned the right way solves the puzzle for the player.
 5. **Teach by doing.** ZeptoLab saw that most people skip tutorial text, however short. ([Voinov][v])
 6. **Vary the difficulty.** If every level is harder than the last, players think they are getting worse. After a hard one, give an
    easier one that lets them show off. ([Puzzledorf][p])
@@ -23,8 +23,10 @@
 - [ ] The first obvious try fails in a way that points towards the answer
 - [ ] Someone new solved it while we watched in silence
 
-Level 1 in the checker: 126 of 1,269 spots win. Directly under the ball, 14 heights win and 4 of those give 3 stars.
-A handful of wins come from the ball clipping the trampoline's edge. They are odd but harmless.
+Level 1 in the checker, with the trampoline straight under the ball: 108 of 1,005 height and turn combinations win, and 9 give
+3 stars. Flat, or turned the wrong way, never wins. At 10 degrees there are 13 winning heights in a row.
+Steep turns from 50 to 60 degrees also win at many heights, with fewer stars, because the ball rolls off the mat. That is a fair
+second solution.
 
 ```bash
 npm run check-level
@@ -40,8 +42,8 @@ npm run check-level
 
 | Level | Idea | New |
 | --- | --- | --- |
-| 1 | A longer drop makes a bigger bounce | Trampoline, dragging |
-| 2 | The tilt sets the direction | Rotating |
+| 1 | The turn sets the direction | Trampoline, dragging, turning |
+| 2 | A longer drop makes a bigger bounce | Nothing |
 | 3 | A slope carries the ball | Plank |
 | 4 | Show off: easy, roomy, satisfying | Nothing |
 | 5 | Bounce onto a slope | First pair |

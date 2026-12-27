@@ -1,5 +1,5 @@
 import {
-  Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Rect, RoundedRect, Shadow, Skia, Text as SkText, useFont, vec,
+  Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Rect, RoundedRect, Shadow, Skia, vec,
 } from '@shopify/react-native-skia';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -10,7 +10,6 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BALL_RADIUS, TRAMPOLINE } from '../game/shapes';
 import { BOARD, type Level, type Point } from '../game/types';
 import { Ball, BasketBack, BasketFront, Dropper, Shelf, StarShape, Trampoline, trampolineOutline } from './art';
 import { useFeedback } from './feedback';
@@ -18,7 +17,7 @@ import { layoutFor, type Layout } from './layout';
 import { C, FONT } from './theme';
 import { useRun } from './useRun';
 import { useSetting } from './useSetting';
-import { useTools, type ToolState } from './useTools';
+import { KNOB_DISTANCE, useTools, type ToolState } from './useTools';
 
 const rad = (deg: number) => {
   'worklet';
@@ -46,7 +45,7 @@ export function GameScreen({ level }: { level: Level }) {
     setTouched(true);
     if (phaseRef.current !== 'edit') reset();
   }, [reset]);
-  const { tools, placed, dragging, gesture, home } = useTools(level, L, feedback, onGrab);
+  const { tools, placed, held, selected, hasTurned, gesture, home } = useTools(level, L, feedback, phase === 'edit', onGrab);
 
   const pressed = useSharedValue(1);
   const onPlay = () => (phase === 'edit' ? run.start(placed) : run.reset());
@@ -74,22 +73,22 @@ export function GameScreen({ level }: { level: Level }) {
               {!won && <Slot L={L} />}
               {tools.map((t) => {
                 const on = placed.some((p) => p.id === t.id);
-                const active = dragging === t.id;
+                const knob = phase === 'edit' && on && selected === t.id && held?.how !== 'move';
                 return (
                   <Group key={t.id} opacity={won && !on ? 0 : 1}>
-                    {phase !== 'run' && !won && (on || active) && <DropHeight tool={t} level={level} />}
+                    {knob && <Knob tool={t} held={held?.how === 'turn'} nudge={!hasTurned} />}
                     <ToolSprite tool={t} sag={run.sag} />
                   </Group>
                 );
               })}
-              {!touched && phase === 'edit' && <Demo from={home} to={level.demo} angle={level.tools[0].angle} />}
+              {!touched && phase === 'edit' && <Demo from={home} to={level.demo} />}
               <Burst at={level.basket} progress={run.burst} />
               {level.stars.map((_, i) => (
                 <Group key={i} transform={[{ translateX: BOARD.width - 84 + i * 30 }, { translateY: L.headerY }]}>
                   <StarShape size={11} outline={run.stars[i] ? undefined : C.ink} />
                 </Group>
               ))}
-              <PlayButton L={L} phase={phase} pressed={pressed} nudge={phase === 'edit' && placed.length > 0 && !run.trail && !dragging} />
+              <PlayButton L={L} phase={phase} pressed={pressed} nudge={phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
               {run.trail && !won && <GhostIcon {...L.ghost} on={ghostOn} />}
             </Group>
           </Canvas>
@@ -112,7 +111,7 @@ export function GameScreen({ level }: { level: Level }) {
         <Text
           pointerEvents="none"
           maxFontSizeMultiplier={1.2}
-          style={[styles.slotLabel, px(L.slot.x, L.slot.y + L.slot.h), { width: L.slot.w * L.scale, marginTop: -24 * L.scale, fontSize: 14 * L.scale, opacity: placed.length || dragging ? 0 : 1 }]}
+          style={[styles.slotLabel, px(L.slot.x, L.slot.y + L.slot.h), { width: L.slot.w * L.scale, marginTop: -24 * L.scale, fontSize: 14 * L.scale, opacity: placed.length || held ? 0 : 1 }]}
         >
           Trampoline
         </Text>
@@ -122,7 +121,7 @@ export function GameScreen({ level }: { level: Level }) {
         <View pointerEvents="none" style={[styles.result, px(24, L.slot.y), { height: L.slot.h * L.scale, width: (L.play.x - L.play.r - 40) * L.scale }]}>
           <Text style={[styles.resultTitle, { fontSize: 24 * L.scale }]} maxFontSizeMultiplier={1.2}>In the basket!</Text>
           <Text style={[styles.resultText, { fontSize: 15 * L.scale, lineHeight: 20 * L.scale }]} maxFontSizeMultiplier={1.2}>
-            {all ? 'All 3 stars. A perfect bounce.' : `${got} of ${level.stars.length} stars. Move the trampoline to reach the rest.`}
+            {all ? 'All 3 stars. A perfect bounce.' : `${got} of ${level.stars.length} stars. Move or turn the trampoline to reach the rest.`}
           </Text>
         </View>
       )}
@@ -219,7 +218,7 @@ function ToolSprite({ tool, sag }: { tool: ToolState; sag: SharedValue<number> }
   const transform = useDerivedValue(() => [
     { translateX: tool.x.value },
     { translateY: tool.y.value },
-    { rotate: rad(tool.tilt.value) },
+    { rotate: rad(tool.turn.value) },
     { scale: tool.scale.value },
   ]);
   return (
@@ -230,55 +229,85 @@ function ToolSprite({ tool, sag }: { tool: ToolState; sag: SharedValue<number> }
   );
 }
 
-/** Drafting-style measurement from the ball to the mat. It points at what matters: the drop. */
-function DropHeight({ tool, level }: { tool: ToolState; level: Level }) {
-  const font = useFont(require('@expo-google-fonts/zilla-slab/700Bold/ZillaSlab_700Bold.ttf'), 13);
-  const ballBottom = level.ball.y + BALL_RADIUS;
-  const opacity = useDerivedValue(() =>
-    Math.abs(tool.x.value - level.ball.x) < 43 && tool.y.value + TRAMPOLINE.top - ballBottom > 24 ? 0.75 : 0,
+const KNOB_ARROWS = 'M-7 -3.5A8 8 0 0 1 7 -3.5M7 3.5A8 8 0 0 1 -7 3.5';
+
+function KnobShape() {
+  return (
+    <>
+      <Circle r={16}>
+        <LinearGradient start={vec(0, -16)} end={vec(0, 16)} colors={C.brass} />
+        <Shadow dx={1} dy={3} blur={4} color={C.shadow} />
+      </Circle>
+      <Path path={KNOB_ARROWS} style="stroke" strokeWidth={2.4} strokeCap="round" color="#4a2e18" />
+      <Path path="M10.5 -7.5V-0.5H3.5ZM-10.5 7.5V0.5H-3.5Z" color="#4a2e18" />
+    </>
   );
-  const x = level.ball.x - 58;
-  const line = useDerivedValue(() => {
-    const end = tool.y.value + TRAMPOLINE.top;
+}
+
+/** Drag this to turn a tool. It rocks gently until the player has tried it once. */
+function Knob({ tool, held, nudge }: { tool: ToolState; held: boolean; nudge: boolean }) {
+  const still = useReducedMotion();
+  const sway = useSharedValue(0);
+  const size = useSharedValue(0);
+  useEffect(() => {
+    size.value = withSpring(held ? 1.15 : 1, { mass: 1, damping: 20, stiffness: 300 });
+  }, [held, size]);
+  useEffect(() => {
+    if (nudge && !still) {
+      sway.value = withDelay(500, withRepeat(withSequence(
+        withTiming(-9, { duration: 260 }), withTiming(9, { duration: 420 }), withTiming(0, { duration: 260 }), withDelay(900, withTiming(0, { duration: 0 })),
+      ), -1));
+    } else { cancelAnimation(sway); sway.value = withTiming(0, { duration: 100 }); }
+  }, [nudge, still, sway]);
+  const transform = useDerivedValue(() => [
+    { translateX: tool.x.value }, { translateY: tool.y.value }, { rotate: rad(tool.turn.value + sway.value) },
+  ]);
+  const arm = useDerivedValue(() => {
     const p = Skia.PathBuilder.Make();
-    const mid = (ballBottom + end) / 2;
-    p.moveTo(x - 5, ballBottom).lineTo(x + 5, ballBottom).moveTo(x, ballBottom).lineTo(x, mid - 11);
-    p.moveTo(x, mid + 9).lineTo(x, end).moveTo(x - 5, end).lineTo(x + 5, end);
+    p.moveTo(0, tool.knobSide.value > 0 ? 30 : -4).lineTo(0, KNOB_DISTANCE * tool.knobSide.value);
     return p.detach();
   });
-  const label = useDerivedValue(() => `${((tool.y.value + TRAMPOLINE.top - ballBottom) / 100).toFixed(1)} m`);
-  const y = useDerivedValue(() => (ballBottom + tool.y.value + TRAMPOLINE.top) / 2 + 4);
+  const knob = useDerivedValue(() => [{ translateY: KNOB_DISTANCE * tool.knobSide.value }, { scale: size.value }]);
   return (
-    <Group opacity={opacity}>
-      <Path path={line} style="stroke" strokeWidth={1.2} color={C.ink} />
-      {font && <SkText x={x - 14} y={y} text={label} font={font} color={C.ink} />}
+    <Group transform={transform}>
+      <Path path={arm} style="stroke" strokeWidth={4} strokeCap="round" color="#75838c" />
+      <Group transform={knob}><KnobShape /></Group>
     </Group>
   );
 }
 
-/** Wordless lesson: a faint trampoline slides from the tray to the board until the player tries it. */
-function Demo({ from, to, angle }: { from: Point; to: Point; angle: number }) {
+/** Wordless lesson: a faint trampoline is carried to the board, then turned, until the player tries it. */
+function Demo({ from, to }: { from: Point; to: Level['demo'] }) {
   const still = useReducedMotion();
-  const t = useSharedValue(still ? 1 : 0);
+  const t = useSharedValue(still ? 2 : 0); // 0-1 carries, 1-2 turns
   useEffect(() => {
     if (still) return;
     t.value = withDelay(900, withRepeat(withSequence(
-      withTiming(1, { duration: 1100 }), withDelay(700, withTiming(1, { duration: 0 })), withTiming(0, { duration: 0 }), withDelay(900, withTiming(0, { duration: 0 })),
+      withTiming(1, { duration: 1000 }), withDelay(350, withTiming(2, { duration: 700 })),
+      withDelay(800, withTiming(0, { duration: 0 })), withDelay(900, withTiming(0, { duration: 0 })),
     ), -1));
     return () => cancelAnimation(t);
   }, [still, t]);
-  const transform = useDerivedValue(() => [
-    { translateX: from.x + (to.x - from.x) * t.value },
-    { translateY: from.y + (to.y - from.y) * t.value },
-    { rotate: rad(angle * t.value) },
-  ]);
+  const transform = useDerivedValue(() => {
+    const go = Math.min(1, t.value);
+    return [
+      { translateX: from.x + (to.x - from.x) * go },
+      { translateY: from.y + (to.y - from.y) * go },
+      { rotate: rad(to.angle * Math.max(0, t.value - 1)) },
+    ];
+  });
   const opacity = useDerivedValue(() => Math.min(1, t.value * 6) * 0.5);
+  const knob = useDerivedValue(() => (t.value > 1 ? 1 : 0));
+  const finger = useDerivedValue(() => [{ translateY: t.value > 1 ? KNOB_DISTANCE : 58 }]);
   return (
     <Group transform={transform} opacity={opacity}>
       <Path path={trampolineOutline} color={C.ink} opacity={0.35} />
       <Path path={trampolineOutline} style="stroke" strokeWidth={1.6} color={C.ink} />
-      <Circle cx={0} cy={58} r={15} color={C.ink} opacity={0.35} />
-      <Circle cx={0} cy={58} r={15} style="stroke" strokeWidth={2} color={C.ink} />
+      <Path path={`M0 33V${KNOB_DISTANCE - 15}`} style="stroke" strokeWidth={3} color={C.ink} opacity={knob} />
+      <Group transform={finger}>
+        <Circle r={15} color={C.ink} opacity={0.35} />
+        <Circle r={15} style="stroke" strokeWidth={2} color={C.ink} />
+      </Group>
     </Group>
   );
 }

@@ -9,12 +9,16 @@ From the interview on 27 December 2026.
 | Player | Casual adults: one hand, 1-3 minutes a level, relaxed |
 | Holding the phone | Portrait, tools at the bottom |
 | Placing tools | Forgiving snap to a grid. Solving is about the idea, not nudging pixels |
+| Turning tools | The player turns every tool, and the turn decides where the ball goes. Tools come out of the tray flat |
 | Help | A ghost trail of the last try, which the player can switch off |
 | Rewards | 3 stars on the path, plus a badge for using the fewest tools |
 | Look | A "Workshop": wood, brass and rubber on drafting paper ([options](../design/art-options/style-options.png)) |
 | Characters | None |
 | Testing | Expo Go on an iPhone |
 | Money, number of levels | Decide after level 1 is played |
+
+After playing level 1 on an iPhone, the same day: the bounce, the difficulty and the dragging are right. Tools must not arrive
+already turned the right way, and the drop-height ruler goes.
 
 ## House rule: nothing without a purpose
 
