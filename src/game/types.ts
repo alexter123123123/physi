@@ -1,4 +1,4 @@
-/** Board units: 100 units = 1 metre. Origin is the board's top-left, y points down. */
+/** Board units: 100 units = 1 metre. Origin is the board's top-left, y points down. One screen shows this much. */
 export const BOARD = { width: 390, height: 550 } as const;
 
 export type Point = { x: number; y: number };
@@ -13,8 +13,16 @@ export type Wood = Point & { width: number; height?: number; angle?: number };
 /** A seesaw stands in the scene. Its cup is on `side`, which hangs down until something lands on the other arm. */
 export type Seesaw = Point & { side: 'left' | 'right' };
 
+/** Dominoes in a row, standing on a surface at height y. `x` is the first one. */
+export type Dominoes = Point & { count: number; gap: number };
+
+/** A bucket on a rope over two pulleys. When something heavy lands in it, it sinks and lifts the gate as far. */
+export type Hoist = { bucket: Point; gate: Point; travel: number; pulleys: number };
+
 export type Level = {
   number: number;
+  /** Taller than one screen: the player slides the board up and down. */
+  height?: number;
   name: string;
   /** The one thing this level shows that no earlier level did. Every level needs its own. */
   idea: string;
@@ -29,8 +37,12 @@ export type Level = {
   seesaw?: Seesaw;
   /** Fans that are part of the scene. The player cannot move them. */
   fans?: Spot[];
-  /** An iron ball that is part of the scene and falls by itself. */
-  iron?: Point;
+  /** Iron balls that are part of the scene. They hang from a nail until the drop, or rest on something. */
+  irons?: (Point & { resting?: boolean })[];
+  dominoes?: Dominoes[];
+  hoists?: Hoist[];
+  /** Marbles, already settled, so they lie still until something lets them go. */
+  marbles?: Point[];
   stars: Point[];
   /** Tools the player gets. They come out of the tray flat: turning them is part of the puzzle. */
   tools: { kind: ToolKind }[];
@@ -47,6 +59,9 @@ export type Surface = 'mat' | 'wood' | 'basket' | 'bench' | 'iron';
 export type SimEvent =
   | { type: 'bounce'; surface: Surface; speed: number }
   | { type: 'clank'; speed: number }
+  | { type: 'tick'; speed: number }
   | { type: 'star'; index: number }
   | { type: 'win' }
   | { type: 'miss' };
+
+export const levelHeight = (level: Level) => level.height ?? BOARD.height;

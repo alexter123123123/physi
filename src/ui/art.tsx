@@ -5,8 +5,8 @@ import {
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BALL_RADIUS, FAN, IRON_RADIUS, PLANK, SEESAW, SHELF_THICKNESS } from '../game/shapes';
-import type { Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
+import { BALL_RADIUS, BUCKET, DOMINO, FAN, GATE, IRON_RADIUS, MARBLE_RADIUS, PLANK, SEESAW, SHELF_THICKNESS } from '../game/shapes';
+import type { Hoist, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
 import { C } from './theme';
 
 const path = (d: string) => Skia.Path.MakeFromSVGString(d)!;
@@ -247,6 +247,125 @@ export function Seesaw({ x, y, side, tilt }: SeesawSpot & { tilt: SharedValue<nu
         <Wood x={-arm} y={-t / 2} w={arm * 2} h={t} shadow />
       </Group>
       <Screw x={0} />
+    </Group>
+  );
+}
+
+/** All dominoes in one go. `tiles` holds x, y and angle of each, one after the other. */
+export function Dominoes({ tiles }: { tiles: SharedValue<number[]> }) {
+  const { width: w, height: h } = DOMINO;
+  const shape = useDerivedValue(() => {
+    const p = Skia.PathBuilder.Make();
+    const all = tiles.value;
+    for (let i = 0; i < all.length; i += 3) {
+      const c = Math.cos(all[i + 2]);
+      const s = Math.sin(all[i + 2]);
+      const at = (x: number, y: number) => [all[i] + x * c - y * s, all[i + 1] + x * s + y * c] as const;
+      const [a, b, d, e] = [at(-w / 2, -h / 2), at(w / 2, -h / 2), at(w / 2, h / 2), at(-w / 2, h / 2)];
+      const [l, r] = [at(-w / 2, 0), at(w / 2, 0)];
+      p.moveTo(a[0], a[1]).lineTo(b[0], b[1]).lineTo(d[0], d[1]).lineTo(e[0], e[1]).close();
+      p.moveTo(l[0], l[1]).lineTo(r[0], r[1]);
+    }
+    return p.detach();
+  });
+  return (
+    <Group>
+      <Path path={shape} color="#fbf4e2"><Drop /></Path>
+      <Path path={shape} style="stroke" strokeWidth={1.6} strokeJoin="round" color="#4a3a28" />
+    </Group>
+  );
+}
+
+const GLASS = ['#2f8a9a', '#dc9f2c', '#5f9650'];
+
+/** All marbles in one go, a single shape for each colour, so dozens of them stay cheap to draw. */
+export function Marbles({ beads }: { beads: SharedValue<number[]> }) {
+  return (
+    <Group>
+      {GLASS.map((color, i) => <MarbleSet key={color} beads={beads} from={i} color={color} />)}
+      <MarbleSet beads={beads} color="rgba(255,255,255,0.6)" shine />
+    </Group>
+  );
+}
+
+function MarbleSet({ beads, from = 0, color, shine = false }: { beads: SharedValue<number[]>; from?: number; color: string; shine?: boolean }) {
+  const each = shine ? 1 : GLASS.length;
+  const shape = useDerivedValue(() => {
+    const p = Skia.PathBuilder.Make();
+    const all = beads.value;
+    for (let i = from * 3; i < all.length; i += each * 3) {
+      if (shine) p.addCircle(all[i] - 2.8, all[i + 1] - 3.2, 2.3);
+      else p.addCircle(all[i], all[i + 1], MARBLE_RADIUS - 0.5);
+    }
+    return p.detach();
+  });
+  return (
+    <Group>
+      <Path path={shape} color={color} />
+      {!shine && <Path path={shape} style="stroke" strokeWidth={1.2} color="rgba(23,50,74,0.55)" />}
+    </Group>
+  );
+}
+
+const Pulley = ({ x, y }: { x: number; y: number }) => (
+  <Group transform={[{ translateX: x }, { translateY: y }]}>
+    <Circle r={11}>
+      <LinearGradient start={vec(0, -11)} end={vec(0, 11)} colors={C.brass} />
+      <Drop />
+    </Circle>
+    <Circle r={7} style="stroke" strokeWidth={1.4} color="rgba(93,66,18,0.7)" />
+    <Screw x={0} />
+  </Group>
+);
+
+type Rig = { hoist: Hoist; sunk: SharedValue<number[]>; index: number };
+
+/** Rope, pulleys, gate and the inside of the bucket: everything behind the balls. */
+export function HoistBack({ hoist: { bucket, gate, pulleys }, sunk, index }: Rig) {
+  const { width: w, height: h } = BUCKET;
+  const side = Math.sign(bucket.x - gate.x);
+  const rope = useDerivedValue(() => {
+    const s = sunk.value[index];
+    const p = Skia.PathBuilder.Make();
+    const top = pulleys - 9;
+    p.moveTo(gate.x, gate.y - GATE.height / 2 - s).lineTo(gate.x, pulleys).lineTo(gate.x + side * 9, top);
+    p.lineTo(bucket.x - side * 9, top).lineTo(bucket.x, pulleys).lineTo(bucket.x, bucket.y - h / 2 - 20 + s);
+    p.lineTo(bucket.x - w / 2 + 3, bucket.y - h / 2 + 3 + s).moveTo(bucket.x, bucket.y - h / 2 - 20 + s).lineTo(bucket.x + w / 2 - 3, bucket.y - h / 2 + 3 + s);
+    return p.detach();
+  });
+  const lift = useDerivedValue(() => [{ translateX: gate.x }, { translateY: gate.y - sunk.value[index] }]);
+  const sink = useDerivedValue(() => [{ translateX: bucket.x }, { translateY: bucket.y + sunk.value[index] }]);
+  return (
+    <Group>
+      <Path path={rope} style="stroke" strokeWidth={2.6} strokeJoin="round" color="#7a5a33" />
+      <Pulley x={gate.x + side * 9} y={pulleys} />
+      <Pulley x={bucket.x - side * 9} y={pulleys} />
+      <Group transform={lift}>
+        <RoundedRect x={-GATE.width / 2} y={-GATE.height / 2} width={GATE.width} height={GATE.height} r={2}>
+          <LinearGradient start={vec(-GATE.width / 2, 0)} end={vec(GATE.width / 2, 0)} colors={C.steel} />
+          <Drop />
+        </RoundedRect>
+        <Path path={`M${-GATE.width / 2} -30H${GATE.width / 2}M${-GATE.width / 2} 30H${GATE.width / 2}`} style="stroke" strokeWidth={2} color="#5b6870" />
+      </Group>
+      <Group transform={sink}>
+        <Path path={`M${-w / 2} ${-h / 2}H${w / 2}V${h / 2}H${-w / 2}Z`} color="#4a565e"><Drop /></Path>
+      </Group>
+    </Group>
+  );
+}
+
+/** The bucket's front. It stops short of the rim, so what has landed inside can be seen. */
+export function BucketFront({ hoist: { bucket }, sunk, index }: Rig) {
+  const { width: w, height: h, wall } = BUCKET;
+  const sink = useDerivedValue(() => [{ translateX: bucket.x }, { translateY: bucket.y + sunk.value[index] }]);
+  const edge = path(`M${-w / 2} ${-h / 2}H${-w / 2 + wall}V${-h / 2 + 18}H${w / 2 - wall}V${-h / 2}H${w / 2}V${h / 2}H${-w / 2}Z`);
+  return (
+    <Group transform={sink}>
+      <Path path={edge}>
+        <LinearGradient start={vec(-w / 2, 0)} end={vec(w / 2, 0)} colors={['#aab6bd', '#dfe6ea', '#76858f']} />
+      </Path>
+      <Path path={edge} style="stroke" strokeWidth={1.2} color="#5b6870" />
+      <Path path={`M${-w / 2} 6H${w / 2}`} style="stroke" strokeWidth={2} color="rgba(70,84,93,0.6)" />
     </Group>
   );
 }

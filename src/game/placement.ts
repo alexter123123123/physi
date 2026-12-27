@@ -1,4 +1,4 @@
-import { BALL_RADIUS, BASKET, fanShape, IRON_RADIUS, place, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
+import { BALL_RADIUS, BASKET, BUCKET, DOMINO, fanShape, GATE, IRON_RADIUS, MARBLE_RADIUS, place, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
 import { BOARD, type Level, type Placed, type Point, type Spot, type ToolKind } from './types';
 
 /** Tools snap to this many board units, so aiming never needs pixel precision. */
@@ -42,13 +42,13 @@ export function toolBounds(tool: Spot & { kind: ToolKind }) {
 }
 
 /** Slide a tool back inside the board edges, then snap it to the grid. */
-export function snapInside(p: Point, kind: ToolKind, angle: number): Point {
+export function snapInside(p: Point, kind: ToolKind, angle: number, height: number = BOARD.height): Point {
   const b = toolBounds({ x: 0, y: 0, angle, kind });
   const fit = (n: number, lo: number, hi: number) =>
     Math.min(Math.floor(hi / GRID) * GRID, Math.max(Math.ceil(lo / GRID) * GRID, snap(n)));
   return {
     x: fit(p.x, -b.l, BOARD.width - b.r),
-    y: fit(p.y, -b.t, BOARD.height - b.b),
+    y: fit(p.y, -b.t, height - b.b),
   };
 }
 
@@ -66,8 +66,19 @@ function sceneShapes(level: Level): Point[][] {
     ...level.wood.map(woodShape),
     ...(level.fans ?? []).map(fanShape),
   ];
-  const { iron } = level;
-  if (iron) shapes.push(box(iron.x - 24, 0, iron.x + 24, iron.y + IRON_RADIUS));
+  for (const p of level.irons ?? []) {
+    shapes.push(p.resting ? box(p.x - IRON_RADIUS, p.y - IRON_RADIUS, p.x + IRON_RADIUS, p.y + IRON_RADIUS) : box(p.x - 24, p.y - IRON_RADIUS - 15, p.x + 24, p.y + IRON_RADIUS));
+  }
+  for (const d of level.dominoes ?? []) shapes.push(box(d.x - DOMINO.width / 2, d.y - DOMINO.height, d.x + (d.count - 1) * d.gap + DOMINO.width / 2, d.y));
+  for (const m of level.marbles ?? []) shapes.push(box(m.x - MARBLE_RADIUS, m.y - MARBLE_RADIUS, m.x + MARBLE_RADIUS, m.y + MARBLE_RADIUS));
+  for (const h of level.hoists ?? []) {
+    // The whole way the bucket and the gate travel has to stay free.
+    const { bucket: b, gate: g, travel } = h;
+    shapes.push(
+      box(b.x - BUCKET.width / 2, b.y - BUCKET.height / 2, b.x + BUCKET.width / 2, b.y + BUCKET.height / 2 + travel),
+      box(g.x - GATE.width / 2, g.y - GATE.height / 2 - travel, g.x + GATE.width / 2, g.y + GATE.height / 2),
+    );
+  }
   if (seesaw) {
     const { arm, thickness, stand } = SEESAW;
     shapes.push(

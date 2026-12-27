@@ -4,17 +4,27 @@ import { makeMutable, withSpring, withTiming } from 'react-native-reanimated';
 
 import { canPlace, snapAngle, snapInside, toolBounds } from '../game/placement';
 import { canTurn } from '../game/shapes';
-import { BOARD, type Level, type Placed, type Point } from '../game/types';
+import { BOARD, levelHeight, type Level, type Placed, type Point } from '../game/types';
 import type { Feedback } from './feedback';
+import type { Camera } from './useCamera';
 import type { Layout } from './layout';
 
-const TRAY_SCALE = 0.82;
 const TOUCH_MARGIN = 14; // extra reach around a tool, so it is easy to grab
 const LIFT = 62; // a tool from the tray floats this far above the finger, so the finger never hides it
 
 /** The turning knob sits this far from the tool's centre, clear of the mat and the ball. */
 export const KNOB_DISTANCE = 74;
 const KNOB_REACH = 26;
+
+/** Carrying a tool to the top or bottom edge of a tall level slides the board. Speeds in units a second. */
+const EDGE = { zone: 64, slow: 60, fast: 400, ramp: 0.4 };
+
+/** Where the basket marker sits on the screen, while the basket itself is out of view. */
+export const MARKER = { x: 350, y: 512, r: 24 };
+export function basketHidden(basketY: number, view: number) {
+  'worklet';
+  return basketY - 20 > view + BOARD.height;
+}
 
 const SPRING = { mass: 1, damping: 24, stiffness: 320 }; // settles in about a third of a second
 const GLIDE = { duration: 70 };
@@ -27,13 +37,14 @@ function knobAt({ x, y, angle }: Placed, side: number): Point {
 }
 
 /** Below the tool if there is room, otherwise above it. */
-function knobSide(p: Placed): number {
-  const fits = (k: Point) => k.x > 22 && k.x < BOARD.width - 22 && k.y > 22 && k.y < BOARD.height - 20;
+function knobSide(p: Placed, height: number): number {
+  const fits = (k: Point) => k.x > 22 && k.x < BOARD.width - 22 && k.y > 22 && k.y < height - 20;
   return !fits(knobAt(p, 1)) && fits(knobAt(p, -1)) ? -1 : 1;
 }
 
 /** Moving tools between tray and board, and turning them. */
-export function useTools(level: Level, layout: Layout, feedback: Feedback, editing: boolean, onGrab: () => void) {
+export function useTools(level: Level, layout: Layout, camera: Camera, feedback: Feedback, editing: boolean, onGrab: () => void) {
+  const height = levelHeight(level);
   const [placed, setPlaced] = useState<Placed[]>([]);
   const [held, setHeld] = useState<{ id: string; how: 'move' | 'turn' } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -49,16 +60,18 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
         id: `tool-${i}`,
         x: makeMutable(0),
         y: makeMutable(0),
-        scale: makeMutable(TRAY_SCALE),
+        scale: makeMutable(0.82),
         turn: makeMutable(0),
         blocked: makeMutable(0),
         knobSide: makeMutable(1),
+        /** 1 while in the tray, whose place on the screen does not depend on the view. */
+        docked: makeMutable(1),
       })),
     [level],
   );
   type Tool = (typeof tools)[number];
 
-  const { slots, scale, originX, originY } = layout;
+  const { slots, scale, originX, originY, sky, trayScale } = layout;
   const homes = useMemo<Point[]>(() => slots.map((s) => ({ x: s.x + s.w / 2, y: s.y + s.h / 2 - 11 })), [slots]);
 
   // Keep unplaced tools in their tray slot when the screen size settles or changes.
@@ -69,8 +82,9 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
       if (placedRef.current.some((p) => p.id === t.id)) return;
       t.x.value = homes[i].x;
       t.y.value = homes[i].y;
+      t.scale.value = trayScale;
     });
-  }, [homes, tools]);
+  }, [homes, tools, trayScale]);
 
   const live = useRef({ editing, selected });
   live.current = { editing, selected };
@@ -80,17 +94,25 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
     | { how: 'turn'; from: Placed; last: number; turned: number }
   );
   const hold = useRef<Hold | null>(null);
+  // Refs, not plain variables: the gesture library copies plain ones into each callback, so changes would be lost.
+  const pull = useRef<{ from: number; at: number } | null>(null);
+  const edge = useRef({ finger: { x: 0, y: 0 }, armed: false, since: 0, last: 0, frame: 0 });
 
   const gesture = useMemo(() => {
-    const toBoard = (e: { x: number; y: number }) => ({ x: (e.x - originX) / scale, y: (e.y - originY) / scale });
+    /** Where the finger is on the screen, in board units that ignore the view. Below BOARD.height is the bench. */
+    const onScreen = (e: { x: number; y: number }) => ({ x: (e.x - originX) / scale, y: (e.y - originY) / scale });
+    const toBoard = (s: Point) => ({ x: s.x, y: s.y + camera.at() });
     const onBoard = (id: string) => placedRef.current.find((p) => p.id === id) ?? null;
 
-    const toolAt = (p: Point) => {
+    const toolAt = (s: Point) => {
+      const board = toBoard(s);
       let best: Tool | null = null;
       let near = Infinity;
       tools.forEach((tool, i) => {
         const on = onBoard(tool.id);
         const slot = slots[i];
+        const p = on ? board : s;
+        if (on && s.y > BOARD.height) return;
         const r = on ? toolBounds(on) : { l: slot.x, t: slot.y, r: slot.x + slot.w, b: slot.y + slot.h };
         const m = on ? TOUCH_MARGIN : 0;
         if (p.x <= r.l - m || p.x >= r.r + m || p.y <= r.t - m || p.y >= r.b + m) return;
@@ -109,6 +131,9 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
       return Math.hypot(p.x - k.x, p.y - k.y) < KNOB_REACH ? { tool, on } : null;
     };
 
+    /** The little basket that shows the goal is further down. */
+    const markerUnder = (s: Point) => basketHidden(level.basket.y, camera.at()) && Math.hypot(s.x - MARKER.x, s.y - MARKER.y) < MARKER.r + 8;
+
     /** Show the tool at a new spot, tinted if it cannot stay there. */
     const show = (h: Hold, next: Placed) => {
       if (h.spot && h.spot.x === next.x && h.spot.y === next.y && h.spot.angle === next.angle) return;
@@ -122,9 +147,10 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
       feedback.snap();
     };
 
-    const move = (h: Hold & { how: 'move' }, p: Point) => {
+    const move = (h: Hold & { how: 'move' }, s: Point) => {
+      const p = toBoard(s);
       const want = { x: p.x + h.offset.x, y: p.y + h.offset.y };
-      if (p.y > BOARD.height) {
+      if (s.y > BOARD.height) {
         // Finger is over the bench: letting go puts the tool back in the tray.
         h.spot = null;
         if (windy) setPassing(null);
@@ -133,7 +159,7 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
         h.tool.y.value = withTiming(want.y, GLIDE);
         return;
       }
-      show(h, { id: h.tool.id, kind: h.tool.kind, angle: h.angle, ...snapInside(want, h.tool.kind, h.angle) });
+      show(h, { id: h.tool.id, kind: h.tool.kind, angle: h.angle, ...snapInside(want, h.tool.kind, h.angle, height) });
     };
 
     const turn = (h: Hold & { how: 'turn' }, p: Point) => {
@@ -145,7 +171,29 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
       h.turned += (step * 180) / Math.PI;
       const angle = snapAngle(h.from.angle + h.turned);
       // Near a wall the tool shuffles inwards to fit, and shuffles back when turned back.
-      show(h, { ...h.from, angle, ...snapInside(h.from, h.tool.kind, angle) });
+      show(h, { ...h.from, angle, ...snapInside(h.from, h.tool.kind, angle, height) });
+    };
+
+    // Sliding the view: by dragging the open board, or by holding a tool near its top or bottom edge.
+    const edgeTick = (now: number) => {
+      const e = edge.current;
+      const h = hold.current;
+      if (!h || h.how !== 'move') return;
+      const seconds = Math.min(0.05, (now - e.last) / 1000);
+      e.last = now;
+      const { y } = e.finger;
+      const down = y - (BOARD.height - EDGE.zone);
+      const up = sky + EDGE.zone - y;
+      // A tool on its way out of the tray crosses the bottom edge, so that edge wakes up only after it has been left once.
+      if (down < 0) e.armed = true;
+      const depth = Math.min(1, Math.max(e.armed && y < BOARD.height ? down : 0, up) / EDGE.zone);
+      if (depth > 0) {
+        e.since += seconds;
+        const speed = (EDGE.slow + (EDGE.fast - EDGE.slow) * depth ** 2) * Math.min(1, e.since / EDGE.ramp);
+        camera.slide(camera.at() + (up > 0 ? -speed : speed) * seconds);
+        move(h, e.finger);
+      } else e.since = 0;
+      e.frame = requestAnimationFrame(edgeTick);
     };
 
     return Gesture.Pan()
@@ -153,8 +201,15 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
       .minDistance(0)
       .maxPointers(1)
       .onBegin((e) => {
-        const p = toBoard(e);
-        const knob = knobUnder(p);
+        const s = onScreen(e);
+        if (camera.hurry()) return;
+        if (markerUnder(s)) {
+          camera.glide(level.basket.y, 500);
+          feedback.snap();
+          return;
+        }
+        const p = toBoard(s);
+        const knob = s.y < BOARD.height ? knobUnder(p) : null;
         if (knob) {
           const { tool, on } = knob;
           hold.current = {
@@ -166,29 +221,50 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
           feedback.pickUp();
           return;
         }
-        const tool = toolAt(p);
-        if (!tool) return;
+        const tool = toolAt(s);
+        if (!tool) {
+          if (camera.travel && s.y < BOARD.height) pull.current = { from: camera.grab(), at: s.y };
+          return;
+        }
+        if (camera.travel) camera.grab();
         const on = onBoard(tool.id);
         onGrab();
         hold.current = {
           how: 'move', tool, before: on, spot: on, ok: !!on, angle: on?.angle ?? 0,
           offset: on ? { x: on.x - p.x, y: on.y - p.y } : { x: 0, y: -LIFT },
         };
+        if (!on) {
+          // From here on the tool belongs to the board, wherever the view is.
+          tool.docked.value = 0;
+          tool.y.value += camera.at();
+        }
+        if (camera.travel) {
+          edge.current = { finger: s, armed: false, since: 0, last: performance.now(), frame: requestAnimationFrame(edgeTick) };
+        }
         setHeld({ id: tool.id, how: 'move' });
         setSelected(tool.id);
         feedback.pickUp();
         tool.scale.value = withSpring(1.05, SPRING);
       })
       .onUpdate((e) => {
+        const s = onScreen(e);
+        if (pull.current) return camera.slide(pull.current.from - (s.y - pull.current.at));
         const h = hold.current;
         if (!h) return;
-        if (h.how === 'move') move(h, toBoard(e));
-        else turn(h, toBoard(e));
+        edge.current.finger = s;
+        if (h.how === 'move') move(h, s);
+        else turn(h, toBoard(s));
       })
-      .onFinalize(() => {
+      .onFinalize((e) => {
+        if (pull.current) {
+          pull.current = null;
+          camera.fling(-(e.velocityY ?? 0) / scale);
+          return;
+        }
         const h = hold.current;
         if (!h) return;
         hold.current = null;
+        cancelAnimationFrame(edge.current.frame);
         setHeld(null);
         setPassing(null);
         const { tool } = h;
@@ -199,17 +275,21 @@ export function useTools(level: Level, layout: Layout, feedback: Feedback, editi
 
         tool.blocked.value = withTiming(0, { duration: 120 });
         const end = rest ?? homes[tools.indexOf(tool)];
+        if (!rest) {
+          tool.docked.value = 1;
+          tool.y.value -= camera.at();
+        }
         tool.x.value = withSpring(end.x, SPRING);
         tool.y.value = withSpring(end.y, SPRING);
-        tool.scale.value = withSpring(rest ? 1 : TRAY_SCALE, SPRING);
+        tool.scale.value = withSpring(rest ? 1 : trayScale, SPRING);
         tool.turn.value = withSpring(rest ? rest.angle : 0, SPRING);
-        if (rest) tool.knobSide.value = knobSide(rest);
+        if (rest) tool.knobSide.value = knobSide(rest, height);
 
         const others = placedRef.current.filter((p) => p.id !== tool.id);
         placedRef.current = rest ? [...others, rest] : others;
         setPlaced(placedRef.current);
       });
-  }, [feedback, homes, level, onGrab, originX, originY, scale, slots, tools, windy]);
+  }, [camera, feedback, height, homes, level, onGrab, originX, originY, scale, sky, slots, tools, trayScale, windy]);
 
   /** The tools as the air sees them, including one that is being moved. */
   const inAir = useMemo(() => {

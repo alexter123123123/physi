@@ -12,6 +12,7 @@ export function useFeedback() {
   const bounce = useAudioPlayer(require('../../assets/sounds/bounce.wav'));
   const wood = useAudioPlayer(require('../../assets/sounds/wood.wav'));
   const clank = useAudioPlayer(require('../../assets/sounds/clank.wav'));
+  const tick = useAudioPlayer(require('../../assets/sounds/tick.wav'));
   const star = useAudioPlayer(require('../../assets/sounds/star.wav'));
   const miss = useAudioPlayer(require('../../assets/sounds/miss.wav'));
   const win = useAudioPlayer(require('../../assets/sounds/win.wav'));
@@ -36,11 +37,13 @@ export function useFeedback() {
       bounce: (strength: number) => { play(bounce, strength); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
       knock: (strength: number) => { play(wood, strength); buzz(() => Haptics.impactAsync(Impact.Light)); },
       clank: (strength: number) => { play(clank, strength); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
+      /** Dominoes and marbles come in dozens, so they are heard but not felt. */
+      tick: (strength: number) => play(tick, strength),
       star: () => { play(star); buzz(() => Haptics.impactAsync(Impact.Rigid)); },
       miss: () => { play(miss); buzz(() => Haptics.impactAsync(Impact.Soft)); },
       win: () => { play(win); buzz(() => Haptics.notificationAsync(Note.Success)); },
     };
-  }, [bounce, wood, clank, star, miss, win]);
+  }, [bounce, wood, clank, tick, star, miss, win]);
 }
 
 export type Feedback = ReturnType<typeof useFeedback>;

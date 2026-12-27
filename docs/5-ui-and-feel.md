@@ -21,6 +21,11 @@
 10. **Offer another way to drag.** Apple asks for an alternative to drag and drop ([Drag and drop][d]).
     *Not built yet.* The idea: tap a tool, then tap the board.
 
+## Tall boards
+
+How the view slides and follows is in [Chapter 2](8-chapter-2.md).
+*Not built yet:* a still view of the whole machine for Reduce Motion. For now only the opening slide is left out.
+
 ## Moving between levels
 
 - After a win the big button goes to the next level, and "Try again" sits beside it for anyone chasing stars.
@@ -39,6 +44,7 @@
 | Let go | Settles | Wood knock | Medium tap |
 | Bounce | Mat bends and springs back | Rubber boing | Heavy tap |
 | Iron ball lands | | Thud with a metal ring | Heavy tap |
+| Domino or marble knocks | | Tiny glass click, never more than about 20 a second | |
 | Star | Pops and fills in at the top | Brass bell | Sharp tap |
 | Catch | Basket dips, brass sparks | Rising chime | Success |
 | Miss | Ball returns, ghost trail stays | Soft thud | Soft tap |

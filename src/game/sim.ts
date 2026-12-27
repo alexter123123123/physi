@@ -1,15 +1,19 @@
-import { Box, Circle, Polygon, RevoluteJoint, Vec2, World, type Body, type Contact, type Shape } from 'planck';
+import { Box, Circle, Polygon, PrismaticJoint, RevoluteJoint, Vec2, World, type Body, type Contact, type Shape } from 'planck';
 
 import {
-  airLanes, BALL_RADIUS, BASKET, FAN, IRON_RADIUS, PLANK, SEESAW, seesawAngle, SHELF_THICKNESS, TRAMPOLINE, windbreaks,
+  airLanes, BALL_RADIUS, BASKET, BUCKET, DOMINO, FAN, GATE, IRON_RADIUS, MARBLE_RADIUS, PLANK, SEESAW, seesawAngle, SHELF_THICKNESS, TRAMPOLINE, windbreaks,
 } from './shapes';
-import { BOARD, type Level, type Placed, type SimEvent, type Spot, type Surface } from './types';
+import { BOARD, levelHeight, type Hoist, type Level, type Placed, type SimEvent, type Spot, type Surface } from './types';
 
-/** The run always advances in this fixed step, so the same setup always gives the same result. */
-export const STEP = 1 / 240;
+/**
+ * The run always advances in fixed steps, so the same setup always gives the same result.
+ * Machines with many parts use longer steps: at 240 a second an iPhone cannot keep up with them (see docs/6-tech.md).
+ */
+export const stepsPerSecond = (level: Level) => (level.marbles || level.dominoes ? 120 : 240);
 const M = 1 / 100; // board units -> metres
 const GRAVITY = 9.8;
 const MAX_SECONDS = 12;
+const MAX_SECONDS_CHAIN = 25;
 const STAR_REACH = BALL_RADIUS + 9;
 
 /** Air: speed at the fan in m/s, and how firmly it takes hold of a ball. */
@@ -17,6 +21,9 @@ const AIR = { speed: 11, grip: 0.24 };
 
 /** Heavy enough to throw the ball, light enough that a seesaw throw peaks smoothly part-way along the arm. */
 const IRON_DENSITY = 2;
+
+/** The bucket holds still under anything lighter than this, in newtons. An iron ball weighs 3, the red ball 0.7. */
+const BUCKET_HOLDS = 1.6;
 
 const v = (x: number, y: number) => new Vec2(x * M, y * M);
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -32,6 +39,14 @@ export class Sim {
   private body: Body;
   private irons: { id: string; body: Body }[] = [];
   private tipper: Body | null = null;
+  private tiles: Body[] = [];
+  private beads: Body[] = [];
+  private buckets: { body: Body; joint: PrismaticJoint; gate: Body; gateY: number }[] = [];
+  /** Everything that can move, with where it began. Used to see how far the chain has got. */
+  private pieces: { body: Body; x: number; y: number; angle: number; moved: boolean }[] = [];
+  private lead: Body | null = null;
+  private readonly dt: number;
+  private readonly floor: number;
   private winds: { fan: Spot; lanes: number[] }[];
   private events: SimEvent[] = [];
   private inBasketFor = 0;
@@ -39,9 +54,11 @@ export class Sim {
   private matHits = { x: 0, count: 0 };
 
   constructor(private level: Level, placed: readonly Placed[]) {
+    this.dt = 1 / stepsPerSecond(level);
+    this.floor = levelHeight(level);
     this.stars = level.stars.map(() => false);
 
-    this.solid('bench', { x: BOARD.width / 2, y: BOARD.height + 20, angle: 0 }, 0.35, [box(800, 40)]);
+    this.solid('bench', { x: BOARD.width / 2, y: this.floor + 20, angle: 0 }, 0.35, [box(800, 40)]);
     for (const w of level.wood) {
       this.solid('wood', { x: w.x, y: w.y, angle: w.angle ?? 0 }, 0.3, [box(w.width, w.height ?? SHELF_THICKNESS)]);
     }
@@ -60,13 +77,21 @@ export class Sim {
         this.irons.push({ id: p.id, body: this.round(p, IRON_RADIUS, IRON_DENSITY, 0.15, 'iron') });
       }
     }
-    if (level.iron) this.irons.push({ id: 'scene', body: this.round(level.iron, IRON_RADIUS, IRON_DENSITY, 0.15, 'iron') });
+    level.irons?.forEach((p, i) => this.irons.push({ id: `scene-${i}`, body: this.round(p, IRON_RADIUS, IRON_DENSITY, 0.15, 'iron') }));
+    for (const row of level.dominoes ?? []) for (let i = 0; i < row.count; i++) this.tiles.push(this.domino(row.x + i * row.gap, row.y));
+    for (const p of level.marbles ?? []) this.beads.push(this.marble(p.x, p.y));
+    for (const h of level.hoists ?? []) this.buckets.push(this.buildHoist(h));
     for (const f of fans) this.solid('wood', f, 0.2, [box(FAN.depth, FAN.height)]);
     const stops = windbreaks(level.wood, placed);
     this.winds = fans.map((fan) => ({ fan, lanes: airLanes(fan, stops) }));
 
     if (level.seesaw) this.tipper = this.buildSeesaw(level.seesaw);
     this.body = this.round(level.ball, BALL_RADIUS, 1, 0, 'ball'); // each surface decides how bouncy it is
+
+    for (const body of [...this.irons.map((q) => q.body), ...this.tiles, ...this.buckets.map((q) => q.body), ...(this.tipper ? [this.tipper] : []), ...this.beads, this.body]) {
+      const p = body.getPosition();
+      this.pieces.push({ body, x: p.x, y: p.y, angle: body.getAngle(), moved: false });
+    }
 
     this.world.on('begin-contact', (c: Contact) => this.touch(c));
   }
@@ -85,12 +110,59 @@ export class Sim {
     return this.tipper && (this.tipper.getAngle() * 180) / Math.PI;
   }
 
+  get dominoes() {
+    return this.tiles.map((b) => this.where(b));
+  }
+
+  get marbles() {
+    return this.beads.map((b) => this.where(b));
+  }
+
+  /** How far each bucket has sunk, which is how far its gate has risen. */
+  get sunk() {
+    return this.buckets.map((q) => q.joint.getJointTranslation() / M);
+  }
+
+  /** Where the action is: the part that was set off last. Once the red ball moves, always the red ball. */
+  get focus() {
+    if (!this.lead) return null;
+    if (this.beads.includes(this.lead)) {
+      const out = this.beads.map((b) => this.where(b)).filter((p) => p.x > 0 && p.x < BOARD.width);
+      if (out.length) return { x: out.reduce((n, p) => n + p.x, 0) / out.length, y: out.reduce((n, p) => n + p.y, 0) / out.length };
+    }
+    const { x, y } = this.where(this.lead);
+    return { x, y };
+  }
+
+  /** The first part, from the top, that was never set off: where the player should look after a miss. Null when all were. */
+  get stoppedAt(): { x: number; y: number } | null {
+    const idle = this.pieces.filter((p) => !p.moved).sort((a, b) => a.y - b.y)[0];
+    return idle ? { x: idle.x / M, y: idle.y / M } : null;
+  }
+
+  /** How many separate parts the chain has set off so far. */
+  get reached() {
+    return this.pieces.filter((p) => p.moved).length;
+  }
+
   /** Advance one fixed step and return what happened during it. */
   step(): SimEvent[] {
     this.events = [];
     this.blow();
-    this.world.step(STEP, 8, 3);
-    this.time += STEP;
+    for (const { joint, gate, body, gateY } of this.buckets) {
+      // The rope: the gate always rises exactly as far as the bucket has sunk.
+      const want = gateY * M - joint.getJointTranslation() - body.getLinearVelocity().y * this.dt;
+      gate.setLinearVelocity(new Vec2(0, (want - gate.getPosition().y) / this.dt));
+    }
+    this.world.step(this.dt, 8, 3);
+    this.time += this.dt;
+    for (const p of this.pieces) {
+      if (p.moved) continue;
+      const at = p.body.getPosition();
+      if (Math.hypot(at.x - p.x, at.y - p.y) < 0.05 && Math.abs(p.body.getAngle() - p.angle) < 0.15) continue;
+      p.moved = true;
+      if (this.lead !== this.body) this.lead = p.body;
+    }
     const { x, y } = this.ball;
 
     this.level.stars.forEach((s, i) => {
@@ -104,11 +176,11 @@ export class Sim {
       const bx = x - this.level.basket.x;
       const by = y - this.level.basket.y;
       const inside = Math.abs(bx) < BASKET.inside.halfWidth && by > BASKET.inside.top && by < BASKET.inside.bottom;
-      this.inBasketFor = inside ? this.inBasketFor + STEP : 0;
-      this.stillFor = this.allStill() ? this.stillFor + STEP : 0;
+      this.inBasketFor = inside ? this.inBasketFor + this.dt : 0;
+      this.stillFor = this.allStill() ? this.stillFor + this.dt : 0;
 
       if (this.inBasketFor > 0.3) this.finish('win');
-      else if (x < -BALL_RADIUS || x > BOARD.width + BALL_RADIUS || this.stillFor > 0.5 || this.time > MAX_SECONDS) {
+      else if (x < -BALL_RADIUS || x > BOARD.width + BALL_RADIUS || this.stillFor > 0.5 || this.time > (this.tiles.length || this.beads.length ? MAX_SECONDS_CHAIN : MAX_SECONDS)) {
         this.finish('miss');
       }
     }
@@ -123,9 +195,12 @@ export class Sim {
   /** Nothing is moving, or can still move, that could reach the ball. */
   private allStill() {
     const still = (b: Body) => b.getLinearVelocity().length() < 0.05 && Math.abs(b.getAngularVelocity()) < 0.1;
+    const gone = (b: Body) => b.getPosition().x < -0.3 || b.getPosition().x > BOARD.width * M + 0.3;
+    const settled = (b: Body) => gone(b) || (b.getLinearVelocity().length() < 0.12 && Math.abs(b.getAngularVelocity()) < 1.5);
+    if (![...this.tiles, ...this.beads].every(settled) || !this.buckets.every((q) => still(q.body))) return false;
     return (
       still(this.body) &&
-      this.irons.every(({ body }) => still(body) || body.getPosition().x < -0.3 || body.getPosition().x > BOARD.width * M + 0.3) &&
+      this.irons.every(({ body }) => still(body) || gone(body)) &&
       (!this.tipper || still(this.tipper))
     );
   }
@@ -155,7 +230,7 @@ export class Sim {
   private touch(c: Contact) {
     const a = c.getFixtureA();
     const b = c.getFixtureB();
-    const names = [a.getUserData(), b.getUserData()] as (Surface | 'ball')[];
+    const names = [a.getUserData(), b.getUserData()] as (Surface | 'ball' | 'domino' | 'marble')[];
     const n = c.getWorldManifold(null)?.normal;
     const va = a.getBody().getLinearVelocity();
     const vb = b.getBody().getLinearVelocity();
@@ -163,10 +238,16 @@ export class Sim {
     const dy = va.y - vb.y;
     const speed = n ? Math.abs(dx * n.x + dy * n.y) : Math.hypot(dx, dy);
     if (!names.includes('ball')) {
-      this.events.push({ type: 'clank', speed });
+      if (names.includes('marble') || names.includes('domino')) this.events.push({ type: 'tick', speed });
+      else this.events.push({ type: 'clank', speed });
       return;
     }
-    const surface = names[names[0] === 'ball' ? 1 : 0] as Surface;
+    const other = names[names[0] === 'ball' ? 1 : 0];
+    if (other === 'marble' || other === 'domino') {
+      this.events.push({ type: 'tick', speed });
+      return;
+    }
+    const surface = other as Surface;
     this.events.push({ type: 'bounce', surface, speed });
     if (surface === 'bench') this.finish('miss');
     if (surface === 'mat') {
@@ -193,6 +274,36 @@ export class Sim {
     const body = this.world.createBody({ type: 'dynamic', position: v(at.x, at.y), bullet: true });
     body.createFixture({ shape: new Circle(radius * M), density, friction: 0.4, restitution, userData });
     return body;
+  }
+
+  private domino(x: number, y: number) {
+    const body = this.world.createBody({ type: 'dynamic', position: v(x, y - DOMINO.height / 2) });
+    body.createFixture({ shape: box(DOMINO.width, DOMINO.height), density: 1.2, friction: 0.35, restitution: 0.05, userData: 'domino' });
+    return body;
+  }
+
+  private marble(x: number, y: number) {
+    // The drag stands for the rolling resistance that a perfect circle does not have, so marbles come to rest.
+    const body = this.world.createBody({ type: 'dynamic', position: v(x, y), angularDamping: 1.5, linearDamping: 0.05 });
+    body.createFixture({ shape: new Circle(MARBLE_RADIUS * M), density: 1.4, friction: 0.25, restitution: 0.25, userData: 'marble' });
+    return body;
+  }
+
+  private buildHoist({ bucket, gate, travel }: Hoist) {
+    const { width: w, height: h, wall } = BUCKET;
+    const body = this.world.createBody({ type: 'dynamic', position: v(bucket.x, bucket.y), fixedRotation: true });
+    for (const shape of [box(w, wall, 0, h / 2 - wall / 2), box(wall, h, -w / 2 + wall / 2, 0), box(wall, h, w / 2 - wall / 2, 0)]) {
+      body.createFixture({ shape, density: 0.6, friction: 0.4, restitution: 0.02, userData: 'iron' });
+    }
+    const post = this.world.createBody({ position: v(bucket.x, bucket.y) });
+    const joint = new PrismaticJoint(
+      { enableLimit: true, lowerTranslation: 0, upperTranslation: travel * M, enableMotor: true, motorSpeed: 0, maxMotorForce: body.getMass() * GRAVITY + BUCKET_HOLDS },
+      post, body, v(bucket.x, bucket.y), new Vec2(0, 1),
+    );
+    this.world.createJoint(joint);
+    const slab = this.world.createBody({ type: 'kinematic', position: v(gate.x, gate.y) });
+    slab.createFixture({ shape: box(GATE.width, GATE.height), friction: 0.05, restitution: 0, userData: 'wood' });
+    return { body, joint, gate: slab, gateY: gate.y };
   }
 
   private buildSeesaw(s: NonNullable<Level['seesaw']>) {

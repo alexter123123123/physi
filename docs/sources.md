@@ -13,6 +13,11 @@ Read in full or in large part for these playbooks:
 - **Chapter planning:** ZeptoLab, [Level design case studies][20] ([slides][22]) and [a report of the talk][23]; [Monument Valley][24];
   [puzzle idea strategies][25]; [review complaints about Crazy Machines][26]
 - **Studies:** [rewards on and off the path][27]; [how people judge a balance][28] (summary only); [racing balls][29]
+- **Chain reactions:** [review complaints about Crazy Machines 3][30]; [how the OK Go machine was built][31];
+  [Joseph Herscher's method][32]; [a player's walkthrough of the original][33]; [the making of Peggle][34];
+  [why domino rows settle to one speed][35]
+- **Tall boards:** Itay Keren, [Scroll Back][36]; [a review of Amazing Alex][37] that dislikes the view jumping; camera code in a
+  [fan-made port of Cut the Rope][38], which may differ from the original
 - **Tech:** [Expo: Matter.js and Skia][17]; [Expo: Doodle Brawl][18]; [Fix Your Timestep][19]
 
 Worth watching. We found this talk but could not read it as text, so nothing here is based on it:
@@ -48,3 +53,12 @@ Worth watching. We found this talk but could not read it as text, so nothing her
 [27]: https://grail.cs.washington.edu/projects/game-abtesting/fdg2011/fdg2011.pdf
 [28]: https://www.srri.umass.edu/sites/srri/files/HardimanPollatsekWell1986/index.pdf
 [29]: https://srri.umass.edu/sites/srri/files/leonard-1999dkp/index.pdf
+[30]: https://steamcommunity.com/app/351920/negativereviews/?browsefilter=toprated&filterLanguage=english
+[31]: https://dylan.tweney.com/ok-go-rube-goldberg-machine/
+[32]: https://fatherly.com/play/rube-goldberg-machines-joseph-herscher
+[33]: https://sierrahelp.com/Walkthroughs/TheIncredibleMachineWalkthrough.html
+[34]: https://pcgamer.com/the-making-of-peggle/2
+[35]: https://ar5iv.labs.arxiv.org/html/physics/0401018
+[36]: https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers
+[37]: https://www.gameinformer.com/games/amazing_alex/b/ios/archive/2012/07/27/a-lot-of-complicated-work-for-little-payoff.aspx
+[38]: https://github.com/yell0wsuit/cuttherope-h5dx/blob/main/src/gameScene/sceneUpdate/camera.ts

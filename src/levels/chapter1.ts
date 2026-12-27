@@ -179,7 +179,7 @@ export const chapter1: readonly Level[] = [
       { x: 325, y: 532, width: 118 },
     ],
     seesaw: relay,
-    iron: { x: 28, y: 36 },
+    irons: [{ x: 28, y: 36 }],
     stars: [{ x: 115, y: 345 }, { x: 265, y: 345 }, { x: 305, y: 410 }],
     tools: [{ kind: 'plank' }, { kind: 'trampoline' }],
     solution: [{ x: 240, y: 120, angle: -60 }, { x: 240, y: 420, angle: -5 }],

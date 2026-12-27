@@ -23,6 +23,10 @@ already turned the right way, and the drop-height ruler goes.
 After level 2, the same day: stop adding levels without a plan. Research first, then every level must show something new. The
 result is [Chapter 1](7-chapter-1.md).
 
+After chapter 1, the same day: chapter 1 is right. The next one should be more complex, with longer chain reactions and more chaos.
+Out of three drawn options (one busy screen, a tall workshop, a big board with pinch zoom) the tall workshop was chosen. See
+[Chapter 2](8-chapter-2.md).
+
 ## House rule: nothing without a purpose
 
 The first drawing showed a plank in the tray that level 1 never needed. It was rightly questioned. So:

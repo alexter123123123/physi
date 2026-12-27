@@ -28,6 +28,11 @@ export const SEESAW = {
   stand: 36,
 } as const;
 
+export const DOMINO = { width: 8, height: 46 } as const;
+export const MARBLE_RADIUS = 9;
+export const BUCKET = { width: 64, height: 46, wall: 5 } as const;
+export const GATE = { width: 10, height: 84 } as const;
+
 export const BASKET = {
   halfWidth: 45,
   top: -32,

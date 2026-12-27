@@ -11,8 +11,14 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 
 ## Rules
 
-- **Fixed steps.** Physics always advances 1/240 of a second at a time and the picture is blended between steps
+- **Fixed steps.** Physics always advances 1/240 of a second at a time (1/120 in levels with dominoes or marbles) and the picture is blended between steps
   ([Fix Your Timestep][ft]). The same setup gives the same result on a slow or a fast phone.
+- **Work ahead.** With 18 marbles and 10 dominoes an iPhone's engine needs about 8 of the 16 milliseconds in a frame, 12 at worst.
+  Measured with the same engine on a computer, not yet on a phone. `useRun` therefore computes ahead in quiet moments and plays from
+  that store. Thirty marbles were too many.
+- **Phones round a little differently**, and marbles make small differences grow. Each marble level has a test that nudges them.
+- **Marble positions are settled beforehand** and saved in the level, so they lie still when it opens.
+- **Gesture callbacks get copies of plain variables.** Anything they change must live in a ref.
 - **One physics file.** The app, the tests and the level checker all use `src/game/sim.ts`, so the checker's answer is the game's answer.
 - **One set of sizes.** Drawing and physics share `src/game/shapes.ts`. What you see is what the ball hits.
 - **`src/game` never imports React.**
