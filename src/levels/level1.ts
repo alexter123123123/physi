@@ -1,6 +1,6 @@
 import type { Level } from '../game/types';
 
-/** One idea: a longer drop makes a bigger bounce. The only choice is where the trampoline goes. */
+/** One idea: turning the trampoline sends the ball sideways. */
 export const level1: Level = {
   number: 1,
   name: 'First Bounce',

@@ -1,17 +1,21 @@
 /**
- * Maps which setups win. Run: npm run check-level
+ * Maps which setups win. Run: npm run check-level -- 2   (the level number, 1 if left out)
  * Rows are heights, columns are turns, with the tool straight under the ball. Add --full to count every spot too.
  */
 import { canPlace, GRID, snapInside, TURN } from '../src/game/placement';
 import { simulate } from '../src/game/sim';
 import { BOARD, type Placed } from '../src/game/types';
-import { level1 as level } from '../src/levels/level1';
+import { LEVELS } from '../src/levels';
+
+const number = Number(process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 1);
+const level = LEVELS.find((l) => l.number === number);
+if (!level) throw new Error(`There is no level ${number}`);
 
 const angles: number[] = [];
 for (let a = -60; a <= 60; a += TURN) angles.push(a);
 
 /** Stars if it wins, -1 if it misses, null if the tool cannot go there. */
-function attempt(x: number, y: number, angle: number) {
+const attempt = (x: number, y: number, angle: number) => {
   const tool: Placed = { id: 't', kind: 'trampoline', x, y, angle };
   const p = snapInside(tool, angle);
   if (p.x !== x || p.y !== y || !canPlace(level, [], tool)) return null;

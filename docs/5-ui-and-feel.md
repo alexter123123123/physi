@@ -21,7 +21,14 @@
 10. **Offer another way to drag.** Apple asks for an alternative to drag and drop ([Drag and drop][d]).
     *Not built yet.* The idea: tap a tool, then tap the board.
 
-## How level 1 feels
+## Moving between levels
+
+- After a win the big button goes to the next level, and "Try again" sits beside it for anyone chasing stars.
+- Any win opens the next level. Stars never lock anything.
+- Small arrows beside the title lead to levels already reached. They are hidden when there is nowhere to go.
+- The game opens on the level you left. Hints stop once a level has been won.
+
+## How it feels
 
 | Moment | See | Hear | Touch |
 | --- | --- | --- | --- |

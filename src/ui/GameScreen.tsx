@@ -15,7 +15,7 @@ import { Ball, BasketBack, BasketFront, Dropper, Shelf, StarShape, Trampoline, t
 import { useFeedback } from './feedback';
 import { layoutFor, type Layout } from './layout';
 import { C, FONT } from './theme';
-import { useRun } from './useRun';
+import { useRun, type Phase } from './useRun';
 import { useSetting } from './useSetting';
 import { KNOB_DISTANCE, useTools, type ToolState } from './useTools';
 
@@ -24,7 +24,17 @@ const rad = (deg: number) => {
   return (deg * Math.PI) / 180;
 };
 
-export function GameScreen({ level }: { level: Level }) {
+type Props = {
+  level: Level;
+  /** Won before, so there is nothing left to teach. */
+  done: boolean;
+  onWon: (level: number, stars: number) => void;
+  /** Left out when there is no level that way, or it has not been reached yet. */
+  onBack?: () => void;
+  onNext?: () => void;
+};
+
+export function GameScreen({ level, done, onWon, onBack, onNext }: Props) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const L = useMemo(
@@ -37,6 +47,7 @@ export function GameScreen({ level }: { level: Level }) {
   const { phase, reset } = run;
   const [ghostOn, toggleGhost] = useSetting('ghost-trail', true);
   const [touched, setTouched] = useState(false);
+  const demo = done ? undefined : level.demo;
 
   // Picking up a tool mid-run stops the run, so a player never has to wait to try again.
   const phaseRef = useRef(phase);
@@ -48,9 +59,17 @@ export function GameScreen({ level }: { level: Level }) {
   const { tools, placed, held, selected, hasTurned, gesture, home } = useTools(level, L, feedback, phase === 'edit', onGrab);
 
   const pressed = useSharedValue(1);
-  const onPlay = () => (phase === 'edit' ? run.start(placed) : run.reset());
   const won = phase === 'won';
   const got = run.stars.filter(Boolean).length;
+  useEffect(() => {
+    if (won) onWon(level.number, got);
+  }, [got, level.number, onWon, won]);
+  const next = won ? onNext : undefined;
+  const onPlay = () => {
+    if (next) next();
+    else if (phase === 'edit') run.start(placed);
+    else run.reset();
+  };
   const all = got === level.stars.length;
 
   const px = (x: number, y: number) => ({ left: L.originX + x * L.scale, top: L.originY + y * L.scale });
@@ -76,29 +95,32 @@ export function GameScreen({ level }: { level: Level }) {
                 const knob = phase === 'edit' && on && selected === t.id && held?.how !== 'move';
                 return (
                   <Group key={t.id} opacity={won && !on ? 0 : 1}>
-                    {knob && <Knob tool={t} held={held?.how === 'turn'} nudge={!hasTurned} />}
+                    {knob && <Knob tool={t} held={held?.how === 'turn'} nudge={!!demo && !hasTurned} />}
                     <ToolSprite tool={t} sag={run.sag} />
                   </Group>
                 );
               })}
-              {!touched && phase === 'edit' && <Demo from={home} to={level.demo} />}
+              {demo && !touched && phase === 'edit' && <Demo from={home} to={demo} />}
               <Burst at={level.basket} progress={run.burst} />
               {level.stars.map((_, i) => (
                 <Group key={i} transform={[{ translateX: BOARD.width - 84 + i * 30 }, { translateY: L.headerY }]}>
                   <StarShape size={11} outline={run.stars[i] ? undefined : C.ink} />
                 </Group>
               ))}
-              <PlayButton L={L} phase={phase} pressed={pressed} nudge={phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
+              <PlayButton L={L} icon={next ? 'next' : phase} pressed={pressed} nudge={!!demo && phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
               {run.trail && !won && <GhostIcon {...L.ghost} on={ghostOn} />}
+              {next && <AgainIcon {...L.ghost} />}
             </Group>
           </Canvas>
         </View>
       </GestureDetector>
 
-      <View pointerEvents="none" style={[styles.header, { top: insets.top, left: 20, right: 130 }]}>
+      <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: onBack ? 4 : 20, right: 130 }]}>
+        {onBack && <NavArrow label="Previous level" text="‹" onPress={onBack} />}
         <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
           {level.number}. {level.name}
         </Text>
+        {onNext && !won && <NavArrow label="Next level" text="›" onPress={onNext} />}
       </View>
       <View
         accessible
@@ -118,10 +140,12 @@ export function GameScreen({ level }: { level: Level }) {
       )}
 
       {won && (
-        <View pointerEvents="none" style={[styles.result, px(24, L.slot.y), { height: L.slot.h * L.scale, width: (L.play.x - L.play.r - 40) * L.scale }]}>
-          <Text style={[styles.resultTitle, { fontSize: 24 * L.scale }]} maxFontSizeMultiplier={1.2}>In the basket!</Text>
+        <View pointerEvents="none" style={[styles.result, px(24, L.slot.y), { height: L.slot.h * L.scale, width: (next ? 130 : L.play.x - L.play.r - 40) * L.scale }]}>
+          <Text style={[styles.resultTitle, { fontSize: (next ? 20 : 24) * L.scale }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>In the basket!</Text>
           <Text style={[styles.resultText, { fontSize: 15 * L.scale, lineHeight: 20 * L.scale }]} maxFontSizeMultiplier={1.2}>
-            {all ? 'All 3 stars. A perfect bounce.' : `${got} of ${level.stars.length} stars. Move or turn the trampoline to reach the rest.`}
+            {next
+              ? all ? 'All 3 stars!' : `${got} of ${level.stars.length} stars`
+              : all ? 'All 3 stars. A perfect bounce.' : `${got} of ${level.stars.length} stars. Move or turn the trampoline to reach the rest.`}
           </Text>
         </View>
       )}
@@ -138,15 +162,34 @@ export function GameScreen({ level }: { level: Level }) {
         </Pressable>
       )}
 
+      {next && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Try again"
+          onPress={run.reset}
+          style={[styles.ghost, px(L.ghost.x - 40, L.ghost.y - 43), { width: 80 * L.scale, height: 86 * L.scale }]}
+        >
+          <Text style={[styles.ghostLabel, { fontSize: 14 * L.scale }]} maxFontSizeMultiplier={1.2}>Try again</Text>
+        </Pressable>
+      )}
+
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={phase === 'edit' ? 'Drop the ball' : phase === 'run' ? 'Stop' : 'Try again'}
+        accessibilityLabel={next ? 'Next level' : phase === 'edit' ? 'Drop the ball' : phase === 'run' ? 'Stop' : 'Try again'}
         onPressIn={() => { pressed.value = withTiming(0.92, { duration: 60 }); }}
         onPressOut={() => { pressed.value = withSpring(1, { damping: 9, stiffness: 320 }); }}
         onPress={onPlay}
         style={[styles.play, px(L.play.x - 46, L.play.y - 46), { width: 92 * L.scale, height: 92 * L.scale }]}
       />
     </View>
+  );
+}
+
+function NavArrow({ label, text, onPress }: { label: string; text: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.arrow}>
+      <Text style={styles.arrowText} allowFontScaling={false}>{text}</Text>
+    </Pressable>
   );
 }
 
@@ -277,7 +320,7 @@ function Knob({ tool, held, nudge }: { tool: ToolState; held: boolean; nudge: bo
 }
 
 /** Wordless lesson: a faint trampoline is carried to the board, then turned, until the player tries it. */
-function Demo({ from, to }: { from: Point; to: Level['demo'] }) {
+function Demo({ from, to }: { from: Point; to: NonNullable<Level['demo']> }) {
   const still = useReducedMotion();
   const t = useSharedValue(still ? 2 : 0); // 0-1 carries, 1-2 turns
   useEffect(() => {
@@ -327,7 +370,7 @@ function Burst({ at, progress }: { at: Point; progress: SharedValue<number> }) {
   return <Path path={path} color="#cf9f3f" opacity={opacity} />;
 }
 
-function PlayButton({ L, phase, pressed, nudge }: { L: Layout; phase: string; pressed: SharedValue<number>; nudge: boolean }) {
+function PlayButton({ L, icon, pressed, nudge }: { L: Layout; icon: Phase | 'next'; pressed: SharedValue<number>; nudge: boolean }) {
   const { x, y, r } = L.play;
   const still = useReducedMotion();
   const ring = useSharedValue(0);
@@ -348,18 +391,31 @@ function PlayButton({ L, phase, pressed, nudge }: { L: Layout; phase: string; pr
       <Circle r={r * 0.82}>
         <RadialGradient c={vec(0, -r * 0.4)} r={r * 1.3} colors={['#c2442d', '#8c2718']} />
       </Circle>
-      {phase === 'edit' && <Path path="M-9 -14L15 0L-9 14Z" color="#fff3dd" />}
-      {phase === 'edit' && <Path path="M-9 -14L15 0L-9 14Z" style="stroke" strokeWidth={5} strokeJoin="round" color="#fff3dd" />}
-      {phase === 'run' && <RoundedRect x={-12} y={-12} width={24} height={24} r={4} color="#fff3dd" />}
-      {phase === 'won' && (
-        <>
-          <Path path="M-9 -9A12.7 12.7 0 1 1 -9 9" style="stroke" strokeWidth={4.5} strokeCap="round" color="#fff3dd" />
-          <Path path="M-17 -18V-3H-2Z" color="#fff3dd" />
-        </>
+      {icon === 'edit' && <Path path="M-9 -14L15 0L-9 14Z" color="#fff3dd" />}
+      {icon === 'edit' && <Path path="M-9 -14L15 0L-9 14Z" style="stroke" strokeWidth={5} strokeJoin="round" color="#fff3dd" />}
+      {icon === 'run' && <RoundedRect x={-12} y={-12} width={24} height={24} r={4} color="#fff3dd" />}
+      {icon === 'won' && <Again color="#fff3dd" />}
+      {icon === 'next' && (
+        <Path path="M-15 0H14M3 -12L15 0L3 12" style="stroke" strokeWidth={5.5} strokeCap="round" strokeJoin="round" color="#fff3dd" />
       )}
     </Group>
   );
 }
+
+function Again({ color }: { color: string }) {
+  return (
+    <>
+      <Path path="M-9 -9A12.7 12.7 0 1 1 -9 9" style="stroke" strokeWidth={4.5} strokeCap="round" color={color} />
+      <Path path="M-17 -18V-3H-2Z" color={color} />
+    </>
+  );
+}
+
+const AgainIcon = ({ x, y }: Point) => (
+  <Group transform={[{ translateX: x }, { translateY: y - 12 }, { scale: 0.85 }]}>
+    <Again color="#f6dc93" />
+  </Group>
+);
 
 function GhostIcon({ x, y, on }: Point & { on: boolean }) {
   const color = on ? '#f6dc93' : '#b39b7a';
@@ -378,7 +434,10 @@ function GhostIcon({ x, y, on }: Point & { on: boolean }) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: C.sheet },
   header: { position: 'absolute', height: 52, justifyContent: 'center' },
-  title: { fontFamily: FONT, fontSize: 22, color: C.ink },
+  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
+  title: { fontFamily: FONT, fontSize: 22, color: C.ink, flexShrink: 1 },
+  arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  arrowText: { fontFamily: FONT, fontSize: 34, lineHeight: 38, color: C.ink },
   slotLabel: { position: 'absolute', textAlign: 'center', fontFamily: FONT, fontSize: 14, color: C.cream },
   ghost: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6 },
   ghostLabel: { fontFamily: FONT, fontSize: 14, color: C.cream },

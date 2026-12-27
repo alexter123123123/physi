@@ -19,8 +19,8 @@ export type Level = {
   stars: Point[];
   /** Tools the player gets. They always come out of the tray flat: turning them is part of the puzzle. */
   tools: { kind: ToolKind }[];
-  /** Where the wordless first-time demo puts and turns the tool. Must NOT solve the level. */
-  demo: Point & { angle: number };
+  /** Only for a level that teaches a new control: where the wordless demo puts and turns the tool. Must NOT solve the level. */
+  demo?: Point & { angle: number };
 };
 
 export type SimEvent =

@@ -13,8 +13,10 @@ test('the ball misses with no tool, so the tool is needed', () => {
 });
 
 test('the opening demo shows the move without giving away the answer', () => {
-  assert.ok(canPlace(level, [], at(level.demo.x, level.demo.y, level.demo.angle)));
-  assert.equal(simulate(level, [at(level.demo.x, level.demo.y, level.demo.angle)]).result, 'miss');
+  assert.ok(level.demo);
+  const shown = at(level.demo.x, level.demo.y, level.demo.angle);
+  assert.ok(canPlace(level, [], shown));
+  assert.equal(simulate(level, [shown]).result, 'miss');
 });
 
 test('same setup, same result', () => {

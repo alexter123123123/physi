@@ -28,8 +28,12 @@ Level 1 in the checker, with the trampoline straight under the ball: 108 of 1,00
 Steep turns from 50 to 60 degrees also win at many heights, with fewer stars, because the ball rolls off the mat. That is a fair
 second solution.
 
+Level 2, the same way: 42 of 1,005 win and 6 give 3 stars. Nothing higher than 250 wins, because a short drop cannot throw the
+ball that far. From 250 down to 390, a 20 degree turn wins every time. The basket hangs high to tempt players into placing the
+trampoline high as well, and the ghost trail then shows the ball falling short.
+
 ```bash
-npm run check-level
+npm run check-level -- 2
 ```
 
 ## Watching people play
@@ -38,12 +42,14 @@ npm run check-level
 - Use new people each time, not puzzle experts, one or two at a time. Record the screen and ask them to think aloud. ([Traynor][t])
 - A small stumble early becomes a wall later. Note every one. ([Traynor][t])
 
-## Proposed teaching order (a draft to discuss)
+## Proposed teaching order
+
+Levels 1 and 2 are built. The rest is a draft to discuss.
 
 | Level | Idea | New |
 | --- | --- | --- |
 | 1 | The turn sets the direction | Trampoline, dragging, turning |
-| 2 | A longer drop makes a bigger bounce | Nothing |
+| 2 | A longer drop makes a bigger bounce | Nothing: same tool, new idea |
 | 3 | A slope carries the ball | Plank |
 | 4 | Show off: easy, roomy, satisfying | Nothing |
 | 5 | Bounce onto a slope | First pair |
