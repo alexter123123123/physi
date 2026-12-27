@@ -1,17 +1,27 @@
-import { Box, Circle, Polygon, Vec2, World, type Body, type Contact } from 'planck';
+import { Box, Circle, Polygon, RevoluteJoint, Vec2, World, type Body, type Contact, type Shape } from 'planck';
 
-import { BALL_RADIUS, BASKET, SHELF_THICKNESS, TRAMPOLINE } from './shapes';
-import { BOARD, type Level, type Placed, type SimEvent, type Surface } from './types';
+import {
+  airLanes, BALL_RADIUS, BASKET, FAN, IRON_RADIUS, PLANK, SEESAW, seesawAngle, SHELF_THICKNESS, TRAMPOLINE, windbreaks,
+} from './shapes';
+import { BOARD, type Level, type Placed, type SimEvent, type Spot, type Surface } from './types';
 
 /** The run always advances in this fixed step, so the same setup always gives the same result. */
-export const STEP = 1 / 120;
+export const STEP = 1 / 240;
 const M = 1 / 100; // board units -> metres
 const GRAVITY = 9.8;
 const MAX_SECONDS = 12;
 const STAR_REACH = BALL_RADIUS + 9;
 
+/** Air: speed at the fan in m/s, and how firmly it takes hold of a ball. */
+const AIR = { speed: 11, grip: 0.24 };
+
+/** Heavy enough to throw the ball, light enough that a seesaw throw peaks smoothly part-way along the arm. */
+const IRON_DENSITY = 2;
+
 const v = (x: number, y: number) => new Vec2(x * M, y * M);
+const rad = (deg: number) => (deg * Math.PI) / 180;
 const poly = (pts: readonly (readonly [number, number])[]) => new Polygon(pts.map(([x, y]) => v(x, y)));
+const box = (w: number, h: number, x = 0, y = 0) => new Box((w / 2) * M, (h / 2) * M, v(x, y), 0);
 
 export class Sim {
   readonly stars: boolean[];
@@ -20,6 +30,9 @@ export class Sim {
 
   private world = new World({ gravity: new Vec2(0, GRAVITY) });
   private body: Body;
+  private irons: { id: string; body: Body }[] = [];
+  private tipper: Body | null = null;
+  private winds: { fan: Spot; lanes: number[] }[];
   private events: SimEvent[] = [];
   private inBasketFor = 0;
   private stillFor = 0;
@@ -28,55 +41,54 @@ export class Sim {
   constructor(private level: Level, placed: readonly Placed[]) {
     this.stars = level.stars.map(() => false);
 
-    this.solid('bench', BOARD.width / 2, BOARD.height + 20, 0, 0.35, [
-      new Box(4, 0.2),
-    ]);
-    for (const s of level.shelves) {
-      this.solid('wood', s.x, s.y, 0, 0.35, [new Box((s.width / 2) * M, (SHELF_THICKNESS / 2) * M)]);
+    this.solid('bench', { x: BOARD.width / 2, y: BOARD.height + 20, angle: 0 }, 0.35, [box(800, 40)]);
+    for (const w of level.wood) {
+      this.solid('wood', { x: w.x, y: w.y, angle: w.angle ?? 0 }, 0.3, [box(w.width, w.height ?? SHELF_THICKNESS)]);
     }
-    this.solid('basket', level.basket.x, level.basket.y, 0, 0.12, BASKET.solids.map(poly));
+    this.solid('basket', { ...level.basket, angle: 0 }, 0.12, BASKET.solids.map(poly));
+
+    const fans = [...(level.fans ?? [])];
     for (const p of placed) {
-      this.solid('mat', p.x, p.y, p.angle, TRAMPOLINE.bounce, [poly(TRAMPOLINE.mat)]);
-      this.solid('wood', p.x, p.y, p.angle, 0.2, [poly(TRAMPOLINE.frame)]);
-    }
-
-    this.body = this.world.createBody({
-      type: 'dynamic',
-      position: v(level.ball.x, level.ball.y),
-      bullet: true,
-    });
-    this.body.createFixture({
-      shape: new Circle(BALL_RADIUS * M),
-      density: 1,
-      friction: 0.4,
-      restitution: 0, // each surface decides how bouncy it is
-    });
-
-    this.world.on('begin-contact', (c: Contact) => {
-      const surface = (c.getFixtureA().getUserData() ?? c.getFixtureB().getUserData()) as Surface;
-      const n = c.getWorldManifold(null)?.normal;
-      const vel = this.body.getLinearVelocity();
-      const speed = n ? Math.abs(vel.x * n.x + vel.y * n.y) : vel.length();
-      this.events.push({ type: 'bounce', surface, speed });
-      if (surface === 'bench') this.finish('miss');
-      if (surface === 'mat') {
-        // Bouncing on one spot goes nowhere. Three times is enough to see it; do not make the player wait.
-        const { x } = this.ball;
-        const samePlace = this.matHits.count > 0 && Math.abs(x - this.matHits.x) < 1;
-        this.matHits = { x, count: samePlace ? this.matHits.count + 1 : 1 };
-        if (this.matHits.count === 3) this.finish('miss');
+      if (p.kind === 'trampoline') {
+        this.solid('mat', p, TRAMPOLINE.bounce, [poly(TRAMPOLINE.mat)]);
+        this.solid('wood', p, 0.2, [poly(TRAMPOLINE.frame)]);
+      } else if (p.kind === 'plank') {
+        this.solid('wood', p, 0.2, [box(PLANK.length, PLANK.thickness)]);
+      } else if (p.kind === 'fan') {
+        fans.push(p);
+      } else {
+        this.irons.push({ id: p.id, body: this.round(p, IRON_RADIUS, IRON_DENSITY, 0.15, 'iron') });
       }
-    });
+    }
+    if (level.iron) this.irons.push({ id: 'scene', body: this.round(level.iron, IRON_RADIUS, IRON_DENSITY, 0.15, 'iron') });
+    for (const f of fans) this.solid('wood', f, 0.2, [box(FAN.depth, FAN.height)]);
+    const stops = windbreaks(level.wood, placed);
+    this.winds = fans.map((fan) => ({ fan, lanes: airLanes(fan, stops) }));
+
+    if (level.seesaw) this.tipper = this.buildSeesaw(level.seesaw);
+    this.body = this.round(level.ball, BALL_RADIUS, 1, 0, 'ball'); // each surface decides how bouncy it is
+
+    this.world.on('begin-contact', (c: Contact) => this.touch(c));
   }
 
   get ball() {
-    const p = this.body.getPosition();
-    return { x: p.x / M, y: p.y / M, angle: this.body.getAngle() };
+    return this.where(this.body);
+  }
+
+  /** Where the loose iron balls are now, by tool id. */
+  get loose() {
+    return this.irons.map(({ id, body }) => ({ id, ...this.where(body) }));
+  }
+
+  /** The seesaw's tilt in degrees, or null when the level has none. */
+  get tilt() {
+    return this.tipper && (this.tipper.getAngle() * 180) / Math.PI;
   }
 
   /** Advance one fixed step and return what happened during it. */
   step(): SimEvent[] {
     this.events = [];
+    this.blow();
     this.world.step(STEP, 8, 3);
     this.time += STEP;
     const { x, y } = this.ball;
@@ -93,7 +105,7 @@ export class Sim {
       const by = y - this.level.basket.y;
       const inside = Math.abs(bx) < BASKET.inside.halfWidth && by > BASKET.inside.top && by < BASKET.inside.bottom;
       this.inBasketFor = inside ? this.inBasketFor + STEP : 0;
-      this.stillFor = this.body.getLinearVelocity().length() < 0.05 ? this.stillFor + STEP : 0;
+      this.stillFor = this.allStill() ? this.stillFor + STEP : 0;
 
       if (this.inBasketFor > 0.3) this.finish('win');
       else if (x < -BALL_RADIUS || x > BOARD.width + BALL_RADIUS || this.stillFor > 0.5 || this.time > MAX_SECONDS) {
@@ -103,24 +115,105 @@ export class Sim {
     return this.events;
   }
 
+  private where(body: Body) {
+    const p = body.getPosition();
+    return { x: p.x / M, y: p.y / M, angle: body.getAngle() };
+  }
+
+  /** Nothing is moving, or can still move, that could reach the ball. */
+  private allStill() {
+    const still = (b: Body) => b.getLinearVelocity().length() < 0.05 && Math.abs(b.getAngularVelocity()) < 0.1;
+    return (
+      still(this.body) &&
+      this.irons.every(({ body }) => still(body) || body.getPosition().x < -0.3 || body.getPosition().x > BOARD.width * M + 0.3) &&
+      (!this.tipper || still(this.tipper))
+    );
+  }
+
+  /** Moving air pulls a ball towards its own speed. The same push hardly moves something heavy. */
+  private blow() {
+    for (const { fan, lanes } of this.winds) {
+      const c = Math.cos(rad(fan.angle));
+      const s = Math.sin(rad(fan.angle));
+      const bodies = [{ b: this.body, r: BALL_RADIUS }, ...this.irons.map(({ body }) => ({ b: body, r: IRON_RADIUS }))];
+      for (const { b, r } of bodies) {
+        const p = this.where(b);
+        const along = (p.x - fan.x) * c + (p.y - fan.y) * s - FAN.depth / 2;
+        const across = -(p.x - fan.x) * s + (p.y - fan.y) * c;
+        if (along < 0) continue;
+        const hit = lanes.filter((reach, i) => along < reach && Math.abs(FAN.lanes[i] - across) < r).length;
+        if (!hit) continue;
+        const vel = b.getLinearVelocity();
+        const air = AIR.speed * (1 - (0.75 * along) / FAN.reach);
+        const push = (AIR.grip * hit * (air - (vel.x * c + vel.y * s))) / 3;
+        const steady = (-0.3 * AIR.grip * hit * (-vel.x * s + vel.y * c)) / 3;
+        b.applyForceToCenter(new Vec2(push * c - steady * s, push * s + steady * c), true);
+      }
+    }
+  }
+
+  private touch(c: Contact) {
+    const a = c.getFixtureA();
+    const b = c.getFixtureB();
+    const names = [a.getUserData(), b.getUserData()] as (Surface | 'ball')[];
+    const n = c.getWorldManifold(null)?.normal;
+    const va = a.getBody().getLinearVelocity();
+    const vb = b.getBody().getLinearVelocity();
+    const dx = va.x - vb.x;
+    const dy = va.y - vb.y;
+    const speed = n ? Math.abs(dx * n.x + dy * n.y) : Math.hypot(dx, dy);
+    if (!names.includes('ball')) {
+      this.events.push({ type: 'clank', speed });
+      return;
+    }
+    const surface = names[names[0] === 'ball' ? 1 : 0] as Surface;
+    this.events.push({ type: 'bounce', surface, speed });
+    if (surface === 'bench') this.finish('miss');
+    if (surface === 'mat') {
+      // Bouncing on one spot goes nowhere. Three times is enough to see it; do not make the player wait.
+      const { x } = this.ball;
+      const samePlace = this.matHits.count > 0 && Math.abs(x - this.matHits.x) < 1;
+      this.matHits = { x, count: samePlace ? this.matHits.count + 1 : 1 };
+      if (this.matHits.count === 3) this.finish('miss');
+    }
+  }
+
   private finish(result: 'win' | 'miss') {
     if (this.result !== 'running') return;
     this.result = result;
     this.events.push({ type: result });
   }
 
-  private solid(
-    surface: Surface,
-    x: number,
-    y: number,
-    degrees: number,
-    restitution: number,
-    shapes: (Box | Polygon)[],
-  ) {
-    const body = this.world.createBody({ position: v(x, y), angle: (degrees * Math.PI) / 180 });
-    for (const shape of shapes) {
-      body.createFixture({ shape, restitution, friction: 0.35, userData: surface });
-    }
+  private solid(surface: Surface, at: Spot, restitution: number, shapes: Shape[]) {
+    const body = this.world.createBody({ position: v(at.x, at.y), angle: rad(at.angle) });
+    for (const shape of shapes) body.createFixture({ shape, restitution, friction: 0.35, userData: surface });
+  }
+
+  private round(at: { x: number; y: number }, radius: number, density: number, restitution: number, userData: Surface | 'ball') {
+    const body = this.world.createBody({ type: 'dynamic', position: v(at.x, at.y), bullet: true });
+    body.createFixture({ shape: new Circle(radius * M), density, friction: 0.4, restitution, userData });
+    return body;
+  }
+
+  private buildSeesaw(s: NonNullable<Level['seesaw']>) {
+    const k = s.side === 'left' ? -1 : 1;
+    const { arm, thickness, cup, rest, tip } = SEESAW;
+    const body = this.world.createBody({ type: 'dynamic', position: v(s.x, s.y), angle: rad(seesawAngle(s)) });
+    const add = (shape: Shape, density: number) => body.createFixture({ shape, density, friction: 0.5, restitution: 0.05, userData: 'wood' });
+    add(box(arm * 2, thickness), 0.6);
+    for (const end of [arm - 3, arm - cup.width]) add(box(6, cup.height, k * end, -thickness / 2 - cup.height / 2), 0.3);
+    const [lo, hi] = s.side === 'left' ? [-rest, tip] : [-tip, rest];
+    this.world.createJoint(new RevoluteJoint({
+      bodyA: this.world.createBody({ position: v(s.x, s.y) }),
+      bodyB: body,
+      localAnchorA: new Vec2(0, 0),
+      localAnchorB: new Vec2(0, 0),
+      referenceAngle: 0, // measure the limits from level, not from the tilt it starts with
+      enableLimit: true,
+      lowerAngle: rad(lo),
+      upperAngle: rad(hi),
+    }));
+    return body;
   }
 }
 

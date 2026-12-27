@@ -20,6 +20,9 @@ From the interview on 27 December 2026.
 After playing level 1 on an iPhone, the same day: the bounce, the difficulty and the dragging are right. Tools must not arrive
 already turned the right way, and the drop-height ruler goes.
 
+After level 2, the same day: stop adding levels without a plan. Research first, then every level must show something new. The
+result is [Chapter 1](7-chapter-1.md).
+
 ## House rule: nothing without a purpose
 
 The first drawing showed a plank in the tray that level 1 never needed. It was rightly questioned. So:
@@ -28,7 +31,7 @@ The first drawing showed a plank in the tray that level 1 never needed. It was r
 - A shelf is on the board only if it holds something up, blocks something or guides the ball.
 - A button is visible only when it does something. The ghost switch appears after the first try, because
   before that there is no trail to show.
-- The fewest-tools badge appears only in levels where a tool can be left over. Level 1 has one tool, so it has no badge.
+- The fewest-tools badge appears only in levels where a tool can be left over. Every level in chapter 1 needs all its tools, so the badge is not built yet.
 
 ## Our own name and art
 

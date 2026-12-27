@@ -1,14 +1,31 @@
+import type { Placed, Point, Seesaw, Spot, ToolKind, Wood } from './types';
+
 /** Sizes shared by the physics and the drawing, so what you see is what the ball hits. */
 export const BALL_RADIUS = 15;
+export const IRON_RADIUS = 22;
 export const SHELF_THICKNESS = 16;
 
+type Pts = readonly (readonly [number, number])[];
+
 export const TRAMPOLINE = {
-  halfWidth: 46,
-  top: -6,
-  bottom: 33,
   bounce: 0.85,
   mat: [[-43, -5], [43, -5], [43, 4], [-43, 4]],
   frame: [[-34, 4], [34, 4], [40, 33], [-40, 33]],
+} as const;
+
+export const PLANK = { length: 110, thickness: 14 } as const;
+
+/** The fan blows towards its own right-hand side. `reach` is how far the air goes. */
+export const FAN = { depth: 34, height: 60, reach: 210, lanes: [-24, -12, 0, 12, 24] } as const;
+
+export const SEESAW = {
+  arm: 85,
+  thickness: 10,
+  /** The cup that holds the ball: two lips, measured from the end of the arm. */
+  cup: { width: 38, height: 13 },
+  rest: 20, // degrees the cup hangs down
+  tip: 5, // degrees it swings up. A flat stop throws the ball steeply, which forgives small errors
+  stand: 36,
 } as const;
 
 export const BASKET = {
@@ -23,3 +40,77 @@ export const BASKET = {
   /** Region for the ball's centre that counts as caught. */
   inside: { halfWidth: 34, top: -20, bottom: 30 },
 } as const;
+
+const rect = (w: number, h: number): Pts => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+const ring = (r: number, n: number): Pts =>
+  Array.from({ length: n }, (_, i) => {
+    const a = ((i + 0.5) / n) * 2 * Math.PI;
+    return [Math.cos(a) * r, Math.sin(a) * r] as const;
+  });
+
+/** Outline of every tool around its own centre, as convex parts. */
+export const TOOL_PARTS: Record<ToolKind, readonly Pts[]> = {
+  plank: [rect(PLANK.length, PLANK.thickness)],
+  trampoline: [TRAMPOLINE.mat, TRAMPOLINE.frame],
+  iron: [ring(IRON_RADIUS, 12)],
+  fan: [rect(FAN.depth, FAN.height)],
+};
+
+/** Turning a ball changes nothing, so it gets no turning knob. */
+export const canTurn = (kind: ToolKind) => kind !== 'iron';
+
+export function place(part: Pts, { x, y, angle }: Spot): Point[] {
+  const a = (angle * Math.PI) / 180;
+  return part.map(([px, py]) => ({
+    x: x + px * Math.cos(a) - py * Math.sin(a),
+    y: y + px * Math.sin(a) + py * Math.cos(a),
+  }));
+}
+
+export const toolShapes = (t: Spot & { kind: ToolKind }) => TOOL_PARTS[t.kind].map((part) => place(part, t));
+
+export const woodShape = (w: Wood) =>
+  place(rect(w.width, w.height ?? SHELF_THICKNESS), { x: w.x, y: w.y, angle: w.angle ?? 0 });
+
+export const fanShape = (f: Spot) => place(rect(FAN.depth, FAN.height), f);
+
+export const seesawAngle = (s: Seesaw) => (s.side === 'left' ? -SEESAW.rest : SEESAW.rest);
+
+/** Where the ball sits when it waits in the seesaw's cup. */
+export function seat(s: Seesaw): Point {
+  const k = s.side === 'left' ? -1 : 1;
+  const [p] = place([[k * (SEESAW.arm - SEESAW.cup.width / 2), -SEESAW.thickness / 2 - BALL_RADIUS]], { ...s, angle: seesawAngle(s) });
+  return p;
+}
+
+/**
+ * How far each lane of a fan's air gets before something solid stops it.
+ * The game draws these same lanes, so a player can see that a plank blocks the wind.
+ */
+export function airLanes(fan: Spot, solids: readonly Point[][]): number[] {
+  const a = (fan.angle * Math.PI) / 180;
+  const dir = { x: Math.cos(a), y: Math.sin(a) };
+  return FAN.lanes.map((lane) => {
+    const from = { x: fan.x + dir.x * (FAN.depth / 2) - dir.y * lane, y: fan.y + dir.y * (FAN.depth / 2) + dir.x * lane };
+    let reach: number = FAN.reach;
+    for (const shape of solids) {
+      shape.forEach((p, i) => {
+        const q = shape[(i + 1) % shape.length];
+        const ex = q.x - p.x;
+        const ey = q.y - p.y;
+        const den = dir.x * ey - dir.y * ex;
+        if (Math.abs(den) < 1e-9) return;
+        const t = ((p.x - from.x) * ey - (p.y - from.y) * ex) / den;
+        const s = ((p.x - from.x) * dir.y - (p.y - from.y) * dir.x) / den;
+        if (t >= 0 && t < reach && s >= 0 && s <= 1) reach = t;
+      });
+    }
+    return reach;
+  });
+}
+
+/** Everything that stops air: fixed wood, and the player's planks and trampolines. */
+export const windbreaks = (wood: readonly Wood[], placed: readonly Placed[]) => [
+  ...wood.map(woodShape),
+  ...placed.filter((p) => p.kind === 'plank' || p.kind === 'trampoline').flatMap(toolShapes),
+];

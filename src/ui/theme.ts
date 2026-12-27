@@ -7,6 +7,7 @@ export const C = {
   oak: ['#d49a5c', '#b87a3f', '#8f5a2b'],
   brass: ['#f6dc93', '#cf9f3f', '#8a6420'],
   steel: ['#dfe6ea', '#76858f'],
+  iron: ['#8d9aa3', '#4a565e', '#20282d'],
   rubber: ['#f0785a', '#c8432b', '#7f2415'],
   bench: ['#5a3a21', '#3e2614'],
   red: '#a8321f',

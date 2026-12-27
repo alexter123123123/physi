@@ -3,8 +3,8 @@ import { BOARD } from '../game/types';
 export const HEADER = 52;
 const BENCH = 128; // board units, so the bench grows with the board on an iPad
 
-/** Fits the board between the header and the bench. All results are in board units except `scale`. */
-export function layoutFor(width: number, height: number, insets: { top: number; bottom: number }) {
+/** Fits the board between the header and the bench, with a tray slot for each tool. All results are in board units except `scale`. */
+export function layoutFor(width: number, height: number, insets: { top: number; bottom: number }, toolCount: number) {
   const foot = Math.max(insets.bottom, 12);
   const room = height - insets.top - HEADER - foot;
   const scale = Math.min(width / BOARD.width, room / (BOARD.height + BENCH));
@@ -13,6 +13,7 @@ export function layoutFor(width: number, height: number, insets: { top: number; 
   const originY = height - benchHeight - BOARD.height * scale; // the bench top is the board's floor
   const u = (px: number) => px / scale;
   const mid = BOARD.height + BENCH / 2 + 4;
+  const headerY = -u(originY) + u(insets.top + HEADER / 2);
   return {
     scale,
     originX,
@@ -21,10 +22,12 @@ export function layoutFor(width: number, height: number, insets: { top: number; 
     top: -u(originY),
     right: BOARD.width + u(originX),
     bottom: BOARD.height + u(benchHeight),
-    headerY: -u(originY) + u(insets.top + HEADER / 2),
+    headerY,
     play: { x: BOARD.width - 68, y: mid, r: 43 },
-    slot: { x: 24, y: mid - 43, w: 104, h: 86 },
-    ghost: { x: 196, y: mid },
+    slots: Array.from({ length: toolCount }, (_, i) => ({ x: 24 + i * 112, y: mid - 43, w: 104, h: 86 })),
+    /** Sits under the stars, over the board. Levels keep that corner free. */
+    ghost: { x: BOARD.width - 40, y: headerY + 52 },
+    again: { x: 196, y: mid },
   };
 }
 

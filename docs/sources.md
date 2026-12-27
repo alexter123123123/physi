@@ -10,11 +10,13 @@ Read in full or in large part for these playbooks:
 - **Touch and access:** Apple's Human Interface Guidelines for [games][10], [game controls][11], [accessibility][12] and [drag and drop][13];
   [Game accessibility guidelines][14]
 - **Successors:** [Contraption Maker review][15]; [Crazy Contraptions][16] on the App Store
+- **Chapter planning:** ZeptoLab, [Level design case studies][20] ([slides][22]) and [a report of the talk][23]; [Monument Valley][24];
+  [puzzle idea strategies][25]; [review complaints about Crazy Machines][26]
+- **Studies:** [rewards on and off the path][27]; [how people judge a balance][28] (summary only); [racing balls][29]
 - **Tech:** [Expo: Matter.js and Skia][17]; [Expo: Doodle Brawl][18]; [Fix Your Timestep][19]
 
-Worth watching. These are talks we found but could not read as text, so nothing here is based on them:
+Worth watching. We found this talk but could not read it as text, so nothing here is based on it:
 
-- [Level design case studies: Trainyard and Cut the Rope][20] (GDC 2012)
 - Elyot Grant, [30 Puzzle Design Lessons][21] (GDC 2021)
 
 [1]: https://www.filfre.net/2018/06/the-incredible-machine/
@@ -38,3 +40,11 @@ Worth watching. These are talks we found but could not read as text, so nothing 
 [19]: https://gafferongames.com/post/fix_your_timestep/
 [20]: https://gdcvault.com/play/1015343/Level-Design-Case-Studies-Trainyard
 [21]: https://gdcvault.com/play/1027306/30-Puzzle-Design-Lessons-From
+[22]: https://media.gdcvault.com/gdc2012/slides/Design%20Track/Voinov_Semyon_Level_Design_Casestudies.pdf
+[23]: https://www.gamebusiness.jp/article/2012/03/12/5643.html
+[24]: https://gamedeveloper.com/design/designing-the-surprise-mobile-game-hit-i-monument-valley-i-
+[25]: https://cwpat.me/misc/puzzle-level-idea-strategies/
+[26]: https://steamcommunity.com/app/18420/negativereviews/?browsefilter=toprated&filterLanguage=english
+[27]: https://grail.cs.washington.edu/projects/game-abtesting/fdg2011/fdg2011.pdf
+[28]: https://www.srri.umass.edu/sites/srri/files/HardimanPollatsekWell1986/index.pdf
+[29]: https://srri.umass.edu/sites/srri/files/leonard-1999dkp/index.pdf

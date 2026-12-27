@@ -8,7 +8,8 @@ Read these before adding a tool, a level or a screen.
 4. [Level design](4-level-design.md): includes the checklist and the planned teaching order
 5. [Screens, touch and feel](5-ui-and-feel.md)
 6. [Tech](6-tech.md)
-7. [Sources](sources.md): everything these are based on
+7. [Chapter 1](7-chapter-1.md): the twelve levels, what each one shows and why
+8. [Sources](sources.md): everything these are based on
 
 These are notes in our own words. The original articles and slides belong to their authors and this
 repository is public, so they are linked rather than copied. To keep a private copy on your own computer:

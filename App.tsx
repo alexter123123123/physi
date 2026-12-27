@@ -27,7 +27,8 @@ export default function App() {
             done={done}
             onWon={won}
             onBack={at > 0 ? () => open(at - 1) : undefined}
-            onNext={done && at < LEVELS.length - 1 ? () => open(at + 1) : undefined}
+            onNext={at < LEVELS.length - 1 ? () => open(at + 1) : undefined}
+            nextOpen={done || at < (progress?.reached ?? 0)}
           />
         ) : (
           <View style={styles.root} />

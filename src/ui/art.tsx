@@ -1,11 +1,12 @@
 /** Everything in the workshop, drawn in board units around its own centre. */
 import {
-  Circle, Group, LinearGradient, Oval, Path, RadialGradient, RoundedRect, Shadow, Skia, rrect, rect, vec,
+  Circle, DashPathEffect, Group, LinearGradient, Oval, Path, RadialGradient, RoundedRect, Shadow, Skia, rrect, rect, vec,
 } from '@shopify/react-native-skia';
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BALL_RADIUS, SHELF_THICKNESS } from '../game/shapes';
+import { BALL_RADIUS, FAN, IRON_RADIUS, PLANK, SEESAW, SHELF_THICKNESS } from '../game/shapes';
+import type { Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
 import { C } from './theme';
 
 const path = (d: string) => Skia.Path.MakeFromSVGString(d)!;
@@ -36,11 +37,14 @@ const Screw = ({ x }: { x: number }) => (
   </Group>
 );
 
-export const Shelf = memo(function Shelf({ x, y, width }: { x: number; y: number; width: number }) {
-  const w = width;
+/** Fixed wood: a shelf, a slope, or a wall when it is taller than it is wide. */
+export const Shelf = memo(function Shelf({ x, y, width, height = SHELF_THICKNESS, angle = 0 }: WoodPiece) {
+  const wall = height > width;
+  const w = wall ? height : width;
+  const h = wall ? width : height;
   return (
-    <Group transform={[{ translateX: x }, { translateY: y }]}>
-      <Wood x={-w / 2} y={-SHELF_THICKNESS / 2} w={w} h={SHELF_THICKNESS} shadow />
+    <Group transform={[{ translateX: x }, { translateY: y }, { rotate: ((angle + (wall ? 90 : 0)) * Math.PI) / 180 }]}>
+      <Wood x={-w / 2} y={-h / 2} w={w} h={h} shadow />
       <Path
         path={`M${-w / 2 + 6} -2.5Q0 -5 ${w / 2 - 6} -2M${-w / 2 + 10} 3Q0 1 ${w / 2 - 12} 4`}
         style="stroke" strokeWidth={1} color="rgba(123,74,32,0.55)"
@@ -150,8 +154,113 @@ export function Trampoline({ sag }: { sag: SharedValue<number> }) {
   );
 }
 
+/** The player's plank: brass ends, so it does not look like the fixed shelves. */
+export function Plank() {
+  const { length: l, thickness: t } = PLANK;
+  return (
+    <Group>
+      <Wood x={-l / 2} y={-t / 2} w={l} h={t} shadow />
+      <Path path="M-38 -2.5Q0 -5 38 -2M-34 3Q0 1 36 3.5" style="stroke" strokeWidth={1} color="rgba(123,74,32,0.55)" />
+      <Brass x={-l / 2} y={-t / 2} w={9} h={t} r={2} />
+      <Brass x={l / 2 - 9} y={-t / 2} w={9} h={t} r={2} />
+    </Group>
+  );
+}
+
+/** Iron ball around its own centre. The shine stays put while the bolt marks turn. */
+export function Iron({ turn }: { turn: SharedValue<number> }) {
+  const spin = useDerivedValue(() => [{ rotate: (turn.value * Math.PI) / 180 }]);
+  return (
+    <Group>
+      <Circle r={IRON_RADIUS}>
+        <RadialGradient c={vec(-6, -8)} r={36} colors={C.iron} />
+        <Drop />
+      </Circle>
+      <Group transform={spin}>
+        <Circle r={13} style="stroke" strokeWidth={1.6} color="rgba(15,20,24,0.55)" />
+        {[0, 90, 180, 270].map((a) => (
+          <Circle key={a} cx={13 * Math.cos((a * Math.PI) / 180)} cy={13 * Math.sin((a * Math.PI) / 180)} r={2.4} color="#98a5ad" />
+        ))}
+      </Group>
+      <Oval rect={rect(-13, -16, 11, 7)} color="rgba(255,255,255,0.32)" />
+    </Group>
+  );
+}
+
+/** The nail an iron ball hangs from until the drop. Drawn around the ball's centre. */
+export const Nail = () => (
+  <Group>
+    <Path path={`M0 ${-IRON_RADIUS - 9}V${-IRON_RADIUS + 1}`} style="stroke" strokeWidth={2.4} color="#5d4212" />
+    <Brass x={-4.5} y={-IRON_RADIUS - 15} w={9} h={9} r={4.5} />
+  </Group>
+);
+
+/** Fan around its own centre, blowing to its right. `spin` is a share of a full turn. */
+export function Fan({ spin, fixed = false }: { spin: SharedValue<number>; fixed?: boolean }) {
+  const { depth: d, height: h } = FAN;
+  const blade = useDerivedValue(() => [{ scaleY: Math.cos(spin.value * 2 * Math.PI) }]);
+  const other = useDerivedValue(() => [{ scaleY: Math.sin(spin.value * 2 * Math.PI) }]);
+  return (
+    <Group>
+      <RoundedRect x={-d / 2} y={-13} width={20} height={26} r={6}>
+        <LinearGradient start={vec(0, -13)} end={vec(0, 13)} colors={C.steel} />
+        <Drop />
+      </RoundedRect>
+      {fixed && <Group transform={[{ translateX: -8 }]}><Screw x={0} /></Group>}
+      <Group transform={[{ translateX: 8 }]}>
+        <Group transform={blade}><RoundedRect x={-3} y={-25} width={6} height={50} r={3} color={C.red} /></Group>
+        <Group transform={other}><RoundedRect x={-3} y={-25} width={6} height={50} r={3} color={C.redLight} /></Group>
+      </Group>
+      <RoundedRect x={2} y={-h / 2 + 1} width={d / 2 - 3} height={h - 2} r={5} style="stroke" strokeWidth={2.4} color="#66757f" />
+      <Path path={`M${d / 2 - 1} -18H3M${d / 2 - 1} -6H3M${d / 2 - 1} 6H3M${d / 2 - 1} 18H3`} style="stroke" strokeWidth={1.2} color="rgba(70,84,93,0.7)" />
+    </Group>
+  );
+}
+
+/** The fan's air, one line for each lane. A line ends where something solid stops the air. */
+export function Air({ reach, flow }: { reach: number[]; flow: SharedValue<number> }) {
+  const lines = path(reach.map((r, i) => `M${FAN.depth / 2 + 4} ${FAN.lanes[i]}H${FAN.depth / 2 + Math.max(5, r)}`).join(''));
+  const phase = useDerivedValue(() => -flow.value * 24);
+  return (
+    <Path path={lines} style="stroke" strokeWidth={2} strokeCap="round">
+      <LinearGradient start={vec(FAN.depth / 2, 0)} end={vec(FAN.depth / 2 + FAN.reach, 0)} colors={['rgba(47,111,150,0.8)', 'rgba(47,111,150,0.12)']} />
+      <DashPathEffect intervals={[13, 11]} phase={phase} />
+    </Path>
+  );
+}
+
+/** Seesaw with a cup for the ball on one end. `tilt` is in degrees. */
+export function Seesaw({ x, y, side, tilt }: SeesawSpot & { tilt: SharedValue<number> }) {
+  const { arm, thickness: t, cup, stand } = SEESAW;
+  const k = side === 'left' ? -1 : 1;
+  const swing = useDerivedValue(() => [{ rotate: (tilt.value * Math.PI) / 180 }]);
+  return (
+    <Group transform={[{ translateX: x }, { translateY: y }]}>
+      <Path path={`M-5 -4H5L20 ${stand}H-20Z`}>
+        <LinearGradient start={vec(0, 0)} end={vec(0, stand)} colors={C.brass} />
+        <Drop />
+      </Path>
+      <Group transform={swing}>
+        {[arm - 3, arm - cup.width].map((end) => (
+          <RoundedRect key={end} x={k * end - 3} y={-t / 2 - cup.height} width={6} height={cup.height + 2} r={2} color="#8f5a2b" />
+        ))}
+        <Wood x={-arm} y={-t / 2} w={arm * 2} h={t} shadow />
+      </Group>
+      <Screw x={0} />
+    </Group>
+  );
+}
+
 /** Flat silhouette, used for the first-time demo and the "can't go here" tint. */
 export const trampolineOutline = path('M-46 -6H46V5H-46ZM-34 5L-40 33H40L34 5');
+
+/** Silhouette of each tool, for the "can't go here" tint. */
+export const OUTLINES: Record<ToolKind, ReturnType<typeof path>> = {
+  trampoline: trampolineOutline,
+  plank: path(`M${-PLANK.length / 2} ${-PLANK.thickness / 2}H${PLANK.length / 2}V${PLANK.thickness / 2}H${-PLANK.length / 2}Z`),
+  iron: path(`M${-IRON_RADIUS} 0A${IRON_RADIUS} ${IRON_RADIUS} 0 1 1 ${IRON_RADIUS} 0A${IRON_RADIUS} ${IRON_RADIUS} 0 1 1 ${-IRON_RADIUS} 0Z`),
+  fan: path(`M${-FAN.depth / 2} ${-FAN.height / 2}H${FAN.depth / 2}V${FAN.height / 2}H${-FAN.depth / 2}Z`),
+};
 
 const starPath = (() => {
   let d = '';

@@ -21,6 +21,8 @@ def bounce(t):  # rubber mat: pitch dips, then springs up
 def wood(t): return tone(t, 410, 45) + .6 * tone(t, 1030, 70) + .3 * random.uniform(-1, 1) * math.exp(-t * 220)
 def star(t): return sum(a * tone(t, 1318 * k, d) for k, a, d in [(1, 1, 7), (2.76, .45, 12), (5.4, .2, 22)])
 def miss(t): return tone(t, 95 - 40 * t, 14) + .25 * random.uniform(-1, 1) * math.exp(-t * 60)
+def clank(t):  # heavy iron on wood: a dull thud with a short metal ring
+    return tone(t, 120, 26) + sum(a * tone(t, f, d) for f, a, d in [(523, .5, 16), (1247, .35, 20), (2130, .18, 28)]) + .25 * random.uniform(-1, 1) * math.exp(-t * 180)
 def win(t):
     x = .8 * tone(t, 120, 22)
     for i, f in enumerate([523, 659, 784, 1047]):
@@ -29,4 +31,4 @@ def win(t):
     return x
 
 save('bounce', .45, bounce, .8); save('wood', .16, wood, .6); save('star', .7, star, .5)
-save('miss', .35, miss, .7); save('win', 1.3, win, .7)
+save('miss', .35, miss, .7); save('win', 1.3, win, .7); save('clank', .4, clank, .75)

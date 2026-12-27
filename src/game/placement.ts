@@ -1,7 +1,7 @@
-import { BALL_RADIUS, BASKET, SHELF_THICKNESS, TRAMPOLINE } from './shapes';
-import { BOARD, type Level, type Placed, type Point } from './types';
+import { BALL_RADIUS, BASKET, fanShape, IRON_RADIUS, place, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
+import { BOARD, type Level, type Placed, type Point, type Spot, type ToolKind } from './types';
 
-/** Tools snap to this grid. It is half of one small square on the drafting paper. */
+/** Tools snap to this many board units, so aiming never needs pixel precision. */
 export const GRID = 10;
 
 /** Tools turn in steps of this many degrees. */
@@ -11,19 +11,17 @@ export const snapAngle = (deg: number) => Math.round(deg / TURN) * TURN;
 
 export const snap = (n: number) => Math.round(n / GRID) * GRID;
 
-type Shape = Point[];
-
-const box = (l: number, t: number, r: number, b: number): Shape => [
+const box = (l: number, t: number, r: number, b: number): Point[] => [
   { x: l, y: t }, { x: r, y: t }, { x: r, y: b }, { x: l, y: b },
 ];
 
 /** True when two convex shapes overlap: no straight line can be drawn between them. */
-function overlap(a: Shape, b: Shape): boolean {
+function overlap(a: Point[], b: Point[]): boolean {
   for (const shape of [a, b]) {
     for (let i = 0; i < shape.length; i++) {
       const p = shape[i];
       const q = shape[(i + 1) % shape.length];
-      const span = (s: Shape) => {
+      const span = (s: Point[]) => {
         const d = s.map((c) => c.x * (p.y - q.y) + c.y * (q.x - p.x));
         return [Math.min(...d), Math.max(...d)];
       };
@@ -35,29 +33,17 @@ function overlap(a: Shape, b: Shape): boolean {
   return true;
 }
 
-type Spot = Pick<Placed, 'x' | 'y' | 'angle'>;
-
-function toolShapes({ x, y, angle }: Spot): Shape[] {
-  const a = (angle * Math.PI) / 180;
-  return [TRAMPOLINE.mat, TRAMPOLINE.frame].map((part) =>
-    part.map(([px, py]) => ({
-      x: x + px * Math.cos(a) - py * Math.sin(a),
-      y: y + px * Math.sin(a) + py * Math.cos(a),
-    })),
-  );
-}
-
 /** Upright box around a turned tool. */
-export function toolBounds(spot: Spot) {
-  const pts = toolShapes(spot).flat();
+export function toolBounds(tool: Spot & { kind: ToolKind }) {
+  const pts = toolShapes(tool).flat();
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   return { l: Math.min(...xs), t: Math.min(...ys), r: Math.max(...xs), b: Math.max(...ys) };
 }
 
 /** Slide a tool back inside the board edges, then snap it to the grid. */
-export function snapInside(p: Point, angle: number): Point {
-  const b = toolBounds({ x: 0, y: 0, angle });
+export function snapInside(p: Point, kind: ToolKind, angle: number): Point {
+  const b = toolBounds({ x: 0, y: 0, angle, kind });
   const fit = (n: number, lo: number, hi: number) =>
     Math.min(Math.floor(hi / GRID) * GRID, Math.max(Math.ceil(lo / GRID) * GRID, snap(n)));
   return {
@@ -66,16 +52,35 @@ export function snapInside(p: Point, angle: number): Point {
   };
 }
 
-/** A tool may not sit on the ball, the basket, a shelf or another tool. */
-export function canPlace(level: Level, others: readonly Placed[], tool: Placed): boolean {
-  const { ball, basket } = level;
-  const blocked: Shape[] = [
-    box(ball.x - 24, 0, ball.x + 24, ball.y + BALL_RADIUS),
+const blockers = new WeakMap<Level, Point[][]>();
+
+/** Everything in the scene that a tool may not overlap. */
+function sceneShapes(level: Level): Point[][] {
+  const known = blockers.get(level);
+  if (known) return known;
+  const { ball, basket, seesaw } = level;
+  const shapes = [
+    // A hanging ball also blocks the pole above it.
+    box(ball.x - (level.resting ? BALL_RADIUS : 24), level.resting ? ball.y - BALL_RADIUS : 0, ball.x + (level.resting ? BALL_RADIUS : 24), ball.y + BALL_RADIUS),
     box(basket.x - BASKET.halfWidth, basket.y + BASKET.top, basket.x + BASKET.halfWidth, basket.y + BASKET.bottom),
-    ...level.shelves.map((s) =>
-      box(s.x - s.width / 2, s.y - SHELF_THICKNESS / 2, s.x + s.width / 2, s.y + SHELF_THICKNESS / 2),
-    ),
-    ...others.filter((o) => o.id !== tool.id).flatMap(toolShapes),
+    ...level.wood.map(woodShape),
+    ...(level.fans ?? []).map(fanShape),
   ];
+  const { iron } = level;
+  if (iron) shapes.push(box(iron.x - 24, 0, iron.x + 24, iron.y + IRON_RADIUS));
+  if (seesaw) {
+    const { arm, thickness, stand } = SEESAW;
+    shapes.push(
+      place([[-arm, -thickness / 2], [arm, -thickness / 2], [arm, thickness / 2], [-arm, thickness / 2]], { ...seesaw, angle: seesawAngle(seesaw) }),
+      box(seesaw.x - 20, seesaw.y, seesaw.x + 20, seesaw.y + stand),
+    );
+  }
+  blockers.set(level, shapes);
+  return shapes;
+}
+
+/** A tool may not sit on anything in the scene or on another tool. */
+export function canPlace(level: Level, others: readonly Placed[], tool: Placed): boolean {
+  const blocked = [...sceneShapes(level), ...others.filter((o) => o.id !== tool.id).flatMap(toolShapes)];
   return !toolShapes(tool).some((part) => blocked.some((b) => overlap(part, b)));
 }

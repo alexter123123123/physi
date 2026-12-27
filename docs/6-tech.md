@@ -11,11 +11,12 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 
 ## Rules
 
-- **Fixed steps.** Physics always advances 1/120 of a second at a time and the picture is blended between steps
+- **Fixed steps.** Physics always advances 1/240 of a second at a time and the picture is blended between steps
   ([Fix Your Timestep][ft]). The same setup gives the same result on a slow or a fast phone.
 - **One physics file.** The app, the tests and the level checker all use `src/game/sim.ts`, so the checker's answer is the game's answer.
 - **One set of sizes.** Drawing and physics share `src/game/shapes.ts`. What you see is what the ball hits.
 - **`src/game` never imports React.**
+- **A joint's limits** are measured from where the body starts unless `referenceAngle` is set. The seesaw needs `referenceAngle: 0`.
 - **100 board units = 1 metre**, with real gravity.
 - Functions called inside `useDerivedValue` need `'worklet'`. A browser does not complain, an iPhone crashes.
 
@@ -24,7 +25,7 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 | Folder | What |
 | --- | --- |
 | `src/game` | Physics, sizes, placement rules |
-| `src/levels` | One file per level |
+| `src/levels` | One file per chapter |
 | `src/ui` | Screen, art, sound, touch |
 | `scripts` | Level checker, sound maker |
 

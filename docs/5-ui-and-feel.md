@@ -26,6 +26,7 @@
 - After a win the big button goes to the next level, and "Try again" sits beside it for anyone chasing stars.
 - Any win opens the next level. Stars never lock anything.
 - Small arrows beside the title lead to levels already reached. They are hidden when there is nowhere to go.
+- After 5 misses the arrow to the next level appears, so nobody is stuck for good.
 - The game opens on the level you left. Hints stop once a level has been won.
 
 ## How it feels
@@ -37,6 +38,7 @@
 | Turn one step (5 degrees) | Tool turns with the finger, knob grows | | Tick |
 | Let go | Settles | Wood knock | Medium tap |
 | Bounce | Mat bends and springs back | Rubber boing | Heavy tap |
+| Iron ball lands | | Thud with a metal ring | Heavy tap |
 | Star | Pops and fills in at the top | Brass bell | Sharp tap |
 | Catch | Basket dips, brass sparks | Rising chime | Success |
 | Miss | Ball returns, ghost trail stays | Soft thud | Soft tap |

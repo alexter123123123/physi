@@ -11,6 +11,7 @@ const buzz = (f: () => Promise<void>) => {
 export function useFeedback() {
   const bounce = useAudioPlayer(require('../../assets/sounds/bounce.wav'));
   const wood = useAudioPlayer(require('../../assets/sounds/wood.wav'));
+  const clank = useAudioPlayer(require('../../assets/sounds/clank.wav'));
   const star = useAudioPlayer(require('../../assets/sounds/star.wav'));
   const miss = useAudioPlayer(require('../../assets/sounds/miss.wav'));
   const win = useAudioPlayer(require('../../assets/sounds/win.wav'));
@@ -34,11 +35,12 @@ export function useFeedback() {
       reject: () => buzz(() => Haptics.notificationAsync(Note.Warning)),
       bounce: (strength: number) => { play(bounce, strength); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
       knock: (strength: number) => { play(wood, strength); buzz(() => Haptics.impactAsync(Impact.Light)); },
+      clank: (strength: number) => { play(clank, strength); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
       star: () => { play(star); buzz(() => Haptics.impactAsync(Impact.Rigid)); },
       miss: () => { play(miss); buzz(() => Haptics.impactAsync(Impact.Soft)); },
       win: () => { play(win); buzz(() => Haptics.notificationAsync(Note.Success)); },
     };
-  }, [bounce, wood, star, miss, win]);
+  }, [bounce, wood, clank, star, miss, win]);
 }
 
 export type Feedback = ReturnType<typeof useFeedback>;
