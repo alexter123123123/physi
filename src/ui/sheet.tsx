@@ -116,21 +116,21 @@ const GLYPHS: Record<(typeof LETTERS)[number], string> = {
   I: 'M11 16.9L11 26L-11 26L-11 16.9L-5.4 16.9L-5.4-16.9L-11-16.9L-11-26L11-26L11-16.9L5.4-16.9L5.4 16.9Z',
 };
 const shapes = LETTERS.map((l) => path(GLYPHS[l]));
-const GRAIN = 'M-24 -19Q-6 -23 24 -18M-25 21Q2 17 25 22M-25 2Q-20 0 -16 2';
+const GRAIN = 'M-22 -18Q-6 -22 22 -17M-23 19Q2 15 23 20M-23 2Q-19 0 -15 2';
 
 function Block({ letter }: { letter: number }) {
   const h = BLOCK / 2;
   return (
     <Group>
-      <BarShade x={-h} y={-h} w={BLOCK} h={BLOCK} r={7} />
-      <RoundedRect x={-h} y={-h} width={BLOCK} height={BLOCK} r={7} color="#3a2015" />
-      <RoundedRect x={-h + 1.5} y={-h + 1.5} width={BLOCK - 3} height={BLOCK - 3} r={6}>
+      <BarShade x={-h} y={-h} w={BLOCK} h={BLOCK} r={4} />
+      <RoundedRect x={-h} y={-h} width={BLOCK} height={BLOCK} r={4} color="#3a2015" />
+      <RoundedRect x={-h + 1.5} y={-h + 1.5} width={BLOCK - 3} height={BLOCK - 3} r={3}>
         <LinearGradient start={vec(0, -h)} end={vec(0, h)} colors={C.walnut} />
       </RoundedRect>
       <Path path={GRAIN} style="stroke" strokeWidth={1.1} strokeCap="round" color="rgba(28,13,6,0.45)" />
-      <RoundedRect x={-h + 5} y={-h + 5} width={BLOCK - 10} height={BLOCK - 10} r={4} style="stroke" strokeWidth={1.2} color="rgba(246,220,147,0.4)" />
-      <Path path={shapes[letter]} transform={[{ translateY: 1.8 }, { scale: 0.78 }]} color="rgba(28,13,6,0.6)" />
-      <Path path={shapes[letter]} transform={[{ scale: 0.78 }]} color="#f8e7c1" />
+      <RoundedRect x={-h + 5} y={-h + 5} width={BLOCK - 10} height={BLOCK - 10} r={3} style="stroke" strokeWidth={1.2} color="rgba(246,220,147,0.4)" />
+      <Path path={shapes[letter]} transform={[{ translateY: 1.8 }, { scale: 0.7 }]} color="rgba(28,13,6,0.6)" />
+      <Path path={shapes[letter]} transform={[{ scale: 0.7 }]} color="#f8e7c1" />
     </Group>
   );
 }

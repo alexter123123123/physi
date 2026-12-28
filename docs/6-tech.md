@@ -37,8 +37,10 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 - **No blur in anything that moves.** A blurred shadow is the most expensive thing here. Moving parts use `RoundShade` and `BarShade`.
 - **Build the party before it is needed.** It is made while a level is still dark and kept hidden. All confetti is one `Atlas`.
 - **Effects follow the clock of the run.** They live in `src/ui/effects.tsx`. `usePlayer` fills in where the ball was and how hot it is.
-- **At home, only the machine is recorded.** What the player throws cannot be. `src/game/toy.ts` is a tiny physics of its own, round things
-  and boards only, small enough for the thread that draws. It runs only while the page is shown.
+- **The home screen has a physics engine of its own**, `src/game/toy.ts`, because nobody knows what the player will throw. It works like the
+  one of the levels (contacts, friction, piles, a hinge) but is written for these few things only. It runs on the thread that draws and takes
+  about 0.3 milliseconds a picture, and nothing when all lies still. A bowling ball and a seesaw in both engines give the same throw.
+- **In code that runs in every picture**, no `const [a, b] = [x, y]` and no `for (const x of list)`. The iPhone's engine is seven times faster without.
 - **Star and phase changes must not redraw the screen** through React. They are shared values.
 - **Menus use plain images.** Each `Canvas` costs memory, so a page has one at most.
 - **Phones round a little differently**, and marbles make small differences grow. Each marble level has a test that nudges them.

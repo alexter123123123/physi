@@ -31,7 +31,7 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 
 | Page | What is on it |
 | --- | --- |
-| Home | The name in wooden blocks that fall into place, a small real machine that plays by itself (see below), and under the thumb: **Continue** with the next level's name, New game, Levels, Settings |
+| Home | The name in wooden blocks that fall into place, a small real machine (see below), and under the thumb: **Continue** with the next level's name, New game, Levels, Settings |
 | Chapters | One wide card for each chapter: picture, name, levels won, stars. Tap one to see its levels |
 | A chapter | Only that chapter's levels, each a small picture with its stars. The one to play next has a red frame |
 | Settings | Sound, vibration, ghost trail, a switch that opens all levels for looking around, and one that shows the speed (decide before release if the last two stay) |
@@ -48,11 +48,16 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 
 ### The home screen is a toy
 
-- Touch an empty spot: a basketball appears under the finger. Let go to drop it, flick to throw it.
-- Touch a letter block and it can be picked up and thrown. It glides back to its place.
-- A ball thrown into the barrel gets the same sparks and bell as a win.
-- On an iPhone everything rolls to the side to which the phone is tilted.
-- The machine itself makes no sound; only what the player does is heard.
+- Everything on it is one world: five letter blocks, three basketballs, a bowling ball, a seesaw and a barrel. They push, tip and carry each other.
+- Whatever is loose can be picked up and thrown. A block swings from the place where the finger holds it.
+- **Nothing happens that could not happen on a table.** Nothing appears, vanishes, floats or goes back by itself, and everything stands on
+  the floor. An earlier version had balls out of thin air, letters that flew home and a machine that was only a film. It looked dumb.
+- Two seconds after the start the bowling ball falls and the machine works, once. To see it again, the player hangs the bowling ball on its
+  nail, puts a basketball into the cup and taps the bowling ball.
+- A ball in the barrel gets the same sparks and bell as a win. It stays there until it is taken out.
+- When the player comes back from another page, everything is in its place again.
+- On an iPhone things roll to the side when the phone is clearly tilted (more than 12 degrees).
+- The one exception: a thing in the hand passes in front of the letters' shelf. Without that, no letter could be pulled down.
 
 ## Inside a level
 

@@ -1,9 +1,9 @@
 import { seat } from '../game/shapes';
 import type { Level, Seesaw } from '../game/types';
 
-const seesaw: Seesaw = { x: 250, y: 470, side: 'right' };
+const seesaw: Seesaw = { x: 250, y: 514, side: 'right' };
 
-/** The little machine that plays by itself on the home screen. It is not a level. */
+/** What stands on the home screen. It is not a level. Everything stands on the floor, because here the floor is in sight. */
 export const HOME: Level = {
   id: 0,
   number: 0,
@@ -11,10 +11,10 @@ export const HOME: Level = {
   idea: '',
   ball: seat(seesaw),
   resting: true,
-  basket: { x: 110, y: 490 },
-  wood: [{ x: 110, y: 532, width: 118 }],
+  basket: { x: 112, y: 516 },
+  wood: [],
   seesaw,
-  irons: [{ x: 190, y: 240 }],
+  irons: [{ x: 212, y: 225 }],
   stars: [],
   tools: [],
   solution: [],
