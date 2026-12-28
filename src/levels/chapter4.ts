@@ -139,7 +139,7 @@ export const chapter4: readonly LevelPlan[] = [
   {
     id: 44,
     name: 'Over the Top',
-    idea: 'The board does not end where the screen ends: the way leads out of the top and back in.',
+    idea: 'The gap is a trap. There is no ceiling, so the way leads over the top.',
     ball: { x: 30, y: 60 },
     basket: { x: 325, y: 490 },
     wood: [
@@ -173,13 +173,13 @@ export const chapter4: readonly LevelPlan[] = [
       { x: 295, y: 150, width: 190 },
       { x: 384, y: 289, width: 12, height: 262 },
       { x: 328, y: 436, width: 118, height: 12, angle: -11 },
-      { x: 118, y: 666, width: 12, height: 388 },
+      { x: 118, y: 680, width: 12, height: 360 },
       { x: 6, y: 670, width: 12, height: 460 },
       { x: 176, y: 1017, width: 124, height: 12, angle: 3 },
       { x: 235, y: 948, width: 242 },
     ],
     stars: [{ x: 362, y: 277 }, { x: 33, y: 593 }, { x: 275, y: 979 }],
     tools: [{ kind: 'iron' }, { kind: 'plank' }, { kind: 'trampoline' }],
-    solution: [{ x: 170, y: 190, angle: 0 }, { x: 150, y: 530, angle: 90 }, { x: 50, y: 1010, angle: -145 }],
+    solution: [{ x: 170, y: 190, angle: 0 }, { x: 150, y: 540, angle: 90 }, { x: 50, y: 1010, angle: -145 }],
   },
 ];

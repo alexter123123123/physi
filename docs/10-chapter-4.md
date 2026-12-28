@@ -32,7 +32,7 @@ three of four directions. (On a random try: chapter 1 had 2 to 38%, chapter 3 mo
 | 36 | Easy Does It | Glass holds when you slow the ball down long before it gets there | Fan | Blowing at the glass | 2 to 3% |
 | 37 | Two Birds | One tool can do two jobs in one run | Trampoline | Doing only one of the two | 0.5% |
 | 38 | Heavy Weather | Wind from above makes a short fall as hard as a long one | Fan | Blowing the ball around the glass | 2% |
-| 39 | Over the Top | The way leads out of the top of the screen and back in | Fan | Aiming at the gap in the wall | 0.2% |
+| 39 | Over the Top | The gap is a trap. There is no ceiling, so the way leads over the top | Fan | Aiming at the gap in the wall | 0.2% |
 | 40 | Master Class | Anything that stands in the gap can pass on a push, even a ball. Then 34 and 32 again | Bowling ball, plank, trampoline | | 12%, 4%, 3% |
 
 Notes from tuning:
@@ -40,6 +40,7 @@ Notes from tuning:
 - **Glass and teleports now stop the wind**, as wood always did. Without that the fan simply blew through them.
 - Over the Top could first be won through the gap. The gap is lower now, and every winning try leaves through the top.
 - In Flip Side about half of the winning tries use the back. The rest are odd turns that nobody finds by accident.
+- In Master Class a plank turned one notch too far left the ball stuck between the bridge and the wall. The wall is lower now.
 - While the ball is above the screen, a small marker at the top shows where it is.
 
 ## Getting stuck
