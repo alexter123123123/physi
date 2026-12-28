@@ -33,12 +33,23 @@ function keep(req, res) {
   });
 }
 
-if (folder) {
-  const before = config.server.enhanceMiddleware;
-  config.server.enhanceMiddleware = (metro, server) => {
-    const next = before ? before(metro, server) : metro;
-    return (req, res, done) => (req.url?.split('?')[0] === '/playtest' ? keep(req, res) : next(req, res, done));
+/** A chat app does not let you tap an `exps://` address. This page has a normal one, `https://<address>/play`, and opens Expo Go. */
+const DOOR = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Physi</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#e9e5d6}
+a{font:bold 26px Georgia,serif;color:#fff8ea;background:#a82f20;border:4px solid #c99a3b;border-radius:20px;padding:26px 44px;text-decoration:none}</style>
+<a id="go">Play Physi</a>
+<script>const to=(location.protocol==='https:'?'exps://':'exp://')+location.host;document.getElementById('go').href=to;location.href=to</script></html>`;
+const door = (res) => { res.setHeader('content-type', 'text/html; charset=utf-8'); res.setHeader('cache-control', 'no-store'); res.end(DOOR); };
+
+const before = config.server.enhanceMiddleware;
+config.server.enhanceMiddleware = (metro, server) => {
+  const next = before ? before(metro, server) : metro;
+  return (req, res, done) => {
+    const at = req.url?.split('?')[0];
+    if (at === '/play') return door(res);
+    if (at === '/playtest' && folder) return keep(req, res);
+    return next(req, res, done);
   };
-}
+};
 
 module.exports = config;

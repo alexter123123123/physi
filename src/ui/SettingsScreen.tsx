@@ -13,7 +13,7 @@ const ROWS: { which: Setting; name: string; what: string }[] = [
   { which: 'ghost', name: 'Ghost trail', what: 'Shows the path of your last try' },
   { which: 'all', name: 'Open all levels', what: 'To look around. Your stars stay as they are' },
   { which: 'speed', name: 'Show speed', what: 'Numbers that help to find out why a game stutters' },
-  { which: 'debug', name: 'Debug mode', what: 'Notes how you play and asks how each level was' },
+  { which: 'debug', name: 'Debug mode', what: 'Opens all levels, notes how you play and asks how each level was' },
 ];
 
 export function SettingsScreen({ onBack, onReport }: { onBack: () => void; onReport: () => void }) {
@@ -33,7 +33,7 @@ export function SettingsScreen({ onBack, onReport }: { onBack: () => void; onRep
               <Text style={styles.what} maxFontSizeMultiplier={1.3}>{what}</Text>
             </View>
             <Switch
-              accessibilityLabel={name} value={settings[which]} trackColor={{ true: C.red, false: '#b9b5a6' }} thumbColor="#fff8ea" ios_backgroundColor="#b9b5a6"
+              accessibilityLabel={name} value={which === 'all' ? settings.opened : settings[which]} disabled={which === 'all' && settings.debug} trackColor={{ true: C.red, false: '#b9b5a6' }} thumbColor="#fff8ea" ios_backgroundColor="#b9b5a6"
               onValueChange={() => { settings.toggle(which); feedback.snap(); }}
             />
           </View>

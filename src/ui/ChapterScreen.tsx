@@ -26,14 +26,14 @@ export function ChapterScreen({ chapter, best, onOpen, onBack }: Props) {
   const tile = Math.floor((width - EDGE * 2 - GAP * (columns - 1)) / columns);
   const next = LEVELS[upNext(best)];
   const { stars, of } = tally(best, chapter);
-  const { all } = useSettings();
+  const { opened } = useSettings();
   return (
     <View style={styles.fill}>
       <StatusBar style="dark" />
       <TopBar over={`Chapter ${chapter.number}`} title={chapter.name} onBack={onBack}><StarCount won={stars} of={of} /></TopBar>
       <ScrollView contentContainerStyle={[styles.grid, { paddingBottom: bottom + EDGE }]}>
         {chapter.levels.map((level) => (
-          <Tile key={level.id} level={level} width={tile} stars={best[level.id]} open={isOpen(best, LEVELS.indexOf(level), all)} next={level === next} onOpen={onOpen} />
+          <Tile key={level.id} level={level} width={tile} stars={best[level.id]} open={isOpen(best, LEVELS.indexOf(level), opened)} next={level === next} onOpen={onOpen} />
         ))}
       </ScrollView>
     </View>

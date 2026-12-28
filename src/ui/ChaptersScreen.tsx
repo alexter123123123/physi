@@ -34,7 +34,7 @@ export function ChaptersScreen({ best, onOpen, onBack }: Props) {
 
 function Card({ chapter, best, width, onOpen }: { chapter: Chapter; best: Best; width: number; onOpen: (chapter: number) => void }) {
   const { number, name, levels } = chapter;
-  const { won, stars, of, open } = tally(best, chapter, useSettings().all);
+  const { won, stars, of, open } = tally(best, chapter, useSettings().opened);
   const label = `Chapter ${number}, ${name}. ${open ? `${won} of ${levels.length} levels, ${stars} of ${of} stars` : `Locked. Finish chapter ${number - 1} first`}`;
   return (
     <Pressable

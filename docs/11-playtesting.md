@@ -22,7 +22,7 @@ no punishments for being away.
 
 ## What debug mode notes
 
-Settings, **Debug mode**. While it is off, nothing is noted and nothing is asked.
+Settings, **Debug mode**. It also opens every level. While it is off, nothing is noted and nothing is asked.
 
 - **Every drop:** where each tool was, how it ended, the stars, how close the ball came, how much of the machine was set off
 - **Ideas:** tries are sorted into ideas (`src/playtest/ideas.ts`). Moving a tool less than 60 units or turning it less than

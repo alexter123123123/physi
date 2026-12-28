@@ -4,7 +4,8 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 /** Each one is an on/off choice, remembered between launches. The key is where it is stored. */
 const KEYS = { sound: 'sound', vibration: 'vibration', ghost: 'ghost-trail', all: 'open-all', speed: 'show-speed', debug: 'debug-mode' } as const;
 export type Setting = keyof typeof KEYS;
-type Settings = Record<Setting, boolean> & { toggle: (which: Setting) => void };
+/** `opened`: every level is open. Debug mode is for judging levels, so it opens them all by itself. */
+type Settings = Record<Setting, boolean> & { opened: boolean; toggle: (which: Setting) => void };
 
 const Context = createContext<Settings | null>(null);
 
@@ -23,7 +24,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       return { ...now, [which]: !now[which] };
     });
   }, []);
-  return <Context value={useMemo(() => ({ ...on, toggle }), [on, toggle])}>{children}</Context>;
+  return <Context value={useMemo(() => ({ ...on, opened: on.all || on.debug, toggle }), [on, toggle])}>{children}</Context>;
 }
 
 export const useSettings = () => use(Context)!;
