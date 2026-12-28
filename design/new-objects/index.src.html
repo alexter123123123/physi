@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eight new objects</title>
+<meta name="claude:search" content="A page of eight moving demos for new objects in a workshop physics puzzle game: water, frost, dynamite, upside-down switch, magnet, giant ring, times two line and popcorn. Tap a demo to play it again and compare which objects look most fun. Dark walnut wood with graph-paper scenes.">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2b1b0e;color:#f3e3c4;font:500 17px/1.45 "Zilla Slab",Rockwell,Georgia,serif;overflow-x:clip}
+header,main,footer{max-width:1120px;margin:auto;padding:22px 16px}
+h1{font-size:clamp(34px,8vw,48px);line-height:1.05;margin:6px 0 8px}h2{font-size:27px;line-height:1.1;margin:0}p{margin:8px 0 0;max-width:62ch}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:30px 24px;padding-top:4px}
+canvas{display:block;width:100%;aspect-ratio:9/8;border-radius:8px;border:6px solid #5a3a21;background:#e9e4d4;cursor:pointer;-webkit-tap-highlight-color:transparent}
+canvas:focus-visible{outline:3px solid #f6dc93;outline-offset:2px}
+.t{display:flex;align-items:center;gap:12px;margin-top:12px}.t b{flex:none;width:40px;height:40px;border-radius:50%;background:#a8321f;display:grid;place-items:center;font-size:23px;line-height:1}
+.t i{font-style:normal;margin-left:auto;background:#cf9f3f;color:#2b1b0e;border-radius:99px;padding:2px 12px;font-size:15px;font-weight:700;white-space:nowrap}
+.w{color:#f6dc93}footer{padding-bottom:48px}footer h2{margin-top:6px}
+</style></head><body>
+<header><h1>Eight new objects</h1><p>Each one is a small test with real physics, not a cartoon. Tap a picture to play it again.</p></header>
+<main id="list"></main>
+<footer><h2>Which ones do you want?</h2><p>Tell me the numbers in our chat. Each object you pick gets its own levels, built around the first surprise.</p></footer>
+<script type="module">{
+//DRAW//
+const list = [
+ ['water', 'Water', 'Pours, fills and spills over. The basketball floats, the bowling ball stays down.', 'Surprise: to lift the ball, you flood the room.', 'My favourite'],
+ ['flip', 'Upside-down switch', 'One button, and everything falls up. Balls, dominoes, all of it.', 'Surprise: the ceiling is now the floor.', 'My favourite'],
+ ['copy', 'Times two line', 'Whatever crosses the line comes out twice. One marble becomes thirty-two.', 'Surprise: something tiny can move something heavy.', 'My favourite'],
+ ['boom', 'Dynamite', 'The fuse burns, then everything near it flies, your ball too.', 'Surprise: the blast is not the danger, it is the lift.'],
+ ['frost', 'Frost button', 'Turns water into hard ice. It needs water, so the two go together.', 'Surprise: a lake becomes a road, if you freeze it in time.'],
+ ['grow', 'Giant ring', 'A marble goes in, a boulder comes out. The other way round, big things get small.', 'Surprise: glass that held it a second ago is gone.'],
+ ['magnet', 'Magnet', 'Pulls the bowling ball through the air. The basketball feels nothing.', 'Surprise: you can steer one ball and not the other.'],
+ ['popcorn', 'Popcorn', 'Heat it, and it swells until it lifts what lies on top.', 'Surprise: a handful of corn fills the whole pot.'],
+];
+const box = document.getElementById('list');
+box.innerHTML = list.map(([k, name, what, why, best], i) => `<section><canvas id="${k}" role="button" tabindex="0" aria-label="Play ${name} again"></canvas><div class="t"><b>${i + 1}</b><h2>${name}</h2>${best ? `<i>${best}</i>` : ''}</div><p>${what}</p><p class="w">${why}</p></section>`).join('');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = { water: 5.6, flip: 2.2, copy: 2, boom: 2.25, frost: 4, grow: 1.7, magnet: 2.1, popcorn: 4.4 };
+const data = await (await fetch('scenes.json')).json(), show = {};
+const paint = (s) => { const c = s.c, w = Math.round(c.clientWidth * Math.min(2, devicePixelRatio)); if (c.width !== w) { c.width = w; c.height = Math.round(w * 8 / 9); } const g = c.getContext('2d'); g.setTransform(w / W, 0, 0, w / W, 0, 0); draw(g, s.d, s.t); };
+for (const [k] of list) { const c = document.getElementById(k), s = show[k] = { c, d: data[k], t: calm ? still[k] : 0, on: false, go: !calm }; const again = () => { s.t = 0; s.go = true; }; c.addEventListener('click', again); c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); again(); } }); paint(s); }
+const eye = new IntersectionObserver((es) => { for (const e of es) { const s = show[e.target.id]; s.on = e.isIntersecting; } }, { threshold: 0.55 }); for (const k in show) eye.observe(show[k].c);
+let last = performance.now(); const beat = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; for (const k in show) { const s = show[k]; if (!s.on || !s.go) continue; const end = s.d.n / 30; s.t += dt; if (s.t > end + 1) { s.t = calm ? end : 0; if (calm) s.go = false; } paint(s); } requestAnimationFrame(beat); }; requestAnimationFrame(beat);
+addEventListener('resize', () => { for (const k in show) paint(show[k]); }); document.fonts?.ready.then(() => { for (const k in show) paint(show[k]); });
+}</script></body></html>
