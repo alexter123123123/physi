@@ -26,7 +26,7 @@ The research notes behind this are linked in [Sources](sources.md), 30 to 38.
 | A long row of dominoes ends in the same gentle nudge, however hard it was hit | It can tip or free things, not throw them |
 | The length of the row is a clock. Spacing hardly matters | Longer row, later push |
 | Slightly heavier makes a slow lift, much heavier a fast one | A second kind of clock |
-| Marbles jam in gaps up to about 2.6 marbles wide | Never leave such a gap by accident |
+| Small balls jam in gaps up to about 2.6 marbles wide | Never leave such a gap by accident |
 | One ball dropped through pegs can land anywhere | Never use it for a link |
 | A ball released by a gate always starts the same way | Best ending: a gate, not a shove from the crowd |
 

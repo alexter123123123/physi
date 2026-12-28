@@ -22,14 +22,14 @@ const server = createServer((q, r) => {
 await new Promise((ok) => server.listen(0, ok));
 
 // Level ids in playing order, read from the level files themselves.
-const ids = ['chapter1.ts', 'chapter2.ts', 'chapter3.ts'].flatMap((f) => [...readFileSync(join(here, 'src/levels', f), 'utf8').matchAll(/^    id: (\d+),$/gm)].map((m) => Number(m[1])));
+const ids = ['chapter1.ts', 'chapter2.ts', 'chapter3.ts', 'chapter4.ts'].flatMap((f) => [...readFileSync(join(here, 'src/levels', f), 'utf8').matchAll(/^    id: (\d+),$/gm)].map((m) => Number(m[1])));
 /** The part of a level that stands for its chapter, on the card in the menu. */
-const COVERS = [{ chapter: 1, id: 12, y: 412 }, { chapter: 2, id: 21, y: 176 }, { chapter: 3, id: 28, y: 226 }];
+const COVERS = [{ chapter: 1, id: 12, y: 412 }, { chapter: 2, id: 21, y: 176 }, { chapter: 3, id: 28, y: 226 }, { chapter: 4, id: 39, y: 322 }];
 const folder = join(here, 'assets/levels');
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch();
 const best = Object.fromEntries(ids.map((id) => [id, 3]));
-const context = await browser.newContext({ viewport: { width: 390, height: 742 }, deviceScaleFactor: 2 }); // one board unit is one point here
+const context = await browser.newContext({ viewport: { width: 390, height: 742 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }); // one board unit is one point here
 await context.addInitScript((b) => localStorage.setItem('progress', JSON.stringify({ best: b })), best);
 const shoot = async (mine) => {
   const page = await context.newPage();
@@ -48,4 +48,4 @@ await browser.close();
 server.close();
 
 const hash = (f) => createHash('sha1').update(readFileSync(join(here, 'src/levels', f))).digest('hex');
-writeFileSync(join(folder, 'made-from.json'), `${JSON.stringify({ 'chapter1.ts': hash('chapter1.ts'), 'chapter2.ts': hash('chapter2.ts'), 'chapter3.ts': hash('chapter3.ts') }, null, 2)}\n`);
+writeFileSync(join(folder, 'made-from.json'), `${JSON.stringify({ 'chapter1.ts': hash('chapter1.ts'), 'chapter2.ts': hash('chapter2.ts'), 'chapter3.ts': hash('chapter3.ts'), 'chapter4.ts': hash('chapter4.ts') }, null, 2)}\n`);

@@ -1,7 +1,9 @@
 import { Atlas, Canvas, useImage, useRectBuffer, useRSXformBuffer } from '@shopify/react-native-skia';
 import { memo, useEffect, useMemo, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSpring, withTiming,
+} from 'react-native-reanimated';
 
 import type { Level } from '../game/types';
 import { CHAPTERS, chapterOf } from '../levels';
@@ -11,6 +13,7 @@ import { C, FONT } from './theme';
 const STAR = require('../../assets/menu/star-big.png');
 const EMPTY = require('../../assets/menu/star-big-empty.png');
 const REPLAY = require('../../assets/menu/replay.png');
+const RAYS = require('../../assets/menu/rays.png');
 
 const PERFECT = ['A perfect run!', 'Not one star left behind!', 'The whole workshop is cheering!', 'Smooth as fresh paint!', 'What a machine!'];
 const FIRST_STAR = 350; // milliseconds after the card appears
@@ -51,6 +54,7 @@ export const Party = memo(function Party({ open, level, got, feedback, onNext, o
   return (
     <View style={[styles.fill, !open && styles.away]} pointerEvents={open ? 'auto' : 'none'} aria-hidden={!open} accessibilityViewIsModal={open}>
       <Animated.View style={[styles.fill, styles.dim, dim]} />
+      {!still && <Rays on={open && left === 0} />}
       <View style={styles.middle} pointerEvents={open ? 'box-none' : 'none'}>
         <Animated.View style={[styles.card, { width: Math.min(width - 48, width >= 700 ? 440 : 350) }, rise]}>
           <View style={styles.stars} accessible accessibilityLabel={`${got} of ${total} stars`}>
@@ -90,12 +94,37 @@ function Side({ label, open, onPress, children }: { label: string; open: boolean
   );
 }
 
+/** Light behind the window, for a win with every star. It comes with the last star. */
+function Rays({ on }: { on: boolean }) {
+  const { width } = useWindowDimensions();
+  const size = Math.min(1100, width * 2.1);
+  const grow = useSharedValue(0);
+  const turn = useSharedValue(0);
+  useEffect(() => {
+    if (!on) return;
+    grow.value = withDelay(FIRST_STAR + 2 * STAR_GAP + 120, withSpring(1, { mass: 1, damping: 13, stiffness: 120 }));
+    turn.value = withRepeat(withTiming(360, { duration: 26000, easing: Easing.linear }), -1);
+    return () => {
+      cancelAnimation(grow);
+      cancelAnimation(turn);
+      grow.value = turn.value = 0;
+    };
+  }, [grow, on, turn]);
+  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, grow.value), transform: [{ rotate: `${turn.value}deg` }, { scale: grow.value }] }));
+  return (
+    <View style={styles.middle} pointerEvents="none">
+      <Animated.Image source={RAYS} style={[{ width: size, height: size }, style]} fadeDuration={0} />
+    </View>
+  );
+}
+
+/** Falls onto its place from close to the eye. */
 function BigStar({ index, won, raised, still }: { index: number; won: boolean; raised: boolean; still: boolean }) {
   const pop = useSharedValue(0);
   useEffect(() => {
     pop.value = !won ? 0 : still ? 1 : withDelay(FIRST_STAR + index * STAR_GAP, withSpring(1, { mass: 1, damping: 9, stiffness: 260 }));
   }, [index, pop, still, won]);
-  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${(1 - pop.value) * -1.2}rad` }, { scale: pop.value }] }));
+  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, pop.value * 4), transform: [{ rotate: `${(1 - pop.value) * -1.2}rad` }, { scale: 1 + (1 - pop.value) * 1.8 }] }));
   return (
     <View style={raised ? styles.raised : styles.star}>
       <Image source={EMPTY} style={styles.picture} fadeDuration={0} />

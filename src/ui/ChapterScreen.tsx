@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { memo } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Level } from '../game/types';
@@ -8,6 +9,7 @@ import { LEVELS, type Chapter } from '../levels';
 import { isOpen, tally, upNext, type Best } from '../levels/progress';
 import { StarCount, Stars, TopBar } from './MenuParts';
 import { PICTURES } from './pictures';
+import { useSettings } from './settings';
 import { C, FONT } from './theme';
 
 const LOCK = require('../../assets/menu/lock.png');
@@ -25,13 +27,16 @@ export function ChapterScreen({ chapter, best, onOpen, onBack }: Props) {
   const tile = Math.floor((width - EDGE * 2 - GAP * (columns - 1)) / columns);
   const next = LEVELS[upNext(best)];
   const { stars, of } = tally(best, chapter);
+  const { all } = useSettings();
   return (
     <View style={styles.fill}>
       <StatusBar style="dark" />
       <TopBar over={`Chapter ${chapter.number}`} title={chapter.name} onBack={onBack}><StarCount won={stars} of={of} /></TopBar>
       <ScrollView contentContainerStyle={[styles.grid, { paddingBottom: bottom + EDGE }]}>
-        {chapter.levels.map((level) => (
-          <Tile key={level.id} level={level} width={tile} stars={best[level.id]} open={isOpen(best, LEVELS.indexOf(level))} next={level === next} onOpen={onOpen} />
+        {chapter.levels.map((level, i) => (
+          <Animated.View key={level.id} entering={FadeInDown.delay(i * 35).duration(260)}>
+            <Tile level={level} width={tile} stars={best[level.id]} open={isOpen(best, LEVELS.indexOf(level), all)} next={level === next} onOpen={onOpen} />
+          </Animated.View>
         ))}
       </ScrollView>
     </View>

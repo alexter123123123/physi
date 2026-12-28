@@ -4,7 +4,7 @@ import {
   airLanes, BALL_RADIUS, BALLOON_RADIUS, BASKET, BELT, BUCKET, BUTTON, facing, FAN, FLAP_THICKNESS, flapAngle, GATE, GLASS_THICKNESS, IRON_RADIUS, LEVER,
   MARBLE_RADIUS, PLANK, RING, ringsOf, rowOf, SEESAW, seesawAngle, SHELF_THICKNESS, TRAMPOLINE, windbreaks,
 } from './shapes';
-import { BOARD, levelHeight, type Belt, type Button, type Flap, type Hoist, type Level, type Lever, type Placed, type SimEvent, type Spot, type Surface, type Wood } from './types';
+import { BOARD, levelHeight, type Belt, type Button, type Flap, type Hit, type Hoist, type Level, type Lever, type Placed, type SimEvent, type Spot, type Surface, type Wood } from './types';
 
 /**
  * The run always advances in fixed steps, so the same setup always gives the same result.
@@ -29,7 +29,7 @@ const BUCKET_HOLDS = 1.6;
 /** A balloon rises steadily at 1.5 m/s and pushes with 2 newtons when something is in its way: enough for the basketball, too little for iron. */
 const BALLOON = { density: 0.55, lift: 2.5, drag: 16 };
 
-/** Glass breaks from this much momentum: under the bowling ball after a fall of 10 units, under the basketball only when it is really fast, at 6.2 m/s. */
+/** Glass breaks from this much momentum: under the bowling ball after a fall of 10 units, under the basketball only when it is really fast, at `HOT`. */
 const GLASS_HOLDS = 0.44;
 
 /** A teleport keeps the speed, within these limits in m/s. The upper one makes endless falling end in the same speed every time. */
@@ -39,6 +39,14 @@ const v = (x: number, y: number) => new Vec2(x * M, y * M);
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const poly = (pts: readonly (readonly [number, number])[]) => new Polygon(pts.map(([x, y]) => v(x, y)));
 const box = (w: number, h: number, x = 0, y = 0) => new Box((w / 2) * M, (h / 2) * M, v(x, y), 0);
+
+/** The point where something was hit, and the direction from there to its middle. */
+function spotOf(meeting: ReturnType<Contact['getWorldManifold']>, body: Body): Hit {
+  const p = body.getPosition();
+  const at = meeting?.points[0] ?? p;
+  const far = Math.hypot(p.x - at.x, p.y - at.y) || 1;
+  return { x: at.x / M, y: at.y / M, nx: (p.x - at.x) / far, ny: (p.y - at.y) / far };
+}
 
 export class Sim {
   readonly stars: boolean[];
@@ -122,7 +130,7 @@ export class Sim {
     for (const p of level.panes ?? []) this.panes.push({ body: this.pane(p), broken: 0 });
     this.rings = ringsOf(level, placed);
     for (const r of this.rings) this.solid('wood', r, 0.1, this.rim());
-    const stops = windbreaks(level.wood, placed);
+    const stops = windbreaks(level, placed);
     this.winds = fans.map((fan) => ({ fan, lanes: airLanes(fan, stops) }));
 
     if (level.seesaw) this.tipper = this.buildSeesaw(level.seesaw);
@@ -401,7 +409,8 @@ export class Sim {
       this.events.push({ type: 'press', index: i });
     }
     const names = [a.getUserData(), b.getUserData()] as (Surface | 'ball' | 'domino' | 'marble' | 'balloon')[];
-    const n = c.getWorldManifold(null)?.normal;
+    const meeting = c.getWorldManifold(null);
+    const n = meeting?.normal;
     const va = a.getBody().getLinearVelocity();
     const vb = b.getBody().getLinearVelocity();
     const dx = va.x - vb.x;
@@ -410,7 +419,7 @@ export class Sim {
     if (!names.includes('ball')) {
       if (names.includes('balloon')) return;
       if (names.includes('marble') || names.includes('domino')) this.events.push({ type: 'tick', speed });
-      else this.events.push({ type: 'clank', speed });
+      else this.events.push({ type: 'clank', speed, hit: spotOf(meeting, va.length() > vb.length() ? a.getBody() : b.getBody()) });
       return;
     }
     const other = names[names[0] === 'ball' ? 1 : 0];
@@ -420,7 +429,7 @@ export class Sim {
       return;
     }
     const surface = other as Surface;
-    this.events.push({ type: 'bounce', surface, speed });
+    this.events.push({ type: 'bounce', surface, speed, hit: spotOf(meeting, this.body) });
     if (surface === 'bench') this.finish('miss');
     if (surface === 'mat') {
       // Bouncing on one spot goes nowhere. Three times is enough to see it; do not make the player wait.

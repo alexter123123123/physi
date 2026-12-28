@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Level } from '../game/types';
-import { HomeMachine } from './HomeMachine';
+import { HomeToy } from './HomeToy';
 import { Button } from './MenuParts';
 import { C, FONT } from './theme';
 
@@ -29,8 +29,7 @@ export function HomeScreen({ next, fresh, onPlay, onLevels, onSettings, onNewGam
   return (
     <View style={styles.fill}>
       <StatusBar style="dark" />
-      <HomeMachine width={width} height={height - bench} />
-      <Text style={[styles.name, { top: insets.top + Math.min(56, height * 0.045) }]} accessibilityRole="header" maxFontSizeMultiplier={1.1}>Physi</Text>
+      <HomeToy width={width} height={height - bench} safeTop={insets.top} />
       <View style={[styles.bench, { height: bench, paddingBottom: foot }]}>
         <View style={[styles.buttons, inner]}>
           <Button look="main" label={fresh ? 'Play' : 'Continue'} detail={fresh ? undefined : `${next.number}. ${next.name}`} onPress={onPlay} />
@@ -57,7 +56,6 @@ export function HomeScreen({ next, fresh, onPlay, onLevels, onSettings, onNewGam
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: C.sheet },
-  name: { position: 'absolute', left: 0, right: 0, textAlign: 'center', fontFamily: FONT, fontSize: 76, color: C.ink },
   bench: { backgroundColor: C.bench[1], borderTopWidth: 5, borderTopColor: '#8d6238', alignItems: 'center', justifyContent: 'center' },
   buttons: { gap: 12 },
   row: { flexDirection: 'row', gap: 10 },

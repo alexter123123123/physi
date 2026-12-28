@@ -22,6 +22,11 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 - **Draw still things once.** `Backdrop` turns paper, shelves and hooks into one picture. Only `Machine` is drawn again in each frame.
 - **No blur in anything that moves.** A blurred shadow is the most expensive thing here. Moving parts use `RoundShade` and `BarShade`.
 - **Build the party before it is needed.** It is made just after a level opens and kept hidden. All confetti is one `Atlas`.
+- **Effects follow the clock of the run**, not real time, so dust and sparks slow down together with the ball. They live in
+  `src/ui/effects.tsx`: a few paths each, no blur, no extra picture. `usePlayer` fills in where the ball was and how hot it is.
+- **Slow motion needs a finished recording.** The end is known in advance, so `lastMoment` can say when to slow down.
+- **The home screen is the one thing that is not recorded**, because the player takes part. `src/game/toy.ts` is a small world of about
+  15 bodies that runs on the JavaScript side, and only while the page is shown.
 - **Star and phase changes must not redraw the screen** through React. They are shared values.
 - **Menus use plain images.** Each `Canvas` costs memory, so a page has one at most.
 - **Phones round a little differently**, and marbles make small differences grow. Each marble level has a test that nudges them.

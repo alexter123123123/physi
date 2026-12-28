@@ -17,7 +17,7 @@ test('a plank stops the air behind it', () => {
   const fan = { x: 100, y: 200, angle: 0 };
   assert.deepEqual(airLanes(fan, []), FAN.lanes.map(() => FAN.reach));
   const plank = { id: 't', kind: 'plank' as const, x: 180, y: 200, angle: -90 };
-  assert.ok(airLanes(fan, windbreaks([], [plank])).every((r) => r > 50 && r < 60));
+  assert.ok(airLanes(fan, windbreaks({ wood: [] }, [plank])).every((r) => r > 50 && r < 60));
 });
 
 test('a tool cannot be placed on the moving parts of a machine', () => {

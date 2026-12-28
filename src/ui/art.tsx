@@ -123,9 +123,21 @@ export const Dropper = memo(function Dropper({ x, y, top }: { x: number; y: numb
   );
 });
 
+type BallProps = Record<'x' | 'y' | 'angle' | 'scale', SharedValue<number>> & {
+  /** How flat the ball is, and which way it is pushed. */
+  squash?: Record<'amount' | 'angle', SharedValue<number>>;
+};
+
 /** Ball. The highlight stays put while the seam turns, so spin reads clearly. */
-export function Ball({ x, y, angle, scale }: Record<'x' | 'y' | 'angle' | 'scale', SharedValue<number>>) {
-  const move = useDerivedValue(() => [{ translateX: x.value }, { translateY: y.value }, { scale: scale.value }]);
+export function Ball({ x, y, angle, scale, squash }: BallProps) {
+  const move = useDerivedValue(() => {
+    const flat = squash ? squash.amount.value : 0;
+    const way = squash ? squash.angle.value : 0;
+    return [
+      { translateX: x.value }, { translateY: y.value }, { scale: scale.value },
+      { rotate: way }, { translateX: -flat * BALL_RADIUS }, { scaleX: 1 - flat }, { scaleY: 1 + flat * 0.7 }, { rotate: -way },
+    ];
+  });
   const spin = useDerivedValue(() => [{ rotate: angle.value }]);
   return (
     <Group transform={move}>
@@ -224,13 +236,15 @@ export const Nail = ({ r = IRON_RADIUS }: { r?: number }) => (
   </Group>
 );
 
-/** A single glass marble that starts a chain. */
-export const GlassMarble = () => (
+/** A single small steel ball that starts a chain. It looks like the ones that come in dozens. */
+export const SteelBall = () => (
   <Group>
     <RoundShade r={MARBLE_RADIUS} />
-    <Circle r={MARBLE_RADIUS} color="#dc9f2c" />
-    <Circle r={MARBLE_RADIUS - 0.6} style="stroke" strokeWidth={1.2} color="rgba(23,50,74,0.55)" />
-    <Circle cx={-2.8} cy={-3.2} r={2.3} color="rgba(255,255,255,0.6)" />
+    <Circle r={MARBLE_RADIUS}>
+      <RadialGradient c={vec(-2.6, -3)} r={14} colors={['#f4f8fa', '#a9b5bc', '#56636b', '#262e33']} positions={[0, 0.32, 0.72, 1]} />
+    </Circle>
+    <Circle r={MARBLE_RADIUS - 0.5} style="stroke" strokeWidth={1.1} color="#262e33" />
+    <Circle cx={-2.8} cy={-3.2} r={1.9} color="#ffffff" />
   </Group>
 );
 
@@ -392,28 +406,28 @@ export function Dominoes({ tiles, sizes }: { tiles: SharedValue<number[]>; sizes
   );
 }
 
-const GLASS = ['#2f8a9a', '#dc9f2c', '#5f9650'];
-
-/** All marbles in one go: fat dots, one draw for each colour, so dozens of them cost almost nothing. */
+/** All small steel balls in one go: five layers of fat dots, so dozens of them cost almost nothing. */
 export function Marbles({ beads }: { beads: SharedValue<number[]> }) {
   const r = MARBLE_RADIUS;
   return (
     <Group>
       <Dots beads={beads} size={r * 2 + 2} dx={1.5} dy={3} color="rgba(43,36,19,0.22)" />
-      <Dots beads={beads} size={r * 2 + 0.2} color="#3f4a4e" />
-      {GLASS.map((color, i) => <Dots key={color} beads={beads} from={i} each={GLASS.length} size={r * 2 - 2.2} color={color} />)}
-      <Dots beads={beads} size={4.6} dx={-2.8} dy={-3.2} color="rgba(255,255,255,0.6)" />
+      <Dots beads={beads} size={r * 2 + 0.2} color="#262e33" />
+      <Dots beads={beads} size={r * 2 - 2} color="#5d6a72" />
+      <Dots beads={beads} size={r * 1.42} dx={-1.1} dy={-1.3} color="#8f9ca4" />
+      <Dots beads={beads} size={r * 0.86} dx={-2} dy={-2.3} color="#c9d3d8" />
+      <Dots beads={beads} size={3.6} dx={-2.8} dy={-3.2} color="#ffffff" />
     </Group>
   );
 }
 
-type DotsProps = { beads: SharedValue<number[]>; size: number; color: string; from?: number; each?: number; dx?: number; dy?: number };
+type DotsProps = { beads: SharedValue<number[]>; size: number; color: string; dx?: number; dy?: number };
 
-function Dots({ beads, size, color, from = 0, each = 1, dx = 0, dy = 0 }: DotsProps) {
+function Dots({ beads, size, color, dx = 0, dy = 0 }: DotsProps) {
   const points = useDerivedValue(() => {
     const all = beads.value;
     const out = [];
-    for (let i = from * 3; i < all.length; i += each * 3) out.push(vec(all[i] + dx, all[i + 1] + dy));
+    for (let i = 0; i < all.length; i += 3) out.push(vec(all[i] + dx, all[i + 1] + dy));
     return out;
   });
   return <Points points={points} mode="points" style="stroke" strokeWidth={size} strokeCap="round" color={color} />;

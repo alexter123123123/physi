@@ -5,6 +5,9 @@ export const BALL_RADIUS = 15;
 export const IRON_RADIUS = 22;
 export const SHELF_THICKNESS = 16;
 
+/** From this speed, in m/s, the basketball breaks glass. It catches fire then, so a player can see it coming. */
+export const HOT = 6.2;
+
 type Pts = readonly (readonly [number, number])[];
 
 export const TRAMPOLINE = {
@@ -168,8 +171,10 @@ export function airLanes(fan: Spot, solids: readonly Point[][]): number[] {
   });
 }
 
-/** Everything that stops air: fixed wood, and the player's planks and trampolines. */
-export const windbreaks = (wood: readonly Wood[], placed: readonly Placed[]) => [
+/** Everything that stops air: fixed wood, glass, teleports, and the player's planks and trampolines. */
+export const windbreaks = ({ wood, panes, rings }: { wood: readonly Wood[]; panes?: readonly Wood[]; rings?: readonly Spot[] }, placed: readonly Placed[]) => [
   ...wood.map(woodShape),
+  ...(panes ?? []).map(paneShape),
+  ...(rings ?? []).map(ringShape),
   ...placed.filter((p) => p.kind === 'plank' || p.kind === 'trampoline').flatMap(toolShapes),
 ];

@@ -79,7 +79,7 @@ export const chapter2: readonly LevelPlan[] = [
   {
     id: 17,
     name: 'Last Straw',
-    idea: 'A bucket that is almost full needs only one more marble.',
+    idea: 'A bucket that is almost full needs only one more small ball.',
     ball: { x: 314, y: 314.5 },
     resting: true,
     basket: { x: 338, y: 490 },
@@ -148,7 +148,7 @@ export const chapter2: readonly LevelPlan[] = [
   {
     id: 21,
     name: 'Top Shelf',
-    idea: 'Nobody knows where one marble goes, but the weight of the crowd always arrives.',
+    idea: 'Nobody knows where one small ball goes, but the weight of the crowd always arrives.',
     height: 1100,
     ball: { x: 255, y: 793 },
     resting: true,

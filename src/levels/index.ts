@@ -2,11 +2,13 @@ import type { Level, LevelPlan } from '../game/types';
 import { chapter1 } from './chapter1';
 import { chapter2 } from './chapter2';
 import { chapter3 } from './chapter3';
+import { chapter4 } from './chapter4';
 
 const PLANS: { name: string; levels: readonly LevelPlan[] }[] = [
   { name: 'Falling and bouncing', levels: chapter1 },
   { name: 'Chain reactions', levels: chapter2 },
   { name: 'Switches and teleports', levels: chapter3 },
+  { name: 'Outside the box', levels: chapter4 },
 ];
 
 export type Chapter = { number: number; name: string; levels: readonly Level[] };

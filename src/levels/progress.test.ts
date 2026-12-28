@@ -52,3 +52,8 @@ test('the menu has an up-to-date picture of every level', () => {
     assert.equal(now, hash, `${name} has changed: run scripts/level-pictures.mjs`);
   }
 });
+
+test('the switch in the settings opens everything and changes no stars', () => {
+  assert.ok(LEVELS.every((_, i) => isOpen({}, i, true)));
+  assert.deepEqual(CHAPTERS.map((c) => tally({}, c, true)), CHAPTERS.map((c) => ({ ...tally({}, c), open: true })));
+});

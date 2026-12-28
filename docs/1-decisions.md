@@ -44,6 +44,10 @@ asked for in [chapter 3](9-chapter-3.md).
 
 Later that day, out of eight drawn objects for chapter 3: buttons, teleports, the moving belt and glass.
 
+On 28 December 2026 the player kept the theme and turned down all three new looks. Only the coloured marbles had to go: they are small
+steel balls now. (The code still says `marble`.) They also asked for [chapter 4](10-chapter-4.md) with tricky levels, and for a "wow" on the
+home screen and in the game. What came of that is in [Screens, touch and feel](5-ui-and-feel.md).
+
 ## House rule: nothing without a purpose
 
 The first drawing showed a plank in the tray that level 1 never needed. It was rightly questioned. So:

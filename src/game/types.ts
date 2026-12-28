@@ -92,9 +92,12 @@ export type Level = LevelPlan & { number: number };
 
 export type Surface = 'mat' | 'wood' | 'basket' | 'bench' | 'iron' | 'belt' | 'glass';
 
+/** Where two things met, and which way the one that moved most was pushed. */
+export type Hit = Point & { nx: number; ny: number };
+
 export type SimEvent =
-  | { type: 'bounce'; surface: Surface; speed: number }
-  | { type: 'clank'; speed: number }
+  | { type: 'bounce'; surface: Surface; speed: number; hit: Hit }
+  | { type: 'clank'; speed: number; hit: Hit }
   | { type: 'tick'; speed: number }
   | { type: 'star'; index: number }
   | { type: 'press'; index: number }

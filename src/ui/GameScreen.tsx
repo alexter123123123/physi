@@ -4,8 +4,8 @@ import {
 import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import {
-  cancelAnimation, Easing, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
+import Animated, {
+  cancelAnimation, Easing, FadeIn, FadeInUp, FadeOut, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,12 +13,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { airLanes, BELT, canTurn, comesLoose, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import {
-  Air, Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, StarShape, Trampoline, trampolineOutline,
+  Air, Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, Trampoline, trampolineOutline,
 } from './art';
 import { Backdrop, Machine } from './Board';
+import { BoardStar, Burst, Comet, FlyingStar, HeaderStar, Iris, Puffs, SkyMarker, Spotlight, useStage, WinRays } from './effects';
 import { Belt, Ring, RingFlash } from './gadgets';
 import { useFeedback } from './feedback';
-import { layoutFor, type Layout } from './layout';
+import { HintSpot, Lamp, useHint } from './hint';
+import { HEADER, layoutFor, type Layout } from './layout';
 import { Party } from './Party';
 import { C, FONT } from './theme';
 import { useSettings } from './settings';
@@ -30,6 +32,8 @@ const rad = (deg: number) => {
   'worklet';
   return (deg * Math.PI) / 180;
 };
+
+const LAMP = 272; // where the hint lamp is, across the board
 
 const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon', ring: 'Teleport', belt: 'Belt' };
 
@@ -58,6 +62,7 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
   const { phase, reset } = run;
   const { ghost: ghostOn, toggle } = useSettings();
   const [touched, setTouched] = useState(false);
+  const hint = useHint(level, run.misses, phase === 'edit');
   const demo = done ? undefined : level.demo;
 
   // Picking up a tool mid-run stops the run, so a player never has to wait to try again.
@@ -93,20 +98,29 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
     else run.reset();
   };
 
+  const onHint = () => {
+    feedback.pickUp();
+    const spot = level.solution[hint.more()];
+    if (spot && tall) camera.glide(spot.y, 500);
+  };
+
   const windy = !!level.fans || level.tools.some((t) => t.kind === 'fan');
   const rolling = !!level.belts || level.tools.some((t) => t.kind === 'belt');
   const flow = useFlow((windy || rolling) && !won); // behind the party nothing moves, so all the speed goes to the confetti
   const reaches = useMemo(() => {
-    const stops = windbreaks(level.wood, inAir);
+    const stops = windbreaks(level, inAir);
     return {
       scene: (level.fans ?? []).map((f) => airLanes(f, stops)),
       tools: Object.fromEntries(inAir.filter((p) => p.kind === 'fan').map((p) => [p.id, airLanes(p, stops)])),
     };
   }, [inAir, level]);
 
+  /** What the player should look at first: the basket if the view starts there, or else what falls first. */
+  const first = tall && !done ? { x: level.basket.x, y: level.basket.y - camera.travel } : tall ? level.irons?.[0] ?? level.ball : level.ball;
+  const starAt = (i: number) => BOARD.width - 84 + i * 30;
   const px = (x: number, y: number) => ({ left: L.originX + x * L.scale, top: L.originY + y * L.scale });
 
-  const slide = useDerivedValue(() => [{ translateY: -camera.y.value }]);
+  const stage = useStage(camera.y, run.fx, level.basket);
   const basketY = level.basket.y;
   const marker = useDerivedValue(() => withTiming(basketHidden(basketY, camera.y.value) ? 1 : 0, { duration: 180 }) as number);
 
@@ -125,8 +139,9 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
         <View style={styles.fill} collapsable={false}>
           <Canvas style={styles.fill}>
             <Group transform={[{ translateX: L.originX }, { translateY: L.originY }, { scale: L.scale }]}>
-              <Group transform={slide}>
+              <Group transform={stage}>
               <Backdrop level={level} area={area} scale={L.scale} claw={L.headerY + 24} />
+              <WinRays at={level.basket} progress={run.burst} />
               {ghostOn && run.trail && phase !== 'run' && <Trail dots={run.trail} />}
               {level.fans?.map((f, i) => (
                 <Group key={i} transform={[{ translateX: f.x }, { translateY: f.y }, { rotate: rad(f.angle) }]}>
@@ -139,8 +154,10 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
                 <Group key={p.id} transform={[{ translateX: p.x }, { translateY: p.y }]}>{p.kind === 'iron' ? <Nail /> : <Peg />}</Group>
               ))}
               {level.stars.map((s, i) => <BoardStar key={i} {...s} taken={run.taken[i]} />)}
-              <Ball {...run.scene.ball} />
+              <Comet fx={run.fx} ball={run.scene.ball} />
+              <Ball {...run.scene.ball} squash={run.fx.squash} />
               <BasketFront {...level.basket} sag={run.dip} />
+              {phase === 'edit' && level.solution.slice(0, hint.shown).map((p, i) => <HintSpot key={i} spot={p} kind={level.tools[i].kind} />)}
               {tools.map((t) => {
                 if (!isOn(t) || isCarried(t)) return null;
                 const knob = phase === 'edit' && canTurn(t.kind) && selected === t.id;
@@ -151,6 +168,7 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
                   </Group>
                 );
               })}
+              <Puffs fx={run.fx} />
               <Burst at={level.basket} progress={run.burst} />
               {run.stop && <StopMark at={run.stop} progress={run.mark} />}
               </Group>
@@ -161,16 +179,22 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
               {tools.map((t) => (isOn(t) && !isCarried(t) ? null : sprite(t, isOn(t), true)))}
               {demo && !touched && phase === 'edit' && <Demo from={homes[0]} to={demo} />}
               {level.stars.map((_, i) => (
-                <Group key={i} transform={[{ translateX: BOARD.width - 84 + i * 30 }, { translateY: L.headerY }]}><HeaderStar taken={run.taken[i]} /></Group>
+                <HeaderStar key={i} x={starAt(i)} y={L.headerY} taken={run.taken[i]} />
               ))}
+              {hint.offered && !won && <Lamp x={LAMP} y={L.headerY} lit={hint.open} />}
               <PlayButton L={L} icon={phase} pressed={pressed} nudge={!!demo && phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
               {run.trail && !won && <GhostIcon {...L.ghost} on={ghostOn} />}
+              {phase === 'run' && <SkyMarker ball={run.scene.ball} sky={tall ? L.sky : L.top} cameraY={camera.y} />}
+              <Spotlight L={L} cameraY={camera.y} finale={run.fx.finale} basket={level.basket} />
+              {level.stars.map((s, i) => <FlyingStar key={i} {...s} taken={run.taken[i]} to={{ x: starAt(i), y: L.headerY }} cameraY={camera.y} />)}
+              <Iris L={L} at={first} />
             </Group>
           </Canvas>
         </View>
       </GestureDetector>
 
-      <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: 4, right: 130 }]}>
+      <Animated.View entering={FadeIn.delay(620).duration(200)} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: 4, right: hint.offered ? 168 : 130 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Levels" onPress={onMenu} style={styles.menu}>
           {[0, 1, 2, 3].map((i) => <View key={i} style={styles.square} />)}
         </Pressable>
@@ -201,8 +225,24 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
           </Text>
         );
       })}
+      </Animated.View>
 
-      {run.trail && !won && (
+      {hint.offered && !won && (
+        <Pressable
+          accessibilityRole="button" accessibilityLabel="Hint" onPress={onHint}
+          style={[styles.lamp, { left: L.originX + LAMP * L.scale - 22, top: insets.top + 4 }]}
+        />
+      )}
+      {hint.open && !won && (
+        <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOut.duration(160)} style={[styles.hint, { top: insets.top + HEADER + 6 }]} accessibilityLiveRegion="polite">
+          <Text style={styles.idea} maxFontSizeMultiplier={1.2}>{level.idea}</Text>
+          <Text style={styles.idle} maxFontSizeMultiplier={1.2}>
+            {hint.shown < level.solution.length ? `Tap the lamp again to see where ${hint.shown ? 'the next tool' : level.solution.length > 1 ? 'one tool' : 'the tool'} goes.` : 'Put it on the dashed shape, turned the same way.'}
+          </Text>
+        </Animated.View>
+      )}
+
+      {run.trail && !won && !hint.open && (
         <Pressable
           accessibilityRole="switch"
           accessibilityState={{ checked: ghostOn }}
@@ -286,24 +326,6 @@ const Trail = memo(function Trail({ dots }: { dots: Point[] }) {
     return p.detach();
   }, [dots]);
   return <Path path={path} style="stroke" strokeWidth={1.2} color={C.ink} opacity={0.62} />;
-});
-
-type Taken = { taken: SharedValue<number> };
-
-const BoardStar = memo(function BoardStar({ x, y, taken }: Point & Taken) {
-  const transform = useDerivedValue(() => [{ translateX: x }, { translateY: y }, { scale: 1 + taken.value * 0.9 }]);
-  const opacity = useDerivedValue(() => 1 - taken.value);
-  return <Group transform={transform} opacity={opacity}><StarShape size={13} /></Group>;
-});
-
-const HeaderStar = memo(function HeaderStar({ taken }: Taken) {
-  const empty = useDerivedValue(() => 1 - taken.value);
-  return (
-    <>
-      <Group opacity={empty}><StarShape size={11} outline={C.ink} /></Group>
-      <Group opacity={taken}><StarShape size={11} /></Group>
-    </>
-  );
 });
 
 /** Turns steadily while there is wind or a belt in the level. Drives the blades, the air and the belts. */
@@ -444,21 +466,6 @@ function Demo({ from, to }: { from: Point; to: NonNullable<Level['demo']> }) {
   );
 }
 
-const SPARKS = Array.from({ length: 14 }, (_, i) => ({ a: Math.PI * (1.08 + (i / 13) * 0.84), r: i % 2 ? 1 : 0.72 }));
-
-function Burst({ at, progress }: { at: Point; progress: SharedValue<number> }) {
-  const path = useDerivedValue(() => {
-    const p = Skia.PathBuilder.Make();
-    const t = 1 - (1 - progress.value) ** 3;
-    for (const s of SPARKS) {
-      p.addCircle(at.x + Math.cos(s.a) * 95 * t * s.r, at.y - 34 + Math.sin(s.a) * 95 * t * s.r + 22 * t * t, 3.4);
-    }
-    return p.detach();
-  });
-  const opacity = useDerivedValue(() => (progress.value <= 0 ? 0 : 1 - progress.value ** 2));
-  return <Path path={path} color="#cf9f3f" opacity={opacity} />;
-}
-
 export function PlayButton({ L, icon, pressed, nudge }: { L: Pick<Layout, 'play'>; icon: Phase; pressed: SharedValue<number>; nudge: boolean }) {
   const { x, y, r } = L.play;
   const still = useReducedMotion();
@@ -519,5 +526,9 @@ const styles = StyleSheet.create({
   slotLabel: { position: 'absolute', textAlign: 'center', fontFamily: FONT, fontSize: 14, color: C.cream },
   ghost: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6 },
   ghostLabel: { fontFamily: FONT, fontSize: 14, color: C.cream },
+  lamp: { position: 'absolute', width: 44, height: 44 },
+  hint: { position: 'absolute', left: 16, right: 16, alignSelf: 'center', maxWidth: 460, marginHorizontal: 'auto', backgroundColor: '#fffaf0', borderRadius: 12, borderWidth: 3, borderColor: C.brass[1], paddingHorizontal: 14, paddingVertical: 10, gap: 3, pointerEvents: 'none' },
+  idea: { fontFamily: FONT, fontSize: 18, lineHeight: 24, color: C.ink, textAlign: 'center' },
+  idle: { fontFamily: FONT, fontSize: 14, color: C.red, textAlign: 'center' },
   play: { position: 'absolute' },
 });

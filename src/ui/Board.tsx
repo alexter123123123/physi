@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { MARBLE_RADIUS, rowOf } from '../game/shapes';
 import type { Level } from '../game/types';
 import {
-  Balloon, BasketBack, BucketFront, Dominoes, Dropper, Flap, GlassMarble, HoistBack, Iron, Lever, Marbles, Nail, Peg, Seesaw, SeesawStand, Shelf,
+  Balloon, BasketBack, BucketFront, Dominoes, Dropper, Flap, HoistBack, Iron, Lever, Marbles, Nail, Peg, Seesaw, SeesawStand, Shelf, SteelBall,
 } from './art';
 import { Belt, Button, Door, LiveWire, Pane, Ring, RingFlash, Wiring } from './gadgets';
 import { C } from './theme';
@@ -76,7 +76,7 @@ export const Machine = memo(function Machine({ level, scene, flow, flash }: Mach
       {level.levers?.map((l, i) => <Lever key={i} {...l} turned={scene.turned} index={i} />)}
       {level.flaps?.map((f, i) => <Flap key={i} {...f} turned={scene.turned} index={(level.levers?.length ?? 0) + i} />)}
       {level.dominoes && <Dominoes tiles={scene.tiles} sizes={sizes} />}
-      {scene.irons.map((iron, i) => <ScenePart key={i} {...iron}>{level.irons![i].small ? <GlassMarble /> : <Iron turn={iron.turn} />}</ScenePart>)}
+      {scene.irons.map((iron, i) => <ScenePart key={i} {...iron}>{level.irons![i].small ? <SteelBall /> : <Iron turn={iron.turn} />}</ScenePart>)}
       {scene.balloons.map((b, i) => <ScenePart key={i} {...b}><Balloon /></ScenePart>)}
       {level.marbles && <Marbles beads={scene.beads} />}
       {level.hoists?.map((h, i) => <BucketFront key={i} hoist={h} sunk={scene.sunk} index={i} />)}

@@ -1,9 +1,10 @@
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { makeMutable, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { Easing, makeMutable, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { RATE, Recorder } from '../game/recorder';
 import { comesLoose } from '../game/shapes';
 import type { Level, Placed, Point, SimEvent } from '../game/types';
+import { makeEffects, useEffectsControl } from './effects';
 import type { Feedback } from './feedback';
 import type { Camera } from './useCamera';
 import { makeScene, putSceneBack, usePlayer } from './usePlayer';
@@ -24,6 +25,8 @@ const keyOf = (placed: readonly Placed[]) => JSON.stringify(placed);
 export function useRun(level: Level, camera: Camera, feedback: Feedback) {
   const [phase, setPhase] = useState<Phase>('edit');
   const [got, setGot] = useState(0);
+  /** Runs that ended without a catch, since this level was opened. */
+  const [misses, setMisses] = useState(0);
   const [trail, setTrail] = useState<Point[] | null>(null);
   /** Where the chain stopped, and a ring that marks the spot after a miss. */
   const [stop, setStop] = useState<Point | null>(null);
@@ -38,6 +41,9 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
   const flash = useMemo(() => makeMutable(0), []);
   const dip = useMemo(() => makeMutable(0), []);
 
+  const fx = useMemo(() => makeEffects(), []);
+  const show = useEffectsControl(fx);
+
   const chain = camera.travel > 0 || !!(level.hoists ?? level.dominoes ?? level.levers ?? level.flaps ?? level.buttons ?? level.belts ?? level.panes ?? level.rings);
   const tape = useRef<{ key: string; recorder: Recorder } | null>(null);
   const work = useRef(0);
@@ -45,16 +51,17 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
   const putBack = useRef<() => void>(() => {});
   const running = useRef(false);
 
-  const onEvent = useCallback((e: SimEvent) => {
+  const onEvent = useCallback((e: SimEvent, row: number) => {
     const now = performance.now();
+    const born = row / RATE;
     if (e.type === 'star') {
-      taken[e.index].value = withTiming(1, { duration: 260 });
+      taken[e.index].value = withTiming(1, { duration: 640, easing: Easing.linear });
       feedback.star();
     } else if (e.type === 'win') {
       feedback.win();
       if (chain) camera.glide(level.basket.y, 350);
       dip.value = withSequence(withTiming(0.13, { duration: 70 }), withSpring(0, { damping: 6, stiffness: 300, mass: 0.6 }));
-      burst.value = withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: 700 }));
+      burst.value = withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: 1000, easing: Easing.linear }));
     } else if (e.type === 'miss') {
       feedback.miss();
     } else if (e.type === 'press') {
@@ -64,11 +71,16 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
       feedback.whoosh();
     } else if (e.type === 'smash') {
       feedback.smash();
+      const pane = level.panes![e.index];
+      show.puff('glass', { ...pane, nx: 0, ny: -1 }, 1.25, born);
+      show.shake(6);
     } else if (e.type === 'tick') {
       if (e.speed < 0.35 || now - heard.current.tick < TICK_GAP) return;
       heard.current.tick = now;
       feedback.tick(Math.min(0.6, e.speed / 4));
     } else if (e.type === 'clank' || e.surface === 'iron') {
+      if (e.speed > 1) show.puff('spark', e.hit, Math.min(1.3, 0.5 + e.speed / 8), born);
+      if (e.speed > 2.6) show.shake(Math.min(5, e.speed));
       if (e.speed > 0.4) feedback.clank(Math.min(0.8, e.speed / 5));
     } else if (e.surface === 'mat') {
       sag.value = withSequence(
@@ -76,22 +88,30 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
         withSpring(0, { damping: 7, stiffness: 420, mass: 0.6 }),
       );
       feedback.bounce(Math.min(1, e.speed / 5));
+      show.squash(e.hit, e.speed);
+      if (e.speed > 1.5) show.puff('dust', e.hit, Math.min(1.2, e.speed / 5), born);
     } else if (e.surface === 'glass') {
       if (e.speed > 0.3) feedback.tick(Math.min(0.8, e.speed / 3));
     } else if (e.surface !== 'bench' && e.speed > 0.4) {
       feedback.knock(Math.min(0.7, e.speed / 6));
+      show.squash(e.hit, e.speed * 0.8);
+      if (e.speed > 1.2) show.puff('dust', e.hit, Math.min(1.25, 0.35 + e.speed / 6), born);
+      if (e.speed > 6) show.shake(3);
     }
-  }, [burst, camera, chain, dip, feedback, flash, level, sag, taken]);
+  }, [burst, camera, chain, dip, feedback, flash, level, sag, show, taken]);
 
   const ended = useRef<() => void>(() => {});
   const current = useRef<(n: number) => boolean>(() => false);
   const onRow = useCallback((run: number, row: number) => {
     const events = tape.current?.recorder.events;
     if (!events || !current.current(run)) return;
-    while (heard.current.events < events.length && events[heard.current.events].row <= row) onEvent(events[heard.current.events++].event);
+    while (heard.current.events < events.length && events[heard.current.events].row <= row) {
+      const { event, row: when } = events[heard.current.events++];
+      onEvent(event, when);
+    }
   }, [onEvent]);
   const onEnd = useCallback((run: number) => { if (current.current(run)) ended.current(); }, []);
-  const player = usePlayer(scene, camera, useMemo(() => ({ onRow, onEnd }), [onEnd, onRow]));
+  const player = usePlayer(scene, camera, fx, show.still, useMemo(() => ({ onRow, onEnd }), [onEnd, onRow]));
 
   /** Works on the current setup a little in every frame, until it is finished. */
   const workOn = useCallback(() => {
@@ -125,10 +145,11 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
     scene.ball.scale.value = withSequence(withTiming(0.6, { duration: 0 }), withTiming(1, { duration: 160 }));
     putBack.current();
     burst.value = 0;
-    taken.forEach((t) => { t.value = withTiming(0, { duration: 120 }); });
+    show.clear();
+    taken.forEach((t) => { t.value = 0; });
     setGot(0);
     setPhase('edit');
-  }, [burst, level, player, scene, taken]);
+  }, [burst, level, player, scene, show, taken]);
 
   const start = useCallback((spots: readonly Placed[], tools: readonly ToolState[]) => {
     prepare(spots);
@@ -173,6 +194,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
         return;
       }
       setTrail(dots);
+      setMisses((n) => n + 1);
       reset();
       if (!chain) return;
       const spot = recorder.stoppedAt;
@@ -185,5 +207,5 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
 
   useEffect(() => () => cancelAnimationFrame(work.current), []);
 
-  return { phase, got, trail, stop, taken, mark, scene, sag, burst, dip, flash, prepare, start, reset };
+  return { phase, got, misses, trail, stop, taken, mark, scene, sag, burst, dip, flash, fx, prepare, start, reset };
 }
