@@ -1,4 +1,4 @@
-import type { Dominoes, Flap, Lever, Placed, Point, Seesaw, Spot, ToolKind, Wood } from './types';
+import type { Belt, Button, Dominoes, Flap, Lever, Placed, Point, Seesaw, Spot, ToolKind, Wood } from './types';
 
 /** Sizes shared by the physics and the drawing, so what you see is what the ball hits. */
 export const BALL_RADIUS = 15;
@@ -36,6 +36,13 @@ export const FLAP_THICKNESS = 10;
 export const BUCKET = { width: 64, height: 46, wall: 5 } as const;
 export const GATE = { width: 10, height: 84 } as const;
 
+/** The base is fixed, the cap goes down. Both around the middle of the base. */
+export const BUTTON = { width: 48, base: 8, cap: { width: 36, height: 8 } } as const;
+export const BELT = { thickness: 24, tool: 120, speed: 1.8 } as const;
+export const GLASS_THICKNESS = 10;
+/** A teleport: a rim on both sides of an opening. */
+export const RING = { width: 66, height: 16, opening: 52 } as const;
+
 export const BASKET = {
   halfWidth: 45,
   top: -32,
@@ -63,6 +70,8 @@ export const TOOL_PARTS: Record<ToolKind, readonly Pts[]> = {
   iron: [ring(IRON_RADIUS, 12)],
   fan: [rect(FAN.depth, FAN.height)],
   balloon: [ring(BALLOON_RADIUS, 12)],
+  ring: [rect(RING.width, RING.height)],
+  belt: [rect(BELT.tool, BELT.thickness)],
 };
 
 /** Iron balls and balloons are let go at the drop. The other tools stay where they are. */
@@ -91,6 +100,23 @@ export const flapAngle = (f: Flap) => (f.length > 0 ? -1 : 1) * (f.lift ?? 0);
 
 export const flapShape = (f: Flap) =>
   place(rect(Math.abs(f.length), FLAP_THICKNESS).map(([px, py]) => [px + f.length / 2, py] as const), { x: f.x, y: f.y, angle: flapAngle(f) });
+
+export const buttonShape = (b: Button) => {
+  const top = -BUTTON.base / 2 - BUTTON.cap.height;
+  return place([[-BUTTON.width / 2, top], [BUTTON.width / 2, top], [BUTTON.width / 2, BUTTON.base / 2], [-BUTTON.width / 2, BUTTON.base / 2]], b);
+};
+
+export const beltShape = (b: Belt) => place(rect(b.width, BELT.thickness), { x: b.x, y: b.y, angle: b.angle ?? 0 });
+
+export const paneShape = (w: Wood) => place(rect(w.width, w.height ?? GLASS_THICKNESS), { x: w.x, y: w.y, angle: w.angle ?? 0 });
+
+export const ringShape = (r: Spot) => place(rect(RING.width, RING.height), r);
+
+/** Which way a teleport faces. */
+export const facing = (r: Spot): Point => ({ x: Math.sin((r.angle * Math.PI) / 180), y: -Math.cos((r.angle * Math.PI) / 180) });
+
+/** The scene's teleports and then the player's: numbers 0 and 1 belong together, 2 and 3, and so on. */
+export const ringsOf = (level: { rings?: Spot[] }, placed: readonly Placed[]): Spot[] => [...(level.rings ?? []), ...placed.filter((p) => p.kind === 'ring')];
 
 export function place(part: Pts, { x, y, angle }: Spot): Point[] {
   const a = (angle * Math.PI) / 180;

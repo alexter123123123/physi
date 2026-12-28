@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { canPlace, GRID, TURN } from '../game/placement';
+import { Sim, simulate } from '../game/sim';
+import type { Level, Placed, Spot } from '../game/types';
+
+export const put = (level: Level, spots: readonly Spot[]): Placed[] => spots.map((s, i) => ({ ...s, id: `t${i}`, kind: level.tools[i].kind }));
+export const legal = (level: Level, placed: Placed[]) => placed.every((p) => canPlace(level, placed, p));
+
+/** What every level from chapter 2 on has to pass. */
+export function check(level: Level) {
+  test(`${level.number}. ${level.name}`, async (t) => {
+    const answer = put(level, level.solution);
+
+    await t.test('the answer uses every tool, can be placed, and wins 3 stars every time', () => {
+      assert.equal(answer.length, level.tools.length);
+      assert.ok(legal(level, answer));
+      for (const s of level.solution) assert.deepEqual([s.x % GRID, s.y % GRID, Math.abs(s.angle % TURN)], [0, 0, 0]);
+      const first = simulate(level, answer);
+      assert.deepEqual([first.result, first.stars], ['win', 3]);
+      assert.deepEqual(simulate(level, answer), first);
+    });
+
+    await t.test('it misses with any tool left out', () => {
+      assert.equal(simulate(level, []).result, 'miss');
+      answer.forEach((_, i) => assert.equal(simulate(level, answer.filter((_, j) => j !== i)).result, 'miss'));
+    });
+
+    if (level.bait) await t.test('the obvious first try misses', () => {
+      const bait = put(level, level.bait!);
+      assert.ok(legal(level, bait));
+      assert.equal(simulate(level, bait).result, 'miss');
+    });
+
+    // A finger is not a ruler: next to the answer there must be more answers.
+    await t.test('it still wins with any tool one square further', () => {
+      answer.forEach((tool, i) => {
+        const near = [[-GRID, 0], [GRID, 0], [0, -GRID], [0, GRID]].map(([dx, dy]) => answer.map((p, j) => (j === i ? { ...p, x: tool.x + dx, y: tool.y + dy } : p)));
+        const wins = near.filter((placed) => simulate(level, placed).result === 'win').length;
+        assert.ok(wins >= 3, `tool ${i}: ${wins} of 4`);
+      });
+    });
+
+    // Otherwise the view would run to the ball at once, and a miss would not know which link broke.
+    if (level.resting) await t.test('the ball lies still until the chain reaches it', () => {
+      const sim = new Sim(level, answer);
+      while (sim.time < 0.35) sim.step();
+      assert.ok(Math.hypot(sim.ball.x - level.ball.x, sim.ball.y - level.ball.y) < 1.5);
+    });
+
+    if (level.marbles) await t.test('the marbles lie still until something lets them go', () => {
+      const sim = new Sim(level, []);
+      const from = sim.marbles;
+      while (sim.result === 'running' && sim.sunk.every((s) => s < 1)) sim.step();
+      sim.marbles.forEach((m, i) => assert.ok(Math.hypot(m.x - from[i].x, m.y - from[i].y) < 2));
+    });
+
+    // Phones round numbers a little differently, and marbles make small differences grow.
+    if (level.marbles) await t.test('it still wins when the marbles start slightly differently', () => {
+      for (let i = 1; i <= 12; i++) {
+        const nudged = { ...level, marbles: level.marbles!.map((m, j) => ({ x: m.x + Math.sin(i * 7 + j) * 0.05, y: m.y })) };
+        assert.equal(simulate(nudged, answer).result, 'win', `nudge ${i}`);
+      }
+    });
+  });
+}

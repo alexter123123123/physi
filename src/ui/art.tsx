@@ -5,11 +5,11 @@ import {
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BALL_RADIUS, BALLOON_RADIUS, BUCKET, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MARBLE_RADIUS, PLANK, SEESAW, SHELF_THICKNESS } from '../game/shapes';
+import { BALL_RADIUS, BALLOON_RADIUS, BELT, BUCKET, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MARBLE_RADIUS, PLANK, RING, SEESAW, SHELF_THICKNESS } from '../game/shapes';
 import type { Flap as FlapSpot, Hoist, Lever as LeverSpot, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
 import { C } from './theme';
 
-const path = (d: string) => Skia.Path.MakeFromSVGString(d)!;
+export const path = (d: string) => Skia.Path.MakeFromSVGString(d)!;
 
 /** A real blur. It is slow, so it is only for things that are drawn once, in the backdrop. */
 const Drop = () => <Shadow dx={2} dy={5} blur={4} color={C.shadow} />;
@@ -44,7 +44,7 @@ function Wood({ x, y, w, h, r = 2.5, shadow = false }: { x: number; y: number; w
   );
 }
 
-function Metal({ x, y, w, h, r }: { x: number; y: number; w: number; h: number; r: number }) {
+export function Metal({ x, y, w, h, r }: { x: number; y: number; w: number; h: number; r: number }) {
   return (
     <RoundedRect x={x} y={y} width={w} height={h} r={r}>
       <LinearGradient start={vec(0, y)} end={vec(0, y + h)} colors={C.forged} />
@@ -52,7 +52,7 @@ function Metal({ x, y, w, h, r }: { x: number; y: number; w: number; h: number; 
   );
 }
 
-const Screw = ({ x }: { x: number }) => (
+export const Screw = ({ x }: { x: number }) => (
   <Group transform={[{ translateX: x }]}>
     <Metal x={-4} y={-4} w={8} h={8} r={4} />
     <Path path="M-2.4 -1.4L2.4 1.4" style="stroke" strokeWidth={1.1} color="#22292e" />
@@ -493,6 +493,8 @@ export const OUTLINES: Record<ToolKind, ReturnType<typeof path>> = {
   plank: path(`M${-PLANK.length / 2} ${-PLANK.thickness / 2}H${PLANK.length / 2}V${PLANK.thickness / 2}H${-PLANK.length / 2}Z`),
   balloon: path(`M${-BR} 0A${BR} ${BR} 0 1 1 ${BR} 0A${BR} ${BR} 0 1 1 ${-BR} 0Z`),
   iron: path(`M${-IRON_RADIUS} 0A${IRON_RADIUS} ${IRON_RADIUS} 0 1 1 ${IRON_RADIUS} 0A${IRON_RADIUS} ${IRON_RADIUS} 0 1 1 ${-IRON_RADIUS} 0Z`),
+  ring: path(`M${-RING.width / 2} ${-RING.height / 2}H${RING.width / 2}V${RING.height / 2}H${-RING.width / 2}Z`),
+  belt: path(`M${-BELT.tool / 2} ${-BELT.thickness / 2}H${BELT.tool / 2}V${BELT.thickness / 2}H${-BELT.tool / 2}Z`),
   fan: path(`M${-FAN.depth / 2} ${-FAN.height / 2}H${FAN.depth / 2}V${FAN.height / 2}H${-FAN.depth / 2}Z`),
 };
 

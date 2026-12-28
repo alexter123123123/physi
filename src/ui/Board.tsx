@@ -9,6 +9,7 @@ import type { Level } from '../game/types';
 import {
   Balloon, BasketBack, BucketFront, Dominoes, Dropper, Flap, GlassMarble, HoistBack, Iron, Lever, Marbles, Nail, Peg, Seesaw, SeesawStand, Shelf,
 } from './art';
+import { Belt, Button, Door, LiveWire, Pane, Ring, RingFlash, Wiring } from './gadgets';
 import { C } from './theme';
 import type { Scene } from './usePlayer';
 
@@ -43,23 +44,33 @@ export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper
       <Group>
         {paper && <Sheet {...area} />}
         {!level.resting && <Dropper x={level.ball.x} y={level.ball.y} top={claw} />}
+        <Wiring level={level} />
         {level.wood.map((w, i) => <Shelf key={i} {...w} />)}
         {level.seesaw && <SeesawStand {...level.seesaw} />}
         {level.irons?.map((p, i) => !p.resting && (
           <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Nail r={p.small ? MARBLE_RADIUS : undefined} /></Group>
         ))}
         {level.balloons?.map((p, i) => <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Peg /></Group>)}
+        {level.rings?.map((r, i) => <Group key={i} transform={[{ translateX: r.x }, { translateY: r.y }, { rotate: (r.angle * Math.PI) / 180 }]}><Ring /></Group>)}
         <BasketBack {...level.basket} />
       </Group>
     </Baked>
   );
 });
 
+type MachineProps = { level: Level; scene: Scene; /** Turns the belts. */ flow?: SharedValue<number>; /** Lights the teleports. */ flash?: SharedValue<number> };
+
 /** The parts of the scene that can move, except the ball. */
-export const Machine = memo(function Machine({ level, scene }: { level: Level; scene: Scene }) {
+export const Machine = memo(function Machine({ level, scene, flow, flash }: MachineProps) {
   const sizes = useMemo(() => (level.dominoes ?? []).flatMap((d) => rowOf(d).flatMap((t) => [t.width, t.height])), [level]);
   return (
     <>
+      {level.buttons?.map((_, i) => <LiveWire key={i} level={level} index={i} pressed={scene.pressed} />)}
+      {flow && level.belts?.map((b, i) => <Belt key={i} spot={b} flow={flow} pressed={scene.pressed} />)}
+      {level.buttons?.map((b, i) => <Button key={i} level={level} spot={b} index={i} pressed={scene.pressed} />)}
+      {level.doors?.map((d, i) => <Door key={i} spot={d} index={i} standing={scene.standing} />)}
+      {level.panes?.map((p, i) => <Pane key={i} spot={p} index={i} broken={scene.broken} />)}
+      {flash && level.rings?.map((r, i) => <Group key={i} transform={[{ translateX: r.x }, { translateY: r.y }, { rotate: (r.angle * Math.PI) / 180 }]}><RingFlash flash={flash} /></Group>)}
       {level.seesaw && <Seesaw {...level.seesaw} tilt={scene.tilt} />}
       {level.hoists?.map((h, i) => <HoistBack key={i} hoist={h} sunk={scene.sunk} index={i} />)}
       {level.levers?.map((l, i) => <Lever key={i} {...l} turned={scene.turned} index={i} />)}

@@ -40,7 +40,9 @@ The looks were chosen from pictures the same day: a [basketball](../design/art-o
 On 28 December 2026: a real home screen (continue, new game, levels, settings), and a page with only the chapters before the page
 with levels, because one long wall of levels looks bad and gets worse with every chapter. Everything must run smoothly, the party
 first of all. Levels that are too simple or too like another go: five did. Buttons that switch things on and off and teleports were
-asked for in [chapter 3](9-chapter-3-ideas.md).
+asked for in [chapter 3](9-chapter-3.md).
+
+Later that day, out of eight drawn objects for chapter 3: buttons, teleports, the moving belt and glass.
 
 ## House rule: nothing without a purpose
 

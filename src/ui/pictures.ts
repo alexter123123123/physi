@@ -19,10 +19,22 @@ export const PICTURES: Record<number, number> = {
   22: require('../../assets/levels/22.jpg'),
   23: require('../../assets/levels/23.jpg'),
   24: require('../../assets/levels/24.jpg'),
+  25: require('../../assets/levels/25.jpg'),
+  26: require('../../assets/levels/26.jpg'),
+  27: require('../../assets/levels/27.jpg'),
+  28: require('../../assets/levels/28.jpg'),
+  29: require('../../assets/levels/29.jpg'),
+  30: require('../../assets/levels/30.jpg'),
+  31: require('../../assets/levels/31.jpg'),
+  32: require('../../assets/levels/32.jpg'),
+  33: require('../../assets/levels/33.jpg'),
+  34: require('../../assets/levels/34.jpg'),
+  35: require('../../assets/levels/35.jpg'),
 };
 
 /** The picture on a chapter's card, by chapter number. */
 export const CHAPTER_PICTURES: Record<number, number> = {
   1: require('../../assets/levels/chapter-1.jpg'),
   2: require('../../assets/levels/chapter-2.jpg'),
+  3: require('../../assets/levels/chapter-3.jpg'),
 };

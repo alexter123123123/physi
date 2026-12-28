@@ -10,7 +10,7 @@ Read these before adding a tool, a level or a screen.
 6. [Tech](6-tech.md)
 7. [Chapter 1](7-chapter-1.md): the eight levels, what each one shows and why, and the ones taken out
 8. [Chapter 2](8-chapter-2.md): chain reactions, the eleven levels, the new parts and the sliding view
-9. [Chapter 3 ideas](9-chapter-3-ideas.md): objects to choose from, not built yet
+9. [Chapter 3](9-chapter-3.md): buttons, teleports, belts and glass, and the eleven levels
 10. [Sources](sources.md): everything these are based on
 
 These are notes in our own words. The original articles and slides belong to their authors and this

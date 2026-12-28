@@ -178,6 +178,7 @@ const styles = StyleSheet.create({
   squares: { width: 24, height: 24, flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignContent: 'center', justifyContent: 'center' },
   square: { width: 8, height: 8, borderRadius: 2, backgroundColor: C.ink },
   picture: { ...StyleSheet.absoluteFill, width: 80, height: 80 },
-  away: { opacity: 0 },
+  /** Out of reach as well as unseen: in a browser, pictures inside still caught the finger. */
+  away: { opacity: 0, transform: [{ translateX: 5000 }] },
   down: { opacity: 0.75 },
 });

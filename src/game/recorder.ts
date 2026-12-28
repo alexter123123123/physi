@@ -8,16 +8,24 @@ export const RATE = 120;
 export const BLOCK = 30;
 const AFTER = 0.9; // seconds recorded after the run is decided
 
+const SINK = 0.05; // seconds a button takes to go down
+const FADE = 0.12; // seconds a switched board takes to appear or vanish
+/** Seconds the pieces of a broken pane can be seen. */
+export const SHATTER = 0.9;
+
 const DEG = 180 / Math.PI;
 
-/** Where each kind of number starts in a row: ball, tilt, focus, loose balls, dominoes, marbles, buckets, boards. Loose balls turn in degrees. */
+/** Where each kind of number starts in a row: ball, tilt, focus, loose balls, dominoes, marbles, buckets, boards, buttons, switched boards, glass. Loose balls turn in degrees. */
 export function rowLayout(level: Level, looseCount: number) {
   const loose = 5;
   const tiles = loose + looseCount * 3;
   const beads = tiles + (level.dominoes ?? []).reduce((n, d) => n + rowOf(d).length, 0) * 3;
   const sunk = beads + (level.marbles?.length ?? 0) * 3;
   const turned = sunk + (level.hoists?.length ?? 0);
-  return { loose, tiles, beads, sunk, turned, size: turned + (level.levers?.length ?? 0) + (level.flaps?.length ?? 0) };
+  const pressed = turned + (level.levers?.length ?? 0) + (level.flaps?.length ?? 0);
+  const standing = pressed + (level.buttons?.length ?? 0);
+  const broken = standing + (level.doors?.length ?? 0);
+  return { loose, tiles, beads, sunk, turned, pressed, standing, broken, size: broken + (level.panes?.length ?? 0) };
 }
 
 export type RowLayout = ReturnType<typeof rowLayout>;
@@ -39,12 +47,15 @@ export class Recorder {
   private readonly steps: number;
   private block: Float32Array | null = null;
   private row = 0;
+  /** How much of each switched board is there, from 0 to 1, so it fades in and out. */
+  private shown: number[];
 
   constructor(readonly level: Level, readonly placed: readonly Placed[]) {
     this.sim = new Sim(level, placed);
     this.steps = stepsPerSecond(level) / RATE;
     this.looseIds = this.sim.loose.map((p) => p.id);
     this.layout = rowLayout(level, this.looseIds.length);
+    this.shown = this.sim.standing.map(Number);
     this.write(); // how everything stands before the drop
   }
 
@@ -96,6 +107,9 @@ export class Recorder {
     for (const p of sim.marbles) { put(p.x); put(p.y); put(p.angle); }
     sim.sunk.forEach(put);
     sim.turned.forEach(put);
+    sim.pressed.forEach((s) => put(Math.min(1, s / SINK)));
+    sim.standing.forEach((there, i) => put(this.shown[i] = Math.max(0, Math.min(1, this.shown[i] + (there ? 1 : -1) / (FADE * RATE)))));
+    sim.broken.forEach((s) => put(Math.min(SHATTER, s)));
     if (++this.row % BLOCK === 0) {
       this.blocks.push(b);
       this.block = null;

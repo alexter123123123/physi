@@ -34,9 +34,11 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
   const mark = useMemo(() => makeMutable(0), []);
   const sag = useMemo(() => makeMutable(0), []);
   const burst = useMemo(() => makeMutable(0), []);
+  /** Lights up the teleports when something goes through. */
+  const flash = useMemo(() => makeMutable(0), []);
   const dip = useMemo(() => makeMutable(0), []);
 
-  const chain = camera.travel > 0 || !!(level.hoists ?? level.dominoes ?? level.levers ?? level.flaps);
+  const chain = camera.travel > 0 || !!(level.hoists ?? level.dominoes ?? level.levers ?? level.flaps ?? level.buttons ?? level.belts ?? level.panes ?? level.rings);
   const tape = useRef<{ key: string; recorder: Recorder } | null>(null);
   const work = useRef(0);
   const heard = useRef({ events: 0, tick: 0 });
@@ -55,6 +57,13 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
       burst.value = withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: 700 }));
     } else if (e.type === 'miss') {
       feedback.miss();
+    } else if (e.type === 'press') {
+      feedback.click();
+    } else if (e.type === 'warp') {
+      flash.value = withSequence(withTiming(1, { duration: 0 }), withTiming(0, { duration: 320 }));
+      feedback.whoosh();
+    } else if (e.type === 'smash') {
+      feedback.smash();
     } else if (e.type === 'tick') {
       if (e.speed < 0.35 || now - heard.current.tick < TICK_GAP) return;
       heard.current.tick = now;
@@ -67,10 +76,12 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
         withSpring(0, { damping: 7, stiffness: 420, mass: 0.6 }),
       );
       feedback.bounce(Math.min(1, e.speed / 5));
+    } else if (e.surface === 'glass') {
+      if (e.speed > 0.3) feedback.tick(Math.min(0.8, e.speed / 3));
     } else if (e.surface !== 'bench' && e.speed > 0.4) {
       feedback.knock(Math.min(0.7, e.speed / 6));
     }
-  }, [burst, camera, chain, dip, feedback, level, sag, taken]);
+  }, [burst, camera, chain, dip, feedback, flash, level, sag, taken]);
 
   const ended = useRef<() => void>(() => {});
   const current = useRef<(n: number) => boolean>(() => false);
@@ -174,5 +185,5 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
 
   useEffect(() => () => cancelAnimationFrame(work.current), []);
 
-  return { phase, got, trail, stop, taken, mark, scene, sag, burst, dip, prepare, start, reset };
+  return { phase, got, trail, stop, taken, mark, scene, sag, burst, dip, flash, prepare, start, reset };
 }

@@ -10,12 +10,13 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { airLanes, canTurn, comesLoose, windbreaks } from '../game/shapes';
+import { airLanes, BELT, canTurn, comesLoose, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import {
   Air, Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, StarShape, Trampoline, trampolineOutline,
 } from './art';
 import { Backdrop, Machine } from './Board';
+import { Belt, Ring, RingFlash } from './gadgets';
 import { useFeedback } from './feedback';
 import { layoutFor, type Layout } from './layout';
 import { Party } from './Party';
@@ -30,7 +31,7 @@ const rad = (deg: number) => {
   return (deg * Math.PI) / 180;
 };
 
-const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon' };
+const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon', ring: 'Teleport', belt: 'Belt' };
 
 type Props = {
   level: Level;
@@ -93,7 +94,8 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
   };
 
   const windy = !!level.fans || level.tools.some((t) => t.kind === 'fan');
-  const flow = useFlow(windy);
+  const rolling = !!level.belts || level.tools.some((t) => t.kind === 'belt');
+  const flow = useFlow((windy || rolling) && !won); // behind the party nothing moves, so all the speed goes to the confetti
   const reaches = useMemo(() => {
     const stops = windbreaks(level.wood, inAir);
     return {
@@ -110,7 +112,7 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
 
   const sprite = (t: ToolState, on: boolean, fixed: boolean) => (
     <ToolSprite
-      key={t.id} tool={t} sag={run.sag} flow={flow} reach={reaches.tools[t.id]}
+      key={t.id} tool={t} sag={run.sag} flow={flow} flash={run.flash} reach={reaches.tools[t.id]}
       nail={phase === 'edit' && (on || held?.id === t.id)} view={fixed ? camera.y : undefined}
     />
   );
@@ -132,7 +134,7 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
                   <Fan spin={flow} fixed />
                 </Group>
               ))}
-              <Machine level={level} scene={run.scene} />
+              <Machine level={level} scene={run.scene} flow={flow} flash={run.flash} />
               {phase !== 'edit' && placed.map((p) => comesLoose(p.kind) && (
                 <Group key={p.id} transform={[{ translateX: p.x }, { translateY: p.y }]}>{p.kind === 'iron' ? <Nail /> : <Peg />}</Group>
               ))}
@@ -304,7 +306,7 @@ const HeaderStar = memo(function HeaderStar({ taken }: Taken) {
   );
 });
 
-/** Turns steadily while there is wind in the level. Drives the blades and the air. */
+/** Turns steadily while there is wind or a belt in the level. Drives the blades, the air and the belts. */
 function useFlow(on: boolean) {
   const still = useReducedMotion();
   const flow = useSharedValue(0.1);
@@ -317,10 +319,12 @@ function useFlow(on: boolean) {
   return flow;
 }
 
-type SpriteProps = { tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; reach?: number[]; nail: boolean; view?: SharedValue<number> };
+const LOOSE_BELT = { x: 0, y: 0, width: BELT.tool };
+
+type SpriteProps = { tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; reach?: number[]; nail: boolean; view?: SharedValue<number> };
 
 /** `view` is given for a tool drawn above the bench, which does not slide with the board: in the tray or in the hand. */
-function ToolSprite({ tool, sag, flow, reach, nail, view }: SpriteProps) {
+function ToolSprite({ tool, sag, flow, flash, reach, nail, view }: SpriteProps) {
   const { kind } = tool;
   const loose = comesLoose(kind);
   const transform = useDerivedValue(() => [
@@ -333,6 +337,9 @@ function ToolSprite({ tool, sag, flow, reach, nail, view }: SpriteProps) {
     <Group transform={transform}>
       {kind === 'trampoline' && <Trampoline sag={sag} />}
       {kind === 'plank' && <Plank />}
+      {kind === 'belt' && <Belt spot={LOOSE_BELT} flow={flow} />}
+      {kind === 'ring' && <Ring />}
+      {kind === 'ring' && <RingFlash flash={flash} />}
       {kind === 'iron' && nail && <Nail />}
       {kind === 'iron' && <Iron turn={tool.turn} />}
       {kind === 'balloon' && nail && <Peg />}
@@ -353,6 +360,8 @@ const STEMS: Record<ToolKind, { above: number; below: number }> = {
   iron: { above: 0, below: 0 },
   balloon: { above: 0, below: 0 },
   fan: { above: 26, below: 26 },
+  ring: { above: 9, below: 9 },
+  belt: { above: 10, below: 10 },
 };
 
 function KnobShape() {

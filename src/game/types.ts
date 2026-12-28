@@ -4,7 +4,7 @@ export const BOARD = { width: 390, height: 550 } as const;
 export type Point = { x: number; y: number };
 export type Spot = Point & { angle: number };
 
-export type ToolKind = 'plank' | 'trampoline' | 'iron' | 'fan' | 'balloon';
+export type ToolKind = 'plank' | 'trampoline' | 'iron' | 'fan' | 'balloon' | 'ring' | 'belt';
 export type Placed = Spot & { id: string; kind: ToolKind };
 
 /** Fixed wood: a shelf when wide, a wall when tall. */
@@ -30,6 +30,15 @@ export type Flap = Point & { length: number; drop: number; lift?: number };
 
 /** A bucket on a rope over two pulleys. When something heavy lands in it, it sinks and lifts the gate as far. */
 export type Hoist = { bucket: Point; gate: Point; travel: number; pulleys: number };
+
+/** A push button. At 0 degrees it faces up. The first thing that touches it presses it, and it stays down. */
+export type Button = Spot;
+
+/** A board that a button switches. A red one is there until the button is pressed, a green one appears at that moment. */
+export type Door = Wood & { button: number; color: 'red' | 'green' };
+
+/** A moving belt. Its top runs to the right, or to the left. A button can turn it around. */
+export type Belt = Point & { width: number; angle?: number; left?: boolean; button?: number };
 
 export type LevelPlan = {
   /** Never changes and is never used again, also when levels are added or removed: a player's stars are saved under it. */
@@ -60,6 +69,13 @@ export type LevelPlan = {
   hoists?: Hoist[];
   /** Marbles, already settled, so they lie still until something lets them go. */
   marbles?: Point[];
+  buttons?: Button[];
+  doors?: Door[];
+  belts?: Belt[];
+  /** Glass. It carries the basketball, and breaks under anything that lands hard. */
+  panes?: Wood[];
+  /** Teleports, facing up at 0 degrees. Two in a row belong together. The last one may be waiting for the player's. */
+  rings?: Spot[];
   stars: Point[];
   /** Tools the player gets. They come out of the tray flat: turning them is part of the puzzle. */
   tools: { kind: ToolKind }[];
@@ -74,13 +90,16 @@ export type LevelPlan = {
 /** A level as it is played. `number` is its place in the whole game. */
 export type Level = LevelPlan & { number: number };
 
-export type Surface = 'mat' | 'wood' | 'basket' | 'bench' | 'iron';
+export type Surface = 'mat' | 'wood' | 'basket' | 'bench' | 'iron' | 'belt' | 'glass';
 
 export type SimEvent =
   | { type: 'bounce'; surface: Surface; speed: number }
   | { type: 'clank'; speed: number }
   | { type: 'tick'; speed: number }
   | { type: 'star'; index: number }
+  | { type: 'press'; index: number }
+  | { type: 'warp' }
+  | { type: 'smash'; index: number }
   | { type: 'win' }
   | { type: 'miss' };
 

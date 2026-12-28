@@ -17,6 +17,8 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
   writes it down as rows of numbers. `usePlayer` reads those rows on the thread that draws. A slow moment in the physics or in React
   can no longer make the ball stutter. (In busy moments the physics alone took up to 19 of the 16 milliseconds there are, measured
   with the iPhone's engine on a computer.)
+- **Never blend across a teleport.** `usePlayer` blends two rows, and halfway through a teleport there is no ball. When something moves
+  more than 30 units from one row to the next, the new place is shown at once.
 - **Draw still things once.** `Backdrop` turns paper, shelves and hooks into one picture. Only `Machine` is drawn again in each frame.
 - **No blur in anything that moves.** A blurred shadow is the most expensive thing here. Moving parts use `RoundShade` and `BarShade`.
 - **Build the party before it is needed.** It is made just after a level opens and kept hidden. All confetti is one `Atlas`.
@@ -28,6 +30,7 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 - **One physics file.** The app, the tests and the level checker all use `src/game/sim.ts`, so the checker's answer is the game's answer.
 - **One set of sizes.** Drawing and physics share `src/game/shapes.ts`. What you see is what the ball hits.
 - **`src/game` never imports React.**
+- **Nothing may be removed during a physics step.** Buttons and glass note what happened, and `follow()` changes the board before the next one.
 - **A joint's limits** are measured from where the body starts unless `referenceAngle` is set. The seesaw, the levers and the flaps need `referenceAngle: 0`.
 - **100 board units = 1 metre**, with real gravity.
 - Functions called inside `useDerivedValue` need `'worklet'`. A browser does not complain, an iPhone crashes.
@@ -39,7 +42,7 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 | `src/game` | Physics, sizes, placement rules |
 | `src/levels` | One file per chapter |
 | `src/app` | The screens, by Expo Router: home, settings, chapters, one chapter, one level |
-| `src/ui` | What the screens show: art, sound, touch |
+| `src/ui` | What the screens show: art, sound, touch. `gadgets.tsx` draws the objects of chapter 3 |
 | `scripts` | Level checker, sound maker, pictures for the menu |
 
 [db]: https://expo.dev/blog/doodle-brawl-drawn-in-code

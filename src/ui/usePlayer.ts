@@ -24,6 +24,15 @@ type Deck = {
   end: number;
 };
 
+const JUMP = 30; // units: nothing moves this far from one row to the next, except through a teleport
+
+/** Buttons and glass hardly ever change, so what shows them is only told when they do. */
+function change(to: SharedValue<number[]>, next: number[]) {
+  'worklet';
+  const now = to.value;
+  if (next.some((n, i) => n !== now[i])) to.value = next;
+}
+
 /** A ball or balloon of the scene, which moves on its own once the run starts. */
 const loosePart = (home: Point) => ({ home, x: makeMutable(home.x), y: makeMutable(home.y), turn: makeMutable(0) });
 
@@ -32,6 +41,9 @@ const atRest = (level: Level) => ({
   tiles: (level.dominoes ?? []).flatMap((d) => rowOf(d).flatMap((t) => [t.x, t.y, 0])),
   beads: (level.marbles ?? []).flatMap((m) => [m.x, m.y, 0]),
   sunk: (level.hoists ?? []).map(() => 0),
+  pressed: (level.buttons ?? []).map(() => 0),
+  standing: (level.doors ?? []).map((d) => Number(d.color === 'red')),
+  broken: (level.panes ?? []).map(() => 0),
   turned: [...(level.levers ?? []).map((l) => l.rest), ...(level.flaps ?? []).map(flapAngle)].map((deg) => (deg * Math.PI) / 180),
 });
 
@@ -49,6 +61,11 @@ export function makeScene(level: Level) {
     sunk: makeMutable(rest.sunk),
     /** Levers first, then flaps, in radians. */
     turned: makeMutable(rest.turned),
+    /** How far each button is down, and how much of each switched board is there, from 0 to 1. */
+    pressed: makeMutable(rest.pressed),
+    standing: makeMutable(rest.standing),
+    /** Seconds since each pane of glass broke. */
+    broken: makeMutable(rest.broken),
   };
 }
 
@@ -69,6 +86,9 @@ export function putSceneBack(level: Level, scene: Scene) {
   scene.beads.value = rest.beads;
   scene.sunk.value = rest.sunk;
   scene.turned.value = rest.turned;
+  scene.pressed.value = rest.pressed;
+  scene.standing.value = rest.standing;
+  scene.broken.value = rest.broken;
 }
 
 type Report = {
@@ -97,30 +117,37 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
     d.clock = Math.min(d.clock + seconds * RATE, d.blocks.length * BLOCK - 1.001);
     const at = Math.floor(d.clock);
     const t = d.clock - at;
-    const { size, loose, tiles, beads, sunk, turned } = d.layout;
+    const { size, loose, tiles, beads, sunk, turned, pressed, standing, broken } = d.layout;
     const a = d.blocks[Math.floor(at / BLOCK)];
     const b = d.blocks[Math.floor((at + 1) / BLOCK)];
     const i = (at % BLOCK) * size;
     const j = ((at + 1) % BLOCK) * size;
     const mix = (k: number) => a[i + k] + (b[j + k] - a[i + k]) * t;
+    // A teleport moves a ball far between two rows. Blending those would show it halfway, where it never was.
+    const place = (part: { x: SharedValue<number>; y: SharedValue<number> }, k: number) => {
+      const leap = Math.hypot(b[j + k] - a[i + k], b[j + k + 1] - a[i + k + 1]) > JUMP;
+      part.x.value = leap ? b[j + k] : mix(k);
+      part.y.value = leap ? b[j + k + 1] : mix(k + 1);
+    };
     const list = (from: number, to: number) => {
       const out: number[] = [];
       for (let k = from; k < to; k++) out.push(mix(k));
       return out;
     };
-    scene.ball.x.value = mix(0);
-    scene.ball.y.value = mix(1);
+    place(scene.ball, 0);
     scene.ball.angle.value = mix(2);
     scene.tilt.value = mix(3);
     for (let n = 0; n < d.loose.length; n++) {
-      d.loose[n].x.value = mix(loose + n * 3);
-      d.loose[n].y.value = mix(loose + n * 3 + 1);
+      place(d.loose[n], loose + n * 3);
       d.loose[n].turn.value = mix(loose + n * 3 + 2);
     }
     if (beads > tiles) scene.tiles.value = list(tiles, beads);
     if (sunk > beads) scene.beads.value = list(beads, sunk);
     if (turned > sunk) scene.sunk.value = list(sunk, turned);
-    if (size > turned) scene.turned.value = list(turned, size);
+    if (pressed > turned) scene.turned.value = list(turned, pressed);
+    if (standing > pressed) change(scene.pressed, list(pressed, standing));
+    if (broken > standing) change(scene.standing, list(standing, broken));
+    if (size > broken) change(scene.broken, list(broken, size));
     const focus = b[j + 4];
     if (view && hands && travel && at < d.decided && focus === focus && !hands.value) followView(view, travel, focus, seconds);
 

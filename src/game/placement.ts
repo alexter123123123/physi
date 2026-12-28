@@ -1,4 +1,4 @@
-import { BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
+import { beltShape, buttonShape, paneShape, ringShape, BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
 import { BOARD, type Level, type Placed, type Point, type Spot, type ToolKind } from './types';
 
 /** Tools snap to this many board units, so aiming never needs pixel precision. */
@@ -65,6 +65,11 @@ function sceneShapes(level: Level): Point[][] {
     box(basket.x - BASKET.halfWidth, basket.y + BASKET.top, basket.x + BASKET.halfWidth, basket.y + BASKET.bottom),
     ...level.wood.map(woodShape),
     ...(level.fans ?? []).map(fanShape),
+    ...(level.buttons ?? []).map(buttonShape),
+    ...(level.doors ?? []).map(woodShape), // also where one will appear
+    ...(level.belts ?? []).map(beltShape),
+    ...(level.panes ?? []).map(paneShape),
+    ...(level.rings ?? []).map(ringShape),
   ];
   for (const p of level.irons ?? []) {
     const r = p.small ? MARBLE_RADIUS : IRON_RADIUS;
