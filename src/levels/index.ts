@@ -5,7 +5,7 @@ import { chapter3 } from './chapter3';
 import { chapter4 } from './chapter4';
 
 const PLANS: { name: string; levels: readonly LevelPlan[] }[] = [
-  { name: 'Falling and bouncing', levels: chapter1 },
+  { name: 'First machines', levels: chapter1 },
   { name: 'Chain reactions', levels: chapter2 },
   { name: 'Switches and teleports', levels: chapter3 },
   { name: 'Outside the box', levels: chapter4 },

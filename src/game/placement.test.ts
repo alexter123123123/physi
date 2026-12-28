@@ -8,7 +8,9 @@ import { BOARD } from './types';
 
 test('tools stay on the board and off the basket', () => {
   const p = snapInside({ x: -100, y: BOARD.height + 100 }, 'plank', 45);
-  assert.ok(p.x > 0 && p.y < BOARD.height);
+  assert.ok(p.x === 0 && p.y < BOARD.height); // half of it may stick out at the side, none of it below
+  const ball = snapInside({ x: -100, y: -100 }, 'iron', 0);
+  assert.ok(ball.x >= 20 && ball.y >= 20); // a ball stays inside
   const { basket } = LEVELS[0];
   assert.equal(canPlace(LEVELS[0], [], { id: 't', kind: 'plank', x: basket.x, y: basket.y, angle: 0 }), false);
 });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { canPlace, GRID, TURN } from '../game/placement';
-import { simulate } from '../game/sim';
+import { Sim, simulate } from '../game/sim';
 import type { Level, Placed, Spot } from '../game/types';
 import { CHAPTERS } from '.';
 
@@ -49,16 +49,31 @@ for (const level of chapter1) {
   });
 }
 
-const byName = (name: string) => chapter1.find((l) => l.name === name)!;
-const winsWith = (name: string, spots: Spot[]) =>
-  spots.map((s) => put(byName(name), [s])).filter((p) => legal(byName(name), p) && simulate(byName(name), p).result === 'win').length;
-const heights = (x: number, angle = 0) => Array.from({ length: 40 }, (_, i) => ({ x, y: 100 + i * GRID, angle }));
+const named = (name: string) => chapter1.find((l) => l.name === name)!;
 
-test('First Bounce: a flat trampoline never wins', () => assert.equal(winsWith('First Bounce', heights(80)), 0));
-test('Flat Out: flat beats turned, the opposite of First Bounce', () => {
-  assert.ok(winsWith('Flat Out', heights(190)) > 2 * winsWith('Flat Out', heights(190, 15)));
+test('Wake-Up Call: most bounces win, but only through the whole machine', () => {
+  const level = named('Wake-Up Call');
+  let tried = 0;
+  let won = 0;
+  for (const x of [10, 40, 70]) for (const y of [240, 300]) for (const angle of [0, 10, 20, 30]) {
+    const placed = put(level, [{ x, y, angle }]);
+    if (!legal(level, placed)) continue;
+    const sim = new Sim(level, placed);
+    while (sim.result === 'running') sim.step();
+    tried++;
+    if (sim.result !== 'win') continue;
+    won++;
+    assert.ok(sim.sunk.every((s) => s > 50), `a shortcut at ${x}, ${y}, ${angle}`);
+  }
+  assert.ok(won > tried / 2, `${won} of ${tried}`);
 });
-test('Updraft: many spots and turns win, because the next level opens only after it', () => {
-  const near = [150, 160, 170, 180, 190].flatMap((x) => [-90, -80, -70].flatMap((a) => heights(x, a).filter((s) => s.y >= 300 && s.y <= 460)));
-  assert.ok(winsWith('Updraft', near) > near.length * 0.4);
+
+test('China Shop: the glass is whole when the ball needs it', () => {
+  const level = named('China Shop');
+  const broken = (spots: readonly Spot[]) => {
+    const sim = new Sim(level, put(level, spots));
+    while (sim.result === 'running') sim.step();
+    return sim.broken[0] > 0;
+  };
+  assert.ok(broken([]) && !broken(level.solution));
 });

@@ -43,7 +43,10 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 - Any win opens the next level, with any number of stars. The challenge is in the stars, never in getting through:
   Cut the Rope found that people who got stuck left ([Game design](3-game-design.md)).
 - *Known risk:* there is no way past a level that a player cannot solve. An earlier version opened the next one after 5 misses.
-  Now a [hint lamp](10-chapter-4.md) comes after three misses and can show the whole answer.
+  Now a [hint lamp](10-chapter-4.md) comes after three misses. Each tap says a little more: the question (`clue`), the idea, then one
+  tool at a time. The card closes with "Got it" or by touching a tool. The red mark where a run stopped waits for the third miss too.
+- A tool that turns may stick out half over the sides and the top. Balls may not, and nothing sticks out below.
+- The first landing of a bowling ball on a trampoline always gives a clear bounce, also after a short fall: it looked dead before.
 - The pictures come from the real game: run `scripts/level-pictures.mjs` after changing a level. A test complains when they are old.
 
 ### The home screen is a toy

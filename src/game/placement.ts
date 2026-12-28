@@ -1,4 +1,4 @@
-import { beltShape, buttonShape, paneShape, ringShape, BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
+import { canTurn, beltShape, buttonShape, paneShape, ringShape, BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
 import { BOARD, type Level, type Placed, type Point, type Spot, type ToolKind } from './types';
 
 /** Tools snap to this many board units, so aiming never needs pixel precision. */
@@ -41,14 +41,18 @@ export function toolBounds(tool: Spot & { kind: ToolKind }) {
   return { l: Math.min(...xs), t: Math.min(...ys), r: Math.max(...xs), b: Math.max(...ys) };
 }
 
-/** Slide a tool back inside the board edges, then snap it to the grid. */
+/**
+ * Slide a tool back to the board, then snap it to the grid. A tool that turns may stick out over the sides and the top by half,
+ * so its middle can always be grabbed. Balls and balloons stay inside.
+ */
 export function snapInside(p: Point, kind: ToolKind, angle: number, height: number = BOARD.height): Point {
   const b = toolBounds({ x: 0, y: 0, angle, kind });
+  const out = canTurn(kind);
   const fit = (n: number, lo: number, hi: number) =>
     Math.min(Math.floor(hi / GRID) * GRID, Math.max(Math.ceil(lo / GRID) * GRID, snap(n)));
   return {
-    x: fit(p.x, -b.l, BOARD.width - b.r),
-    y: fit(p.y, -b.t, height - b.b),
+    x: fit(p.x, out ? 0 : -b.l, BOARD.width - (out ? 0 : b.r)),
+    y: fit(p.y, out ? 0 : -b.t, height - b.b),
   };
 }
 

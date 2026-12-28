@@ -13,11 +13,29 @@
    easier one that lets them show off. ([Puzzledorf][p])
 7. **A twist breaks an assumption** that earlier levels built up. ([Cornell][c])
 
+## What the first full playtest taught us
+
+Forty levels with forty different ideas still felt like filler: 31 of them gave one tool, and the only question left was where exactly
+to put it. New is not the same as surprising. So a level now also needs:
+
+1. **A wrong picture in the player's head.** It looks impossible, or it has an obvious answer that fails where everyone can see it.
+2. **One thought that turns it around.** "The enemy can work for me", "it has to go first", "the machine can run again". If the thought
+   is "a bit more to the left", there is no level.
+3. **Easy hands once the head is there.** With the right thought, about a quarter of the sensible places should win. Hard to see, easy to do.
+4. **A pay-off bigger than the move.** One small act, and a lot happens.
+5. **Usually two tools,** which need each other.
+6. **A third star worth another go:** on a way that only one winning setup in five to ten takes.
+7. **A name that gives nothing away,** and a `clue`: the first thing the lamp says. It points at the question, not at the answer.
+
+Look for shortcuts with random setups anywhere on the board, and see which links of the machine each win went through. In the first
+draft of Wake-Up Call every single win skipped half of the machine, and it still looked right.
+
 ## Checklist for every level
 
 - [ ] The idea fits in one sentence, and no earlier level showed it
 - [ ] The previous level's answer does not work here
 - [ ] Every object has a job
+- [ ] Every win goes through the whole machine: no shortcuts
 - [ ] Doing nothing misses
 - [ ] The checker finds a winning area, not a single lucky spot
 - [ ] The stars are on or near the way to the basket

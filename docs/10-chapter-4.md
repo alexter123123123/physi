@@ -3,6 +3,17 @@
 The player asked for levels that are tricky, not easy, and that each need **one creative solution outside the box**.
 **Status: all ten levels (31 to 40) are built and played through by computer. No player has tried them yet.**
 
+## The levels now
+
+17 No Entry (36, was Foot in the Door), 18 The Well (38, Free Lift), 19 Trapdoor (39, Held Up), 20 Thin Ice (41, Easy Does It),
+21 Locked Lid (42, Two Birds), 22 The Long Wall (44, Over the Top), 23 Master Class (45), and:
+
+**24 Clockwork (50).** The machine runs three times. A teleport at the bottom sends the bowling ball back to the top, and every trip
+opens a gap for the next one: first the way through the glass to the second button, then the way to the seesaw. The third star is
+at the top of the last bounce, where about one winning setup in eight passes.
+
+A name no longer hints at the answer. That is what the lamp is for.
+
 ## The rule for this chapter
 
 **No new objects.** Everything on the board is already known from chapters 1 to 3. What is new is a property the object always had and
@@ -15,7 +26,7 @@ So for every level we wrote down:
 2. **The bait**: the first try that follows from the habit. A test proves that it fails.
 3. **The trick**: the one true sentence that solves it. It is the `idea` in `src/levels/chapter4.ts`, and the first hint.
 
-The **names are hints** too. They only make sense afterwards, or to someone who is close.
+The names were hints too, until players said that some of them gave the answer away.
 
 ## The levels
 

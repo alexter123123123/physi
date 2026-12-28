@@ -35,6 +35,12 @@ const GLASS_HOLDS = 0.44;
 /** A teleport keeps the speed, within these limits in m/s. The upper one makes endless falling end in the same speed every time. */
 const WARP = { least: 1.2, most: 9.5 };
 
+/**
+ * The first landing on a trampoline throws the bowling ball up at least this fast, in m/s. After a very short fall it would
+ * only tremble, and that looks as if a trampoline did nothing to it.
+ */
+const SPRING = { least: 2.7, from: 0.5 };
+
 const v = (x: number, y: number) => new Vec2(x * M, y * M);
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const poly = (pts: readonly (readonly [number, number])[]) => new Polygon(pts.map(([x, y]) => v(x, y)));
@@ -75,6 +81,9 @@ export class Sim {
   private readonly floor: number;
   private winds: { fan: Spot; lanes: number[] }[];
   private events: SimEvent[] = [];
+  /** Bowling balls that have been on a trampoline, and the push the last step still owes them. */
+  private sprung = new Set<Body>();
+  private springs: { body: Body; x: number; y: number }[] = [];
   private inBasketFor = 0;
   private stillFor = 0;
   /** Only with belts: the last time anything got somewhere. A ball can turn against a wall forever. */
@@ -230,6 +239,7 @@ export class Sim {
       gate.setLinearVelocity(new Vec2(0, (want - gate.getPosition().y) / this.dt));
     }
     this.world.step(this.dt, 8, 3);
+    this.spring();
     this.warp();
     this.time += this.dt;
     for (const p of this.pieces) {
@@ -348,6 +358,16 @@ export class Sim {
     this.riding.clear();
   }
 
+  /** The least a trampoline gives back to a bowling ball. */
+  private spring() {
+    for (const { body, x, y } of this.springs) {
+      const vel = body.getLinearVelocity();
+      const more = SPRING.least - (vel.x * x + vel.y * y);
+      if (more > 0) body.setLinearVelocity(new Vec2(vel.x + x * more, vel.y + y * more));
+    }
+    this.springs.length = 0;
+  }
+
   /** In at one teleport, out at the other, straight ahead and just as fast. */
   private warp() {
     if (this.rings.length < 2) return;
@@ -424,7 +444,13 @@ export class Sim {
     if (!names.includes('ball')) {
       if (names.includes('balloon')) return;
       if (names.includes('marble') || names.includes('domino')) this.events.push({ type: 'tick', speed });
-      else this.events.push({ type: 'clank', speed, hit: spotOf(meeting, va.length() > vb.length() ? a.getBody() : b.getBody()) });
+      else if (names.includes('mat') && names.includes('iron')) {
+        const body = (names[0] === 'iron' ? a : b).getBody();
+        const hit = spotOf(meeting, body);
+        this.events.push({ type: 'spring', speed, hit });
+        if (speed > SPRING.from && !this.sprung.has(body)) this.springs.push({ body, x: hit.nx, y: hit.ny });
+        this.sprung.add(body);
+      } else this.events.push({ type: 'clank', speed, hit: spotOf(meeting, va.length() > vb.length() ? a.getBody() : b.getBody()) });
       return;
     }
     const other = names[names[0] === 'ball' ? 1 : 0];

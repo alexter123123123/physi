@@ -48,6 +48,8 @@ export type LevelPlan = {
   name: string;
   /** The one thing this level shows that no earlier level did. Every level needs its own. */
   idea: string;
+  /** The first hint: it says where to look, and gives nothing away. Left out when the idea itself is a gentle start. */
+  clue?: string;
   /** Where the ball starts. */
   ball: Point;
   /** The ball sits on something instead of hanging from the claw. */
@@ -98,6 +100,8 @@ export type Hit = Point & { nx: number; ny: number };
 export type SimEvent =
   | { type: 'bounce'; surface: Surface; speed: number; hit: Hit }
   | { type: 'clank'; speed: number; hit: Hit }
+  /** The bowling ball on a trampoline. */
+  | { type: 'spring'; speed: number; hit: Hit }
   | { type: 'tick'; speed: number }
   | { type: 'star'; index: number }
   | { type: 'press'; index: number }

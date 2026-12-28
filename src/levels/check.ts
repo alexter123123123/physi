@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { canPlace, GRID, TURN } from '../game/placement';
+import { canPlace, GRID, snapInside, TURN } from '../game/placement';
 import { Sim, simulate } from '../game/sim';
 import type { Level, Placed, Spot } from '../game/types';
 
 export const put = (level: Level, spots: readonly Spot[]): Placed[] => spots.map((s, i) => ({ ...s, id: `t${i}`, kind: level.tools[i].kind }));
-export const legal = (level: Level, placed: Placed[]) => placed.every((p) => canPlace(level, placed, p));
+/** Whether a finger could put the tools there: nothing overlaps, and no tool is further out than it can be dragged. */
+export const legal = (level: Level, placed: Placed[]) =>
+  placed.every((p) => {
+    const at = snapInside(p, p.kind, p.angle, level.height);
+    return canPlace(level, placed, p) && at.x === p.x && at.y === p.y;
+  });
 
 /** What every level from chapter 2 on has to pass. */
 export function check(level: Level) {

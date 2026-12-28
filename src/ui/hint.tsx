@@ -1,34 +1,36 @@
-/** Help for a level that does not want to give way: first the idea in words, then where the tools go, one by one. */
+/** Help for a level that does not want to give way. */
 import { Circle, DashPathEffect, Group, Path } from '@shopify/react-native-skia';
-import { memo, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { cancelAnimation, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Level, Spot, ToolKind } from '../game/types';
 import { OUTLINES } from './art';
 import { C } from './theme';
+import { HELP_AFTER } from './useRun';
 
-const AFTER = 3; // misses
-const READ = 9000; // milliseconds the words stay
-
-/** `shown` is how many tools the player has asked to see. */
+/** Help comes one step at a time: a clue, the idea, then where each tool goes. It stays until the player closes it or takes a tool. */
 export function useHint(level: Level, misses: number, looking: boolean) {
-  const [taps, setTaps] = useState(0);
+  const words = level.clue ? [level.clue, level.idea] : [level.idea];
+  const last = words.length + level.solution.length - 1;
+  const [step, setStep] = useState(0);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const later = setTimeout(() => setOpen(false), READ);
-    return () => clearTimeout(later);
-  }, [open, taps]);
   return {
-    offered: misses >= AFTER,
+    offered: misses >= HELP_AFTER,
     open: open && looking,
-    shown: Math.max(0, Math.min(taps - 1, level.solution.length)),
-    /** Shows the words, and with another tap while they are there also the next tool. Says which one is new, or -1. */
+    text: words[Math.min(step, words.length - 1)],
+    /** Tools whose place is shown. */
+    shown: Math.max(0, step - words.length + 1),
+    /** What one more step would give. Null after the last one. */
+    next: step >= last ? null : step < words.length - 1 ? 'words' as const : 'tool' as const,
+    toggle: () => setOpen((now) => !now),
+    close: useCallback(() => setOpen(false), []),
+    /** One step further. Where a tool goes can only be seen on the board, so then the card makes room. Says which tool it is, or -1. */
     more() {
-      const next = open || !taps ? taps + 1 : taps;
-      setTaps(next);
-      setOpen(true);
-      return next > taps ? next - 2 : -1;
+      const to = Math.min(last, step + 1);
+      setStep(to);
+      if (to < words.length) return -1;
+      setOpen(false);
+      return to - words.length;
     },
   };
 }

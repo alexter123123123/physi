@@ -4,6 +4,11 @@ The machine is already built, but one to three links are missing. The first leve
 the board can be taller than the screen and slides with one thumb. **Status: all eleven levels (9 to 19) are built and tested by
 computer. We only have a player's opinion on Top Shelf.**
 
+## The levels now
+
+5 Tunnel, 6 Giant Killer, 7 Not Quite (was Last Straw), 8 Crossroads (was Shut the Gate), 9 The Big One. The others below were taken
+out after the first full playtest: they worked, but there was nothing to find out in them.
+
 ## What makes a chain reaction fun rather than annoying
 
 The research notes behind this are linked in [Sources](sources.md), 30 to 38.

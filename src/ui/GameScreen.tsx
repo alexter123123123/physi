@@ -96,6 +96,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
   const { phase, reset } = run;
   const [touched, setTouched] = useState(false);
   const hint = useHint(level, run.misses, phase === 'edit');
+  const { close: closeHint } = hint;
   const demo = done ? undefined : level.demo;
 
   // Picking up a tool mid-run stops the run, so a player never has to wait to try again.
@@ -103,8 +104,9 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
   phaseRef.current = phase;
   const onGrab = useCallback(() => {
     setTouched(true);
+    closeHint();
     if (phaseRef.current !== 'edit') reset();
-  }, [reset]);
+  }, [closeHint, reset]);
   const { tools, placed, inAir, held, selected, hasTurned, gesture, homes } = useTools(level, L, camera, feedback, phase === 'edit', onGrab);
 
   const pressed = useSharedValue(1);
@@ -124,6 +126,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
     if (won) onWon(level.id, got);
   }, [got, level.id, onWon, won]);
   const onPlay = () => {
+    closeHint();
     if (phase === 'edit') run.start(placed, tools);
     else run.reset();
   };
@@ -146,6 +149,11 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
   };
 
   const onHint = () => {
+    if (!hint.open) notes.hint();
+    feedback.pickUp();
+    hint.toggle();
+  };
+  const onMoreHint = () => {
     notes.hint();
     feedback.pickUp();
     const spot = level.solution[hint.more()];
@@ -280,11 +288,18 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
         />
       )}
       {hint.open && !won && (
-        <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOut.duration(160)} style={[styles.hint, { top: insets.top + HEADER + 6 }]} accessibilityLiveRegion="polite">
-          <Text style={styles.idea} maxFontSizeMultiplier={1.2}>{level.idea}</Text>
-          <Text style={styles.idle} maxFontSizeMultiplier={1.2}>
-            {hint.shown < level.solution.length ? `Tap the lamp again to see where ${hint.shown ? 'the next tool' : level.solution.length > 1 ? 'one tool' : 'the tool'} goes.` : 'Put it on the dashed shape, turned the same way.'}
-          </Text>
+        <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOut.duration(120)} style={[styles.hint, { top: insets.top + HEADER + 6 }]} accessibilityLiveRegion="polite">
+          <Text style={styles.idea} maxFontSizeMultiplier={1.2}>{hint.text}</Text>
+          <View style={styles.choices}>
+            {hint.next && (
+              <Pressable accessibilityRole="button" onPress={onMoreHint} style={({ pressed: down }) => [styles.choice, down && styles.down]}>
+                <Text style={styles.choiceText} maxFontSizeMultiplier={1.2}>{hint.next === 'words' ? 'Tell me more' : hint.shown ? 'Show the next tool' : level.solution.length > 1 ? 'Show one tool' : 'Show where it goes'}</Text>
+              </Pressable>
+            )}
+            <Pressable accessibilityRole="button" onPress={closeHint} style={({ pressed: down }) => [styles.choice, styles.main, down && styles.down]}>
+              <Text style={[styles.choiceText, styles.mainText]} maxFontSizeMultiplier={1.2}>Got it</Text>
+            </Pressable>
+          </View>
         </Animated.View>
       )}
 
@@ -575,8 +590,13 @@ const styles = StyleSheet.create({
   ghost: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6 },
   ghostLabel: { fontFamily: FONT, fontSize: 14, color: C.cream },
   lamp: { position: 'absolute', width: 44, height: 44 },
-  hint: { position: 'absolute', left: 16, right: 16, alignSelf: 'center', maxWidth: 460, marginHorizontal: 'auto', backgroundColor: '#fffaf0', borderRadius: 12, borderWidth: 3, borderColor: C.brass[1], paddingHorizontal: 14, paddingVertical: 10, gap: 3, pointerEvents: 'none' },
+  hint: { position: 'absolute', left: 16, right: 16, alignSelf: 'center', maxWidth: 460, marginHorizontal: 'auto', backgroundColor: '#fffaf0', borderRadius: 12, borderWidth: 3, borderColor: C.brass[1], paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, gap: 10 },
+  choices: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
+  choice: { minHeight: 44, flexShrink: 1, paddingHorizontal: 14, borderRadius: 10, borderWidth: 2, borderColor: C.brass[1], alignItems: 'center', justifyContent: 'center' },
+  choiceText: { fontFamily: FONT, fontSize: 16, color: C.ink },
+  main: { backgroundColor: C.red, borderColor: C.red, minWidth: 88 },
+  mainText: { color: '#fff' },
+  down: { opacity: 0.7 },
   idea: { fontFamily: FONT, fontSize: 18, lineHeight: 24, color: C.ink, textAlign: 'center' },
-  idle: { fontFamily: FONT, fontSize: 14, color: C.red, textAlign: 'center' },
   play: { position: 'absolute' },
 });

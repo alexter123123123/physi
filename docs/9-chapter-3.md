@@ -6,6 +6,18 @@ No player has tried them yet.**
 
 The player chose four objects out of [eight drawn ideas](../design/chapter3-ideas.jpg): buttons, teleports, a moving belt and glass.
 
+## The levels now
+
+| | Name | What it shows |
+| --- | --- | --- |
+| 10 | Doorbell (25) | A button opens a door somewhere else |
+| 11 | After You (49) | The belt carries the bowling ball too. It breaks the glass and fills the hole, if it goes first. Nothing here works without the belt |
+| 12 | Tug of War (48) | One balloon under a belt presses both buttons, because the first one turns the belt around. Replaces Upside Down |
+| 13 | Detour (32, was Round Trip) | |
+| 14 | Road Works (33) | |
+| 15 | Big Jump (34, was Faster and Faster) | |
+| 16 | Crash Course (35) | |
+
 ## How the new objects behave
 
 | Object | Rules |

@@ -19,6 +19,9 @@ const TICK_GAP = 90; // milliseconds between the small sounds of dominoes and ma
 /** Milliseconds a frame spent on working out a run: while the player looks at the board, and while the run is shown. */
 const BUDGET = { waiting: 5, running: 9 };
 
+/** Misses before a level offers any help. */
+export const HELP_AFTER = 3;
+
 const inOrder = (spots: readonly Placed[]) => [...spots].sort((a, b) => (a.id < b.id ? -1 : 1)); // the order they were placed in must not matter
 const keyOf = (placed: readonly Placed[]) => JSON.stringify(placed);
 
@@ -51,10 +54,17 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const heard = useRef({ events: 0, tick: 0 });
   const putBack = useRef<() => void>(() => {});
   const running = useRef(false);
+  const missed = useRef(0);
 
   const onEvent = useCallback((e: SimEvent, row: number) => {
     const now = performance.now();
     const born = row / RATE;
+    const give = (speed: number) => {
+      sag.value = withSequence(
+        withTiming(Math.min(9, speed * 1.8), { duration: 45 }),
+        withSpring(0, { damping: 7, stiffness: 420, mass: 0.6 }),
+      );
+    };
     if (e.type === 'star') {
       taken[e.index].value = withTiming(1, { duration: 640, easing: Easing.linear });
       feedback.star();
@@ -78,14 +88,15 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       if (e.speed < 0.35 || now - heard.current.tick < TICK_GAP) return;
       heard.current.tick = now;
       feedback.tick(Math.min(0.6, e.speed / 4));
+    } else if (e.type === 'spring') {
+      give(e.speed * 1.5);
+      feedback.bounce(Math.min(1, 0.35 + e.speed / 5));
+      show.puff('dust', e.hit, Math.min(1.3, 0.6 + e.speed / 6), born);
     } else if (e.type === 'clank' || e.surface === 'iron') {
       if (e.speed > 1) show.puff('spark', e.hit, Math.min(1.3, 0.5 + e.speed / 8), born);
       if (e.speed > 0.4) feedback.clank(Math.min(0.8, e.speed / 5));
     } else if (e.surface === 'mat') {
-      sag.value = withSequence(
-        withTiming(Math.min(9, e.speed * 1.8), { duration: 45 }),
-        withSpring(0, { damping: 7, stiffness: 420, mass: 0.6 }),
-      );
+      give(e.speed);
       feedback.bounce(Math.min(1, e.speed / 5));
       show.squash(e.hit, e.speed);
       if (e.speed > 1.5) show.puff('dust', e.hit, Math.min(1.2, e.speed / 5), born);
@@ -212,8 +223,10 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       reset();
       if (!chain) return;
       const spot = recorder.stoppedAt;
-      setStop(spot);
       camera.glide((spot ?? level.ball).y, 500);
+      // The mark is help, so it waits as long as the lamp does.
+      if (++missed.current < HELP_AFTER) return;
+      setStop(spot);
       mark.value = withDelay(450, withSequence(withTiming(1, { duration: 700 }), withTiming(0, { duration: 0 }), withTiming(1, { duration: 700 }), withTiming(0, { duration: 0 })));
     };
     workOn();

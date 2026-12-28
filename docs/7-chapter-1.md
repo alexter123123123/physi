@@ -2,6 +2,17 @@
 
 Eight levels, five objects. Read this before changing a level or planning chapter 2.
 
+## The levels now
+
+After the first playtest of all 40 levels, 21 levels went and 5 new ones came: 24 in all. Everything below this section is about the chapter as it was before.
+
+| | Name | What it shows |
+| --- | --- | --- |
+| 1 | Wake-Up Call (id 46) | One bounce sets a whole machine going. Nine out of ten bounces win, but only through every link |
+| 2 | China Shop (47) | The thing in your way can do a job for you: the bowling ball would smash the bridge, or can press the button |
+| 3 | Crosswind (10) | Wind carries the ball away, and a plank can block it |
+| 4 | Chain Reaction (12) | You can steer the helper |
+
 ## The rule
 
 **Every level shows one thing no earlier level showed.** Write it as a true sentence the player did not know. "The same, but

@@ -31,10 +31,11 @@ test('after the last level the game goes on with the missing stars', () => {
 });
 
 test('stars saved before levels were removed still count, and removed levels do not', () => {
-  const old: Best = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, 2]));
-  assert.equal(upNext(old), CHAPTERS[0].levels.length);
-  assert.deepEqual(tally(old, CHAPTERS[0]), { won: 8, stars: 16, of: 24, open: true });
-  assert.deepEqual(tally(old, CHAPTERS[1]), { won: 0, stars: 0, of: 33, open: true });
+  const old: Best = Object.fromEntries(Array.from({ length: 45 }, (_, i) => [i + 1, 2])); // every level of the first 45 won
+  const kept = (i: number) => CHAPTERS[i].levels.filter((l) => l.id <= 45).length;
+  assert.equal(upNext(old), 0); // on to the new ones
+  CHAPTERS.forEach((c, i) => assert.deepEqual(tally(old, c), { won: kept(i), stars: 2 * kept(i), of: 3 * c.levels.length, open: true }));
+  LEVELS.forEach((l, i) => assert.ok(l.id > 45 ? isOpen(old, i) || LEVELS[i - 1].id > 45 : isOpen(old, i))); // nothing the player had closes again
 });
 
 test('a chapter opens when the one before it is finished', () => {

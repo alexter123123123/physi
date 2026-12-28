@@ -30,3 +30,19 @@ test('Crash Course: all the glass breaks', () => {
   while (sim.result === 'running') sim.step();
   assert.ok(sim.broken.every((s) => s > 0));
 });
+
+test('Tug of War: the balloon presses both buttons, the near one first', () => {
+  const level = chapter3.find((l) => l.name === 'Tug of War')!;
+  const sim = new Sim(level, put(level, level.solution));
+  const pressed: number[] = [];
+  while (sim.result === 'running') for (const e of sim.step()) if (e.type === 'press') pressed.push(e.index);
+  assert.deepEqual(pressed, [0, 1]);
+});
+
+test('After You: the bowling ball breaks every window and stays in the hole', () => {
+  const level = chapter3.find((l) => l.name === 'After You')!;
+  const sim = new Sim(level, put(level, level.solution));
+  while (sim.result === 'running') sim.step();
+  assert.ok(sim.broken.every((s) => s > 0));
+  assert.ok(sim.loose[0].x > 270 && sim.loose[0].x < 340 && sim.loose[0].y > 320 && sim.loose[0].y < 370);
+});

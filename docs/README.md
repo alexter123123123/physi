@@ -5,13 +5,13 @@ Read these before adding a tool, a level or a screen.
 1. [Decisions](1-decisions.md): what we are making and what was agreed
 2. [The Incredible Machine](2-the-incredible-machine.md): what the original did, and where its successors struggled
 3. [Game design](3-game-design.md)
-4. [Level design](4-level-design.md): includes the checklist and the planned teaching order
+4. [Level design](4-level-design.md): what makes a level more than filler, and the checklist
 5. [Screens, touch and feel](5-ui-and-feel.md)
 6. [Tech](6-tech.md)
-7. [Chapter 1](7-chapter-1.md): the eight levels, what each one shows and why, and the ones taken out
-8. [Chapter 2](8-chapter-2.md): chain reactions, the eleven levels, the new parts and the sliding view
-9. [Chapter 3](9-chapter-3.md): buttons, teleports, belts and glass, and the eleven levels
-10. [Chapter 4](10-chapter-4.md): no new objects, ten tricks outside the box, and the hint lamp
+7. [Chapter 1](7-chapter-1.md): the first machines
+8. [Chapter 2](8-chapter-2.md): chain reactions, the parts and the sliding view
+9. [Chapter 3](9-chapter-3.md): buttons, teleports, belts and glass
+10. [Chapter 4](10-chapter-4.md): no new objects, tricks outside the box, and the hint lamp
 11. [Playtesting](11-playtesting.md): what makes players want one more level, what debug mode notes, and how a level is judged
 12. [Sources](sources.md): everything these are based on
 
