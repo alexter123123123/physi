@@ -37,6 +37,11 @@ The looks were chosen from pictures the same day: a [basketball](../design/art-o
 [dark old workshop](../design/art-options/parts.png) with walnut boards, iron fittings, a leather trampoline and a barrel, and none of the
 [metal balls](../design/art-options/metal-balls.png). That became a bowling ball. The code still calls it `iron`.
 
+On 28 December 2026: a real home screen (continue, new game, levels, settings), and a page with only the chapters before the page
+with levels, because one long wall of levels looks bad and gets worse with every chapter. Everything must run smoothly, the party
+first of all. Levels that are too simple or too like another go: five did. Buttons that switch things on and off and teleports were
+asked for in [chapter 3](9-chapter-3-ideas.md).
+
 ## House rule: nothing without a purpose
 
 The first drawing showed a plank in the tray that level 1 never needed. It was rightly questioned. So:

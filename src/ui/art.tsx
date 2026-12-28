@@ -1,6 +1,6 @@
 /** Everything in the workshop, drawn in board units around its own centre. */
 import {
-  Circle, DashPathEffect, Group, LinearGradient, Oval, Path, RadialGradient, RoundedRect, Shadow, Skia, rrect, rect, vec,
+  Circle, DashPathEffect, Group, LinearGradient, Oval, Path, Points, RadialGradient, Rect, RoundedRect, Shadow, Skia, rect, vec,
 } from '@shopify/react-native-skia';
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
@@ -11,14 +11,36 @@ import { C } from './theme';
 
 const path = (d: string) => Skia.Path.MakeFromSVGString(d)!;
 
+/** A real blur. It is slow, so it is only for things that are drawn once, in the backdrop. */
 const Drop = () => <Shadow dx={2} dy={5} blur={4} color={C.shadow} />;
+
+/** Soft shadow under a round thing. No blur, so it can move in every frame at almost no cost. */
+export function RoundShade({ r, x = 2, y = 5, color = C.shadow }: { r: number; x?: number; y?: number; color?: string }) {
+  const far = r + 6;
+  return (
+    <Circle cx={x} cy={y} r={far}>
+      <RadialGradient c={vec(x, y)} r={far} colors={[color, color, 'rgba(43,36,19,0)']} positions={[0, (r - 5) / far, 1]} />
+    </Circle>
+  );
+}
+
+/** The same for a board: a few faint layers, each a little larger. */
+export const BarShade = ({ x, y, w, h, r = 3 }: { x: number; y: number; w: number; h: number; r?: number }) => (
+  <>
+    {[-1, 1.5, 4].map((m) => (
+      <RoundedRect key={m} x={x + 2 - m} y={y + 5 - m} width={w + 2 * m} height={h + 2 * m} r={r + m + 1} color="rgba(43,36,19,0.13)" />
+    ))}
+  </>
+);
 
 function Wood({ x, y, w, h, r = 2.5, shadow = false }: { x: number; y: number; w: number; h: number; r?: number; shadow?: boolean }) {
   return (
-    <RoundedRect x={x} y={y} width={w} height={h} r={r}>
-      <LinearGradient start={vec(0, y)} end={vec(0, y + h)} colors={C.walnut} />
-      {shadow && <Drop />}
-    </RoundedRect>
+    <>
+      {shadow && <BarShade x={x} y={y} w={w} h={h} />}
+      <RoundedRect x={x} y={y} width={w} height={h} r={r}>
+        <LinearGradient start={vec(0, y)} end={vec(0, y + h)} colors={C.walnut} />
+      </RoundedRect>
+    </>
   );
 }
 
@@ -107,9 +129,9 @@ export function Ball({ x, y, angle, scale }: Record<'x' | 'y' | 'angle' | 'scale
   const spin = useDerivedValue(() => [{ rotate: angle.value }]);
   return (
     <Group transform={move}>
+      <RoundShade r={BALL_RADIUS} />
       <Circle r={BALL_RADIUS}>
         <RadialGradient c={vec(-4, -6)} r={24} colors={C.basketball} />
-        <Drop />
       </Circle>
       <Group transform={spin}>
         <Path path="M-14.4 0H14.4M0 -14.4V14.4M-9.6 -11.2Q-1.5 0 -9.6 11.2M9.6 -11.2Q1.5 0 9.6 11.2" style="stroke" strokeWidth={1.7} color="#4a2208" />
@@ -140,7 +162,10 @@ export function Trampoline({ sag }: { sag: SharedValue<number> }) {
         <Path key={i} path={s} style="stroke" strokeWidth={2.6} strokeJoin="round" strokeCap="round" color="#66757f" />
       ))}
       <Wood x={-40} y={25} w={80} h={8} r={2} shadow />
-      <Path path={mat} style="stroke" strokeWidth={9} strokeCap="round" color={C.leather[1]}><Drop /></Path>
+      <Group transform={[{ translateX: 2 }, { translateY: 5 }]}>
+        <Path path={mat} style="stroke" strokeWidth={10} strokeCap="round" color="rgba(43,36,19,0.25)" />
+      </Group>
+      <Path path={mat} style="stroke" strokeWidth={9} strokeCap="round" color={C.leather[1]} />
       <Group transform={[{ translateY: -2.6 }]}>
         <Path path={mat} style="stroke" strokeWidth={3} strokeCap="round" color={C.leather[0]} />
       </Group>
@@ -173,9 +198,9 @@ export function Iron({ turn }: { turn: SharedValue<number> }) {
   const spin = useDerivedValue(() => [{ rotate: (turn.value * Math.PI) / 180 }]);
   return (
     <Group>
+      <RoundShade r={IRON_RADIUS} />
       <Circle r={IRON_RADIUS}>
         <RadialGradient c={vec(-6, -8)} r={36} colors={C.bowling} />
-        <Drop />
       </Circle>
       <Group transform={spin}>
         <Path path={swirls} style="stroke" strokeWidth={2.2} strokeCap="round" color="rgba(168,196,245,0.32)" />
@@ -202,7 +227,8 @@ export const Nail = ({ r = IRON_RADIUS }: { r?: number }) => (
 /** A single glass marble that starts a chain. */
 export const GlassMarble = () => (
   <Group>
-    <Circle r={MARBLE_RADIUS} color="#dc9f2c"><Drop /></Circle>
+    <RoundShade r={MARBLE_RADIUS} />
+    <Circle r={MARBLE_RADIUS} color="#dc9f2c" />
     <Circle r={MARBLE_RADIUS - 0.6} style="stroke" strokeWidth={1.2} color="rgba(23,50,74,0.55)" />
     <Circle cx={-2.8} cy={-3.2} r={2.3} color="rgba(255,255,255,0.6)" />
   </Group>
@@ -215,9 +241,9 @@ export const Balloon = () => (
   <Group>
     <Path path={`M0 ${BR + 5}Q5 ${BR + 11} 0 ${BR + 17}`} style="stroke" strokeWidth={1.6} strokeCap="round" color="#7a5a33" />
     <Path path={`M0 ${BR - 2}L5 ${BR + 6}H-5Z`} color={C.balloon[2]} />
+    <RoundShade r={BR} y={4} color="rgba(43,36,19,0.3)" />
     <Circle r={BR}>
       <RadialGradient c={vec(-6, -8)} r={36} colors={C.balloon} />
-      <Shadow dx={2} dy={4} blur={4} color="rgba(43,36,19,0.3)" />
     </Circle>
     <Oval rect={rect(-14, -15, 9, 12)} color="rgba(255,255,255,0.5)" />
   </Group>
@@ -238,9 +264,9 @@ export function Fan({ spin, fixed = false }: { spin: SharedValue<number>; fixed?
   const other = useDerivedValue(() => [{ scaleY: Math.sin(spin.value * 2 * Math.PI) }]);
   return (
     <Group>
+      <BarShade x={-d / 2} y={-13} w={20} h={26} r={6} />
       <RoundedRect x={-d / 2} y={-13} width={20} height={26} r={6}>
         <LinearGradient start={vec(0, -13)} end={vec(0, 13)} colors={C.steel} />
-        <Drop />
       </RoundedRect>
       {fixed && <Group transform={[{ translateX: -8 }]}><Screw x={0} /></Group>}
       <Group transform={[{ translateX: 8 }]}>
@@ -265,17 +291,22 @@ export function Air({ reach, flow }: { reach: number[]; flow: SharedValue<number
   );
 }
 
-/** Seesaw with a cup for the ball on one end. `tilt` is in degrees. */
+export const SeesawStand = ({ x, y }: SeesawSpot) => (
+  <Group transform={[{ translateX: x }, { translateY: y }]}>
+    <Path path={`M-5 -4H5L20 ${SEESAW.stand}H-20Z`}>
+      <LinearGradient start={vec(0, 0)} end={vec(0, SEESAW.stand)} colors={C.forged} />
+      <Drop />
+    </Path>
+  </Group>
+);
+
+/** The board of a seesaw, with a cup for the ball on one end. `tilt` is in degrees. */
 export function Seesaw({ x, y, side, tilt }: SeesawSpot & { tilt: SharedValue<number> }) {
-  const { arm, thickness: t, cup, stand } = SEESAW;
+  const { arm, thickness: t, cup } = SEESAW;
   const k = side === 'left' ? -1 : 1;
   const swing = useDerivedValue(() => [{ rotate: (tilt.value * Math.PI) / 180 }]);
   return (
     <Group transform={[{ translateX: x }, { translateY: y }]}>
-      <Path path={`M-5 -4H5L20 ${stand}H-20Z`}>
-        <LinearGradient start={vec(0, 0)} end={vec(0, stand)} colors={C.forged} />
-        <Drop />
-      </Path>
       <Group transform={swing}>
         {[arm - 3, arm - cup.width].map((end) => (
           <RoundedRect key={end} x={k * end - 3} y={-t / 2 - cup.height} width={6} height={cup.height + 2} r={2} color="#8f5a2b" />
@@ -289,9 +320,9 @@ export function Seesaw({ x, y, side, tilt }: SeesawSpot & { tilt: SharedValue<nu
 
 const Hinge = ({ r }: { r: number }) => (
   <Group>
+    <RoundShade r={r} />
     <Circle r={r}>
       <LinearGradient start={vec(0, -r)} end={vec(0, r)} colors={C.forged} />
-      <Drop />
     </Circle>
     <Screw x={0} />
   </Group>
@@ -354,7 +385,8 @@ export function Dominoes({ tiles, sizes }: { tiles: SharedValue<number[]>; sizes
   });
   return (
     <Group>
-      <Path path={shape} color="#fbf4e2"><Drop /></Path>
+      <Group transform={[{ translateX: 2 }, { translateY: 4 }]}><Path path={shape} color="rgba(43,36,19,0.2)" /></Group>
+      <Path path={shape} color="#fbf4e2" />
       <Path path={shape} style="stroke" strokeWidth={1.6} strokeJoin="round" color="#4a3a28" />
     </Group>
   );
@@ -362,40 +394,36 @@ export function Dominoes({ tiles, sizes }: { tiles: SharedValue<number[]>; sizes
 
 const GLASS = ['#2f8a9a', '#dc9f2c', '#5f9650'];
 
-/** All marbles in one go, a single shape for each colour, so dozens of them stay cheap to draw. */
+/** All marbles in one go: fat dots, one draw for each colour, so dozens of them cost almost nothing. */
 export function Marbles({ beads }: { beads: SharedValue<number[]> }) {
+  const r = MARBLE_RADIUS;
   return (
     <Group>
-      {GLASS.map((color, i) => <MarbleSet key={color} beads={beads} from={i} color={color} />)}
-      <MarbleSet beads={beads} color="rgba(255,255,255,0.6)" shine />
+      <Dots beads={beads} size={r * 2 + 2} dx={1.5} dy={3} color="rgba(43,36,19,0.22)" />
+      <Dots beads={beads} size={r * 2 + 0.2} color="#3f4a4e" />
+      {GLASS.map((color, i) => <Dots key={color} beads={beads} from={i} each={GLASS.length} size={r * 2 - 2.2} color={color} />)}
+      <Dots beads={beads} size={4.6} dx={-2.8} dy={-3.2} color="rgba(255,255,255,0.6)" />
     </Group>
   );
 }
 
-function MarbleSet({ beads, from = 0, color, shine = false }: { beads: SharedValue<number[]>; from?: number; color: string; shine?: boolean }) {
-  const each = shine ? 1 : GLASS.length;
-  const shape = useDerivedValue(() => {
-    const p = Skia.PathBuilder.Make();
+type DotsProps = { beads: SharedValue<number[]>; size: number; color: string; from?: number; each?: number; dx?: number; dy?: number };
+
+function Dots({ beads, size, color, from = 0, each = 1, dx = 0, dy = 0 }: DotsProps) {
+  const points = useDerivedValue(() => {
     const all = beads.value;
-    for (let i = from * 3; i < all.length; i += each * 3) {
-      if (shine) p.addCircle(all[i] - 2.8, all[i + 1] - 3.2, 2.3);
-      else p.addCircle(all[i], all[i + 1], MARBLE_RADIUS - 0.5);
-    }
-    return p.detach();
+    const out = [];
+    for (let i = from * 3; i < all.length; i += each * 3) out.push(vec(all[i] + dx, all[i + 1] + dy));
+    return out;
   });
-  return (
-    <Group>
-      <Path path={shape} color={color} />
-      {!shine && <Path path={shape} style="stroke" strokeWidth={1.2} color="rgba(23,50,74,0.55)" />}
-    </Group>
-  );
+  return <Points points={points} mode="points" style="stroke" strokeWidth={size} strokeCap="round" color={color} />;
 }
 
 const Pulley = ({ x, y }: { x: number; y: number }) => (
   <Group transform={[{ translateX: x }, { translateY: y }]}>
+    <RoundShade r={11} />
     <Circle r={11}>
       <LinearGradient start={vec(0, -11)} end={vec(0, 11)} colors={C.forged} />
-      <Drop />
     </Circle>
     <Circle r={7} style="stroke" strokeWidth={1.4} color="rgba(93,66,18,0.7)" />
     <Screw x={0} />
@@ -425,14 +453,15 @@ export function HoistBack({ hoist: { bucket, gate, pulleys }, sunk, index }: Rig
       <Pulley x={gate.x + side * 9} y={pulleys} />
       <Pulley x={bucket.x - side * 9} y={pulleys} />
       <Group transform={lift}>
+        <BarShade x={-GATE.width / 2} y={-GATE.height / 2} w={GATE.width} h={GATE.height} />
         <RoundedRect x={-GATE.width / 2} y={-GATE.height / 2} width={GATE.width} height={GATE.height} r={2}>
           <LinearGradient start={vec(-GATE.width / 2, 0)} end={vec(GATE.width / 2, 0)} colors={C.steel} />
-          <Drop />
         </RoundedRect>
         <Path path={`M${-GATE.width / 2} -30H${GATE.width / 2}M${-GATE.width / 2} 30H${GATE.width / 2}`} style="stroke" strokeWidth={2} color="#5b6870" />
       </Group>
       <Group transform={sink}>
-        <Path path={`M${-w / 2} ${-h / 2}H${w / 2}V${h / 2}H${-w / 2}Z`} color="#4a565e"><Drop /></Path>
+        <BarShade x={-w / 2} y={-h / 2} w={w} h={h} />
+        <Rect x={-w / 2} y={-h / 2} width={w} height={h} color="#4a565e" />
       </Group>
     </Group>
   );
@@ -493,5 +522,3 @@ export function StarShape({ size, outline }: { size: number; outline?: string })
     </Group>
   );
 }
-
-export const slotRect = (x: number, y: number, w: number, h: number) => rrect(rect(x, y, w, h), 8, 8);

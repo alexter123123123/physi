@@ -4,7 +4,9 @@ import { test } from 'node:test';
 import { canPlace, GRID, TURN } from '../game/placement';
 import { simulate } from '../game/sim';
 import type { Level, Placed, Spot } from '../game/types';
-import { chapter1 } from './chapter1';
+import { CHAPTERS } from '.';
+
+const chapter1 = CHAPTERS[0].levels;
 
 const put = (level: Level, spots: readonly Spot[]): Placed[] =>
   spots.map((s, i) => ({ ...s, id: `t${i}`, kind: level.tools[i].kind }));
@@ -47,20 +49,16 @@ for (const level of chapter1) {
   });
 }
 
-const byNumber = (n: number) => chapter1.find((l) => l.number === n)!;
-const winsWith = (n: number, spots: Spot[]) =>
-  spots.map((s) => put(byNumber(n), [s])).filter((p) => legal(byNumber(n), p) && simulate(byNumber(n), p).result === 'win').length;
+const byName = (name: string) => chapter1.find((l) => l.name === name)!;
+const winsWith = (name: string, spots: Spot[]) =>
+  spots.map((s) => put(byName(name), [s])).filter((p) => legal(byName(name), p) && simulate(byName(name), p).result === 'win').length;
 const heights = (x: number, angle = 0) => Array.from({ length: 40 }, (_, i) => ({ x, y: 100 + i * GRID, angle }));
 
-test('level 1: a flat trampoline never wins', () => assert.equal(winsWith(1, heights(80)), 0));
-test('level 2: placing it high never wins', () => {
-  assert.equal(winsWith(2, [10, 15, 20, 25].flatMap((a) => heights(60, a).filter((s) => s.y <= 220))), 0);
+test('First Bounce: a flat trampoline never wins', () => assert.equal(winsWith('First Bounce', heights(80)), 0));
+test('Flat Out: flat beats turned, the opposite of First Bounce', () => {
+  assert.ok(winsWith('Flat Out', heights(190)) > 2 * winsWith('Flat Out', heights(190, 15)));
 });
-test('level 3: a flat plank never wins', () => assert.equal(winsWith(3, [80, 110].flatMap((x) => heights(x))), 0));
-test('level 5: flat beats turned, the opposite of level 1', () => {
-  assert.ok(winsWith(5, heights(190)) > 2 * winsWith(5, heights(190, 15)));
-});
-test('level 9: the end of the arm never wins, nearer the middle does', () => {
-  assert.equal(winsWith(9, heights(220)), 0);
-  assert.ok(winsWith(9, [170, 180, 190].flatMap((x) => heights(x))) > 0);
+test('Updraft: many spots and turns win, because the next level opens only after it', () => {
+  const near = [150, 160, 170, 180, 190].flatMap((x) => [-90, -80, -70].flatMap((a) => heights(x, a).filter((s) => s.y >= 300 && s.y <= 460)));
+  assert.ok(winsWith('Updraft', near) > near.length * 0.4);
 });

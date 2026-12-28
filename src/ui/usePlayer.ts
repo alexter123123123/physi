@@ -1,0 +1,191 @@
+import { useCallback, useEffect, useMemo } from 'react';
+import { makeMutable, useFrameCallback, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
+
+import { BLOCK, RATE, type Recorder, type RowLayout } from '../game/recorder';
+import { flapAngle, rowOf, seesawAngle } from '../game/shapes';
+import { type Level, type Point } from '../game/types';
+import { followView, type Camera } from './useCamera';
+
+export type Loose = { x: SharedValue<number>; y: SharedValue<number>; turn: SharedValue<number> };
+
+/** A run being shown. Lives on the UI thread, where nothing the game works on can make it stutter. */
+type Deck = {
+  run: number;
+  blocks: Float32Array[];
+  layout: RowLayout;
+  loose: Loose[];
+  /** Rows in which something happens, so the other side is only called when there is something to do. */
+  marks: number[];
+  mark: number;
+  clock: number;
+  wait: number;
+  decided: number;
+  end: number;
+};
+
+/** A ball or balloon of the scene, which moves on its own once the run starts. */
+const loosePart = (home: Point) => ({ home, x: makeMutable(home.x), y: makeMutable(home.y), turn: makeMutable(0) });
+
+/** How the moving scenery stands before the drop. */
+const atRest = (level: Level) => ({
+  tiles: (level.dominoes ?? []).flatMap((d) => rowOf(d).flatMap((t) => [t.x, t.y, 0])),
+  beads: (level.marbles ?? []).flatMap((m) => [m.x, m.y, 0]),
+  sunk: (level.hoists ?? []).map(() => 0),
+  turned: [...(level.levers ?? []).map((l) => l.rest), ...(level.flaps ?? []).map(flapAngle)].map((deg) => (deg * Math.PI) / 180),
+});
+
+/** Everything on the board that moves by itself. */
+export function makeScene(level: Level) {
+  const rest = atRest(level);
+  return {
+    ball: { x: makeMutable(level.ball.x), y: makeMutable(level.ball.y), angle: makeMutable(0), scale: makeMutable(1) },
+    tilt: makeMutable(level.seesaw ? seesawAngle(level.seesaw) : 0),
+    irons: (level.irons ?? []).map(loosePart),
+    balloons: (level.balloons ?? []).map(loosePart),
+    /** x, y and angle of each one after the other. */
+    tiles: makeMutable(rest.tiles),
+    beads: makeMutable(rest.beads),
+    sunk: makeMutable(rest.sunk),
+    /** Levers first, then flaps, in radians. */
+    turned: makeMutable(rest.turned),
+  };
+}
+
+export type Scene = ReturnType<typeof makeScene>;
+
+export function putSceneBack(level: Level, scene: Scene) {
+  const rest = atRest(level);
+  scene.ball.x.value = level.ball.x;
+  scene.ball.y.value = level.ball.y;
+  scene.ball.angle.value = 0;
+  if (level.seesaw) scene.tilt.value = seesawAngle(level.seesaw);
+  [...scene.irons, ...scene.balloons].forEach((part) => {
+    part.x.value = part.home.x;
+    part.y.value = part.home.y;
+    part.turn.value = 0;
+  });
+  scene.tiles.value = rest.tiles;
+  scene.beads.value = rest.beads;
+  scene.sunk.value = rest.sunk;
+  scene.turned.value = rest.turned;
+}
+
+type Report = {
+  /** Something happened in or before this row. */
+  onRow: (run: number, row: number) => void;
+  onEnd: (run: number) => void;
+};
+
+/** Plays recorded runs. All moving is done on the UI thread. */
+export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'hands'> | null, { onRow, onEnd }: Report) {
+  const deck = useMemo(() => makeMutable<Deck | null>(null), []);
+  const view = camera?.y;
+  const hands = camera?.hands;
+  const travel = camera?.travel ?? 0;
+
+  const tick = useCallback(({ timeSincePreviousFrame }: { timeSincePreviousFrame: number | null }) => {
+    'worklet';
+    const d = deck.value;
+    if (!d || !d.blocks.length) return;
+    const seconds = Math.min((timeSincePreviousFrame ?? 0) / 1000, 0.05);
+    if (d.wait > 0) {
+      d.wait -= seconds;
+      return;
+    }
+    // Rows that are not worked out yet cannot be shown: time waits for them rather than jumping.
+    d.clock = Math.min(d.clock + seconds * RATE, d.blocks.length * BLOCK - 1.001);
+    const at = Math.floor(d.clock);
+    const t = d.clock - at;
+    const { size, loose, tiles, beads, sunk, turned } = d.layout;
+    const a = d.blocks[Math.floor(at / BLOCK)];
+    const b = d.blocks[Math.floor((at + 1) / BLOCK)];
+    const i = (at % BLOCK) * size;
+    const j = ((at + 1) % BLOCK) * size;
+    const mix = (k: number) => a[i + k] + (b[j + k] - a[i + k]) * t;
+    const list = (from: number, to: number) => {
+      const out: number[] = [];
+      for (let k = from; k < to; k++) out.push(mix(k));
+      return out;
+    };
+    scene.ball.x.value = mix(0);
+    scene.ball.y.value = mix(1);
+    scene.ball.angle.value = mix(2);
+    scene.tilt.value = mix(3);
+    for (let n = 0; n < d.loose.length; n++) {
+      d.loose[n].x.value = mix(loose + n * 3);
+      d.loose[n].y.value = mix(loose + n * 3 + 1);
+      d.loose[n].turn.value = mix(loose + n * 3 + 2);
+    }
+    if (beads > tiles) scene.tiles.value = list(tiles, beads);
+    if (sunk > beads) scene.beads.value = list(beads, sunk);
+    if (turned > sunk) scene.sunk.value = list(sunk, turned);
+    if (size > turned) scene.turned.value = list(turned, size);
+    const focus = b[j + 4];
+    if (view && hands && travel && at < d.decided && focus === focus && !hands.value) followView(view, travel, focus, seconds);
+
+    let passed = false;
+    while (d.mark < d.marks.length && d.marks[d.mark] <= at + 1) {
+      d.mark++;
+      passed = true;
+    }
+    if (passed) scheduleOnRN(onRow, d.run, at + 1);
+    if (d.clock >= d.end) {
+      deck.value = null;
+      scheduleOnRN(onEnd, d.run);
+    }
+  }, [deck, hands, onEnd, onRow, scene, travel, view]);
+  const { setActive } = useFrameCallback(tick, false);
+
+  const player = useMemo(() => {
+    let run = 0;
+    let sent = 0;
+    let marked = 0;
+    return {
+      /** Hands over what has been recorded since the last time. */
+      feed(from: Recorder) {
+        if (sent === from.blocks.length) return;
+        const blocks = from.blocks.slice(sent);
+        const marks = from.events.slice(marked).map((e) => e.row);
+        sent = from.blocks.length;
+        marked = from.events.length;
+        const decided = from.decided === Infinity ? 1e9 : from.decided;
+        const end = decided + (from.result === 'win' ? 0.7 : 0.55) * RATE;
+        scheduleOnUI((n: number, more: Float32Array[], rows: number[], when: number, stop: number) => {
+          'worklet';
+          const d = deck.value;
+          if (!d || d.run !== n) return;
+          for (const block of more) d.blocks.push(block);
+          for (const row of rows) d.marks.push(row);
+          d.decided = when;
+          d.end = stop;
+        }, run, blocks, marks, decided, end);
+      },
+      start(from: Recorder, loose: Loose[], wait: number) {
+        run++;
+        sent = 0;
+        marked = 0;
+        const parts = loose.map(({ x, y, turn }) => ({ x, y, turn }));
+        scheduleOnUI((n: number, layout: RowLayout, moving: Loose[], pause: number) => {
+          'worklet';
+          deck.value = { run: n, blocks: [], layout, loose: moving, marks: [], mark: 0, clock: 0, wait: pause, decided: 1e9, end: 1e9 };
+        }, run, from.layout, parts, wait);
+        setActive(true);
+        this.feed(from);
+        return run;
+      },
+      stop() {
+        run++;
+        setActive(false);
+        scheduleOnUI(() => {
+          'worklet';
+          deck.value = null;
+        });
+      },
+      isCurrent: (n: number) => n === run,
+    };
+  }, [deck, setActive]);
+
+  useEffect(() => () => player.stop(), [player]);
+  return player;
+}

@@ -1,14 +1,16 @@
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo } from 'react';
+import { createContext, createElement, use, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-const buzz = (f: () => Promise<void>) => {
-  if (Platform.OS !== 'web') f().catch(() => {});
-};
+import { useSettings } from './settings';
 
 /** Sound and touch feedback. Every sound has a matching haptic, so the game also works muted. */
-export function useFeedback() {
+function useMakeFeedback() {
+  const { sound, vibration } = useSettings();
+  const allowed = useRef({ sound, vibration });
+  useEffect(() => { allowed.current = { sound, vibration }; }, [sound, vibration]);
+
   const bounce = useAudioPlayer(require('../../assets/sounds/bounce.wav'));
   const wood = useAudioPlayer(require('../../assets/sounds/wood.wav'));
   const clank = useAudioPlayer(require('../../assets/sounds/clank.wav'));
@@ -23,7 +25,11 @@ export function useFeedback() {
   }, []);
 
   return useMemo(() => {
+    const buzz = (f: () => Promise<void>) => {
+      if (allowed.current.vibration && Platform.OS !== 'web') f().catch(() => {});
+    };
     const play = (p: typeof bounce, volume = 1) => {
+      if (!allowed.current.sound) return;
       p.volume = volume;
       p.seekTo(0).catch(() => {});
       p.play();
@@ -46,4 +52,11 @@ export function useFeedback() {
   }, [bounce, wood, clank, tick, star, miss, win]);
 }
 
-export type Feedback = ReturnType<typeof useFeedback>;
+export type Feedback = ReturnType<typeof useMakeFeedback>;
+
+const Context = createContext<Feedback | null>(null);
+
+/** The sounds are loaded once for the whole game, not again for every level. */
+export const FeedbackProvider = ({ children }: { children: ReactNode }) => createElement(Context, { value: useMakeFeedback() }, children);
+
+export const useFeedback = () => use(Context)!;

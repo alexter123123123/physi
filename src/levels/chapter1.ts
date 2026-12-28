@@ -1,5 +1,5 @@
 import { SHELF_THICKNESS, seat } from '../game/shapes';
-import type { Level, Seesaw, Wood } from '../game/types';
+import type { LevelPlan, Seesaw, Wood } from '../game/types';
 
 /** A sloping plank whose top ends level with a shelf at height `top`. */
 function slope(x0: number, x1: number, top: number, drop: number): Wood {
@@ -20,9 +20,9 @@ const relay: Seesaw = { x: 110, y: 470, side: 'left' };
  * Every level has its own `idea`: something no earlier level showed. "The same, but further" does not count.
  * See docs/7-chapter-1.md for how these were chosen.
  */
-export const chapter1: readonly Level[] = [
+export const chapter1: readonly LevelPlan[] = [
   {
-    number: 1,
+    id: 1,
     name: 'First Bounce',
     idea: 'Turning the trampoline chooses where the ball goes.',
     ball: { x: 80, y: 64 },
@@ -35,31 +35,7 @@ export const chapter1: readonly Level[] = [
     bait: [{ x: 80, y: 280, angle: 0 }],
   },
   {
-    number: 2,
-    name: 'Long Drop',
-    idea: 'To bounce further up, place the trampoline further down.',
-    ball: { x: 60, y: 64 },
-    basket: { x: 330, y: 270 },
-    wood: [{ x: 330, y: 312, width: 118 }],
-    stars: [{ x: 60, y: 285 }, { x: 190, y: 180 }, { x: 255, y: 190 }],
-    tools: [{ kind: 'trampoline' }],
-    solution: [{ x: 60, y: 350, angle: 15 }],
-    bait: [{ x: 60, y: 160, angle: 20 }],
-  },
-  {
-    number: 3,
-    name: 'On a Roll',
-    idea: 'A slope turns a fall into a roll, and a flat plank kills it.',
-    ball: { x: 80, y: 64 },
-    basket: { x: 310, y: 490 },
-    wood: [{ x: 310, y: 532, width: 118 }],
-    stars: [{ x: 80, y: 115 }, { x: 245, y: 280 }, { x: 275, y: 340 }],
-    tools: [{ kind: 'plank' }],
-    solution: [{ x: 110, y: 190, angle: 25 }],
-    bait: [{ x: 80, y: 280, angle: 0 }],
-  },
-  {
-    number: 4,
+    id: 4,
     name: 'Backstop',
     idea: 'A plank can stop the ball instead of carrying it.',
     ball: { x: 50, y: 64 },
@@ -71,7 +47,7 @@ export const chapter1: readonly Level[] = [
     bait: [{ x: 200, y: 330, angle: 25 }],
   },
   {
-    number: 5,
+    id: 5,
     name: 'Flat Out',
     idea: 'A ball that is already moving keeps moving, so a flat trampoline throws it forward.',
     ball: { x: 30, y: 166 },
@@ -83,19 +59,7 @@ export const chapter1: readonly Level[] = [
     bait: [{ x: 190, y: 370, angle: 15 }],
   },
   {
-    number: 6,
-    name: 'Nudge',
-    idea: 'A ball that sits still can be knocked by something heavier.',
-    ball: { x: 205, y: 277 },
-    resting: true,
-    basket: { x: 320, y: 480 },
-    wood: [{ x: 165, y: 300, width: 120 }, { x: 55, y: 274, width: 120, angle: 25 }, { x: 320, y: 522, width: 118 }],
-    stars: [{ x: 245, y: 285 }, { x: 280, y: 340 }, { x: 300, y: 400 }],
-    tools: [{ kind: 'iron' }],
-    solution: [{ x: 50, y: 170, angle: 0 }],
-  },
-  {
-    number: 7,
+    id: 7,
     name: 'Mind the Gap',
     idea: 'The heavy ball can help by lying still: it fills a hole.',
     ball: { x: 50, y: 180 },
@@ -113,7 +77,7 @@ export const chapter1: readonly Level[] = [
     solution: [{ x: 210, y: 250, angle: 0 }],
   },
   {
-    number: 8,
+    id: 8,
     name: 'Lift-Off',
     idea: 'On a seesaw, one fall becomes another throw.',
     ball: seat(lift),
@@ -126,21 +90,7 @@ export const chapter1: readonly Level[] = [
     solution: [{ x: 200, y: 230, angle: 0 }],
   },
   {
-    number: 9,
-    name: 'Closer In',
-    idea: 'Landing nearer the middle of a seesaw throws higher than landing on the end.',
-    ball: seat(lift),
-    resting: true,
-    basket: { x: 320, y: 370 },
-    wood: [{ x: 320, y: 412, width: 118 }],
-    seesaw: lift,
-    stars: [{ x: 80, y: 420 }, { x: 225, y: 285 }, { x: 275, y: 320 }],
-    tools: [{ kind: 'iron' }],
-    solution: [{ x: 180, y: 210, angle: 0 }],
-    bait: [{ x: 220, y: 120, angle: 0 }],
-  },
-  {
-    number: 10,
+    id: 10,
     name: 'Windbreak',
     idea: 'Wind carries the ball away, and a plank can block the wind.',
     ball: { x: 290, y: 64 },
@@ -153,19 +103,19 @@ export const chapter1: readonly Level[] = [
     bait: [{ x: 60, y: 300, angle: 0 }, { x: 290, y: 380, angle: -15 }],
   },
   {
-    number: 11,
+    id: 11,
     name: 'Updraft',
     idea: 'Aim the wind yourself and it lifts the ball over a wall.',
     ball: { x: 30, y: 220 },
-    basket: { x: 320, y: 400 },
-    wood: [slope(10, 90, 250, 14), { x: 110, y: 258, width: 50 }, { x: 250, y: 385, width: 16, height: 330 }, { x: 320, y: 442, width: 118 }],
-    stars: [{ x: 230, y: 160 }, { x: 270, y: 185 }, { x: 300, y: 340 }],
+    basket: { x: 320, y: 440 },
+    wood: [slope(10, 90, 250, 14), { x: 110, y: 258, width: 50 }, { x: 250, y: 425, width: 16, height: 250 }, { x: 320, y: 482, width: 118 }],
+    stars: [{ x: 205, y: 281 }, { x: 263, y: 271 }, { x: 334, y: 378 }],
     tools: [{ kind: 'fan' }],
-    solution: [{ x: 190, y: 360, angle: -80 }],
+    solution: [{ x: 170, y: 400, angle: -80 }],
     bait: [{ x: 180, y: 510, angle: -90 }],
   },
   {
-    number: 12,
+    id: 12,
     name: 'Chain Reaction',
     idea: 'You can steer the helper: one thing sets off the next.',
     ball: seat(relay),

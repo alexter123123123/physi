@@ -14,11 +14,11 @@
    The turning knob sits clear of the tool, on the side with room, so the finger does not cover what it turns.
 4. **Say no gently.** A spot that is not allowed turns the tool red while dragging. Letting go returns it to where it was.
 5. **Start playing at once.** No menus, sign-ups or permission questions before the first drop. ([Games][g])
-   A new player lands in level 1. The menu greets everyone who has won something.
+   One tap on "Play" and a new player is in level 1.
 6. **Show and hide with context.** ([Game controls][gc]) This is Apple's version of our "nothing without a purpose".
 7. **Buttons react visibly, audibly and by touch.** ([Game controls][gc])
 8. **Never by colour, sound or vibration alone.** ([Accessibility][a])
-9. **Honour Reduce Motion.** The opening demo and the pulsing button hold still when it is on. ([Accessibility][a])
+9. **Honour Reduce Motion.** The opening demo, the machine on the home screen and the pulsing button hold still when it is on. ([Accessibility][a])
 10. **Offer another way to drag.** Apple asks for an alternative to drag and drop ([Drag and drop][d]).
     *Not built yet.* The idea: tap a tool, then tap the board.
 
@@ -29,10 +29,17 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 
 ## The menu
 
-- Levels are grouped by chapter. Each one is a small picture of its machine, with its stars below.
-- A chapter shows how many levels are won and how many stars are collected.
-- The level to play next has a red frame, and the big button at the bottom, under the thumb, starts it.
-- Locked levels show a padlock and a number, so there is always something ahead.
+| Page | What is on it |
+| --- | --- |
+| Home | The name, a small real machine that plays by itself, and under the thumb: **Continue** with the next level's name, New game, Levels, Settings |
+| Chapters | One wide card for each chapter: picture, name, levels won, stars. Tap one to see its levels |
+| A chapter | Only that chapter's levels, each a small picture with its stars. The one to play next has a red frame |
+| Settings | Sound, vibration, ghost trail |
+
+- A new player sees one big "Play" and no "New game", because there is nothing to start over.
+- New game asks first, and the big red button is the safe answer.
+- A locked chapter says what opens it. Locked levels show a padlock and a number, so there is always something ahead.
+- The button inside a level leads back to its chapter.
 - Any win opens the next level, with any number of stars. The challenge is in the stars, never in getting through:
   Cut the Rope found that people who got stuck left ([Game design](3-game-design.md)).
 - *Known risk:* there is no way past a level that a player cannot solve. An earlier version opened the next one after 5 misses.
@@ -41,14 +48,14 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 
 ## Inside a level
 
-The header holds the menu button, the name and the stars. There are no arrows to other levels.
+The header holds the way back to the levels, the name and the stars. There are no arrows to other levels.
 Going back by a swipe from the edge is off, because players drag tools there.
 
 ## The party after a win
 
 - The ball lands first. The window comes 0.7 seconds later, so nobody misses the catch.
 - The stars pop in one by one, each with its bell, and confetti flies. More stars, more confetti.
-- "Next level" is the biggest button. "Replay" and "Menu" sit below it.
+- "Next level" is the biggest button. "Replay" and "Levels" sit below it.
 - With a star missing, one short line says how many are left. With all three it is a cheer.
 - The last level of a chapter says so and names the next chapter.
 - With Reduce Motion on there is no confetti and the stars are simply there.

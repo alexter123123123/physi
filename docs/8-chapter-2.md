@@ -1,15 +1,15 @@
 # Chapter 2: chain reactions
 
-The machine is already built, but one to three links are missing. The first levels show one new thing on one screen. From level 18
-the board can be taller than the screen and slides with one thumb. **Status: all twelve levels (13 to 24) are built and tested by
-computer. No person has played them yet, except level 21.**
+The machine is already built, but one to three links are missing. The first levels show one new thing on one screen. From Sieve on
+the board can be taller than the screen and slides with one thumb. **Status: all eleven levels (9 to 19) are built and tested by
+computer. We only have a player's opinion on Top Shelf.**
 
 ## What makes a chain reaction fun rather than annoying
 
 The research notes behind this are linked in [Sources](sources.md), 30 to 38.
 
 - **Ask "what could carry this push across?"** Players call ready-made machines with pieces to fill in "simply a jigsaw puzzle"
-  ([reviews][r]). So never show an outline of the missing part, and let any tool that does the job count. In level 21 the middle
+  ([reviews][r]). So never show an outline of the missing part, and let any tool that does the job count. In Top Shelf the middle
   plank and the trampoline can swap jobs.
 - **Wild to look at, certain in the end.** Nobody can say where one marble goes, but a crowd of them always fills the bucket. Messy
   things only count by their total weight. No level may depend on where one marble lands.
@@ -17,7 +17,7 @@ The research notes behind this are linked in [Sources](sources.md), 30 to 38.
   complain about most ([reviews][r]). Everything after the player's last link must always work.
 - **The view follows one thing** and never an average of several, and after a miss it goes to the part that was never set off.
 - **Winning areas are wide.** A funnel or a wall behind each gap is cheaper than asking for an exact angle. The middle link of
-  level 21 first worked at a single angle only. One small funnel fixed it.
+  Top Shelf first worked at a single angle only. One small funnel fixed it.
 
 ## What we measured in our own physics
 
@@ -31,7 +31,7 @@ The research notes behind this are linked in [Sources](sources.md), 30 to 38.
 | A ball released by a gate always starts the same way | Best ending: a gate, not a shove from the crowd |
 
 | Ready-to-roll parts creep a few units into place when the level starts | Save their settled spot, or the view runs to them |
-| A marble that meets the ball near the basket can spoil the ending | Walls and few marbles (9 in level 24) keep them away |
+| A marble that meets the ball near the basket can spoil the ending | Walls and few marbles (9 in The Big One) keep them away |
 | A ball can wedge between the basket's rim and a wall | Leave no gap there, or one wider than the ball |
 
 ## The levels
@@ -41,21 +41,21 @@ and turns tried on a coarse grid win, while the other tools stay in their proven
 
 | | Name | What it shows | Player gets | First try that fails | Room |
 | --- | --- | --- | --- | --- | --- |
-| 13 | Heave Ho | A weight going down here lifts something up over there | Bowling ball | Dropping it on the basketball | 7% |
-| 14 | Tunnel | Dominoes carry a push where no ball could fit | Bowling ball, trampoline | Bowling ball on the roof | 21%, 1% |
-| 15 | Going Up | Something that goes up can make something else come down | **Balloon** | Balloon under the wrong end | 9% |
-| 16 | Giant Killer | A small push can knock over a giant, one size at a time | Plank | Aiming at the giant itself | 5% |
-| 17 | Last Straw | A bucket that is almost full needs only one more marble | Plank | Rolling the marble to the bowling ball | 4% |
-| 18 | Sieve | Small things drop through a gap that a big ball rolls straight over | Bowling ball, plank | Leaving the marbles to fall past | 10%, 15% |
-| 19 | Ceiling | For a balloon, the ceiling is the floor | Plank | Plank tilted as if for a ball | 2% |
-| 20 | Shut the Gate | A gate that opens the way below shuts the way above | Plank | Guiding the ball with the plank | 3% |
-| 21 | Top Shelf | Nobody knows where one marble goes, but the weight of the crowd always arrives | Two planks, trampoline | | 11%, 4%, 6% |
-| 22 | Pulled Away | Take away what holds a thing up, and it falls by itself | Bowling ball | Bowling ball on the roof | 7% |
-| 23 | Full House | Sometimes the job is to keep things out | Plank | A flat lid: it keeps the ball out as well | 24% |
-| 24 | The Big One | A heavy landing on one end throws the other end into the air | Bowling ball, plank, trampoline | | 77%, 8%, 17% |
+| 9 | Heave Ho | A weight going down here lifts something up over there | Bowling ball | Dropping it on the basketball | 7% |
+| 10 | Tunnel | Dominoes carry a push where no ball could fit | Bowling ball, trampoline | Bowling ball on the roof | 21%, 1% |
+| 11 | Ceiling | For a balloon, the ceiling is the floor | Plank, and meets the **balloon** | Plank tilted as if for a ball | 2% |
+| 12 | Giant Killer | A small push can knock over a giant, one size at a time | Plank | Aiming at the giant itself | 5% |
+| 13 | Last Straw | A bucket that is almost full needs only one more marble | Plank | Rolling the marble to the bowling ball | 4% |
+| 14 | Sieve | Small things drop through a gap that a big ball rolls straight over | Bowling ball, plank | Leaving the marbles to fall past | 10%, 15% |
+| 15 | Shut the Gate | A gate that opens the way below shuts the way above | Plank | Guiding the ball with the plank | 3% |
+| 16 | Top Shelf | Nobody knows where one marble goes, but the weight of the crowd always arrives | Two planks, trampoline | | 11%, 4%, 6% |
+| 17 | Pulled Away | Take away what holds a thing up, and it falls by itself | Bowling ball | Bowling ball on the roof | 7% |
+| 18 | Full House | Sometimes the job is to keep things out | Plank | A flat lid: it keeps the ball out as well | 24% |
+| 19 | The Big One | A heavy landing on one end throws the other end into the air | Bowling ball, plank, trampoline | | 77%, 8%, 17% |
 
 What changed from the plan:
 
+- Going Up was taken out on 28 December 2026. A balloon under one end of a seesaw is Heave Ho upside down, so the balloon now arrives in Ceiling.
 - "Slightly heavier lifts slowly" became Last Straw. A bucket that is nearly full shows the same thing without a stopwatch.
 - "A crowd jams where one ball slips through" became Sieve. A jam looks like a mistake in the game, a sieve looks like a tool.
 - "Dominoes are a clock" became Shut the Gate. Players dislike puzzles that are only about timing, so the bowling ball arrives well before the basketball.

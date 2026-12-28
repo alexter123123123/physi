@@ -1,10 +1,19 @@
 import { useEffect, useMemo } from 'react';
-import { cancelAnimation, Easing, makeMutable, useReducedMotion, withDecay, withDelay, withSequence, withTiming } from 'react-native-reanimated';
+import { cancelAnimation, Easing, makeMutable, useReducedMotion, withDecay, withDelay, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { BOARD, levelHeight, type Level } from '../game/types';
 
 const SMOOTH = 0.14; // seconds the view takes to catch up with the action
 const REST = 55; // units the action may drift before the view follows
+
+/** Follow the action, a little above the middle so there is more to see below it. Runs on the UI thread. */
+export function followView(y: SharedValue<number>, travel: number, focus: number, seconds: number) {
+  'worklet';
+  const now = y.value;
+  const off = Math.max(0, Math.min(travel, focus - BOARD.height * 0.4)) - now;
+  const beyond = Math.sign(off) * Math.max(0, Math.abs(off) - REST);
+  if (beyond) y.value = now + beyond * (1 - Math.exp(-seconds / SMOOTH));
+}
 
 /**
  * The view of a level that is taller than the screen. `y` is how far the board has slid up, in board units:
@@ -19,10 +28,11 @@ export function useCamera(level: Level, intro: boolean) {
     let here: number | null = null;
     const at = () => here ?? y.value;
     const clamp = (n: number) => Math.max(0, Math.min(travel, n));
-    let hands = false; // the player took over the view during this run
+    const hands = makeMutable(false); // the player took over the view during this run
     let opening = false;
     return {
       y,
+      hands,
       travel,
       at,
       /** Show the basket first, then rise to where the action starts. */
@@ -42,7 +52,7 @@ export function useCamera(level: Level, intro: boolean) {
         return true;
       },
       grab() {
-        hands = true;
+        hands.value = true;
         cancelAnimation(y);
         here = Math.max(0, Math.min(travel, y.value));
         return here;
@@ -60,15 +70,9 @@ export function useCamera(level: Level, intro: boolean) {
         here = null;
         y.value = withDelay(delay, withTiming(clamp(centre - BOARD.height / 2), { duration, easing: Easing.inOut(Easing.quad) }));
       },
-      startRun() { hands = false; },
-      /** Follow the action, a little above the middle so there is more to see below it. */
-      follow(focus: number, seconds: number) {
-        if (!travel || hands) return;
-        const now = at();
-        const off = clamp(focus - BOARD.height * 0.4) - now;
-        const beyond = Math.sign(off) * Math.max(0, Math.abs(off) - REST);
-        here = now + beyond * (1 - Math.exp(-seconds / SMOOTH));
-        if (beyond) y.value = here;
+      startRun() {
+        hands.value = false;
+        here = null; // from here on the run moves the view
       },
     };
     // The opening is decided once, when the level appears.

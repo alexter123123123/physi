@@ -1,0 +1,95 @@
+import { Group, Image, Path, Rect, Skia, useTexture } from '@shopify/react-native-skia';
+import { memo, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { PixelRatio } from 'react-native';
+import { useAnimatedReaction, useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { MARBLE_RADIUS, rowOf } from '../game/shapes';
+import type { Level } from '../game/types';
+import {
+  Balloon, BasketBack, BucketFront, Dominoes, Dropper, Flap, GlassMarble, HoistBack, Iron, Lever, Marbles, Nail, Peg, Seesaw, SeesawStand, Shelf,
+} from './art';
+import { C } from './theme';
+import type { Scene } from './usePlayer';
+
+export type Area = { left: number; top: number; right: number; bottom: number };
+
+const LARGEST = 8000; // pixels: more than this does not fit in one picture on an iPhone
+
+/**
+ * Draws something that never changes once, into a picture. After that a whole board costs as much as one image.
+ * Until the picture is there, the real thing is shown.
+ */
+function Baked({ area, scale, id, children }: { area: Area; scale: number; id: string; children: ReactElement }) {
+  const { left, top, right, bottom } = area;
+  const w = right - left;
+  const h = bottom - top;
+  const density = Math.min(Math.min(PixelRatio.get(), 3) * scale, LARGEST / Math.max(w, h));
+  const size = useMemo(() => ({ width: Math.ceil(w * density), height: Math.ceil(h * density) }), [density, h, w]);
+  const picture = useTexture(
+    <Group transform={[{ scale: density }, { translateX: -left }, { translateY: -top }]}>{children}</Group>,
+    size, [size, left, top, id],
+  );
+  const [ready, setReady] = useState(false);
+  useAnimatedReaction(() => picture.value !== null, (is, was) => { if (is && !was) scheduleOnRN(setReady, true); });
+  if (!ready) return children;
+  return <Image image={picture} x={left} y={top} width={w} height={h} fit="fill" />;
+}
+
+/** Everything in a level that stands still, behind everything that moves. `claw` is how high the claw's rod starts. */
+export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper = true }: { level: Level; area: Area; scale: number; claw: number; paper?: boolean }) {
+  return (
+    <Baked area={area} scale={scale} id={level.name}>
+      <Group>
+        {paper && <Sheet {...area} />}
+        {!level.resting && <Dropper x={level.ball.x} y={level.ball.y} top={claw} />}
+        {level.wood.map((w, i) => <Shelf key={i} {...w} />)}
+        {level.seesaw && <SeesawStand {...level.seesaw} />}
+        {level.irons?.map((p, i) => !p.resting && (
+          <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Nail r={p.small ? MARBLE_RADIUS : undefined} /></Group>
+        ))}
+        {level.balloons?.map((p, i) => <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Peg /></Group>)}
+        <BasketBack {...level.basket} />
+      </Group>
+    </Baked>
+  );
+});
+
+/** The parts of the scene that can move, except the ball. */
+export const Machine = memo(function Machine({ level, scene }: { level: Level; scene: Scene }) {
+  const sizes = useMemo(() => (level.dominoes ?? []).flatMap((d) => rowOf(d).flatMap((t) => [t.width, t.height])), [level]);
+  return (
+    <>
+      {level.seesaw && <Seesaw {...level.seesaw} tilt={scene.tilt} />}
+      {level.hoists?.map((h, i) => <HoistBack key={i} hoist={h} sunk={scene.sunk} index={i} />)}
+      {level.levers?.map((l, i) => <Lever key={i} {...l} turned={scene.turned} index={i} />)}
+      {level.flaps?.map((f, i) => <Flap key={i} {...f} turned={scene.turned} index={(level.levers?.length ?? 0) + i} />)}
+      {level.dominoes && <Dominoes tiles={scene.tiles} sizes={sizes} />}
+      {scene.irons.map((iron, i) => <ScenePart key={i} {...iron}>{level.irons![i].small ? <GlassMarble /> : <Iron turn={iron.turn} />}</ScenePart>)}
+      {scene.balloons.map((b, i) => <ScenePart key={i} {...b}><Balloon /></ScenePart>)}
+      {level.marbles && <Marbles beads={scene.beads} />}
+      {level.hoists?.map((h, i) => <BucketFront key={i} hoist={h} sunk={scene.sunk} index={i} />)}
+    </>
+  );
+});
+
+function ScenePart({ x, y, children }: Record<'x' | 'y', SharedValue<number>> & { children: ReactNode }) {
+  const transform = useDerivedValue(() => [{ translateX: x.value }, { translateY: y.value }]);
+  return <Group transform={transform}>{children}</Group>;
+}
+
+function Sheet({ left, top, right, bottom }: Area) {
+  const [minor, major] = [20, 100].map((gap) => {
+    const p = Skia.PathBuilder.Make();
+    for (let x = Math.ceil(left / gap) * gap; x <= right; x += gap) p.moveTo(x, top).lineTo(x, bottom);
+    for (let y = Math.ceil(top / gap) * gap; y <= bottom; y += gap) p.moveTo(left, y).lineTo(right, y);
+    return p.detach();
+  });
+  return (
+    <>
+      <Rect x={left} y={top} width={right - left} height={bottom - top} color={C.sheet} />
+      <Path path={minor} style="stroke" strokeWidth={0.8} color={C.gridMinor} />
+      <Path path={major} style="stroke" strokeWidth={1} color={C.gridMajor} />
+    </>
+  );
+}

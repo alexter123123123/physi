@@ -4,6 +4,8 @@ import { Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { FeedbackProvider } from '../ui/feedback';
+import { SettingsProvider } from '../ui/settings';
 import { C } from '../ui/theme';
 import { ProgressContext, useSavedProgress } from '../ui/useProgress';
 
@@ -14,10 +16,14 @@ export default function Layout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <ProgressContext value={saved}>
-        <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: styles.root }}>
-          {/* A swipe from the edge would leave the level while a tool is being dragged there. */}
-          <Stack.Screen name="level/[number]" options={{ gestureEnabled: false }} />
-        </Stack>
+        <SettingsProvider>
+          <FeedbackProvider>
+            <Stack screenOptions={{ headerShown: false, contentStyle: styles.root }}>
+              {/* A swipe from the edge would leave the level while a tool is being dragged there. */}
+              <Stack.Screen name="level/[number]" options={{ gestureEnabled: false, animation: 'fade' }} />
+            </Stack>
+          </FeedbackProvider>
+        </SettingsProvider>
       </ProgressContext>
     </GestureHandlerRootView>
   );

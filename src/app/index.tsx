@@ -1,12 +1,21 @@
-import { Redirect, router } from 'expo-router';
+import { router } from 'expo-router';
 
 import { LEVELS } from '../levels';
-import { MenuScreen } from '../ui/MenuScreen';
+import { upNext } from '../levels/progress';
+import { HomeScreen } from '../ui/HomeScreen';
 import { useProgress } from '../ui/useProgress';
 
-export default function Menu() {
-  const { best, fresh } = useProgress();
-  // A new player drops straight into level 1.
-  if (fresh) return <Redirect href="/level/1" />;
-  return <MenuScreen best={best} onOpen={(at) => router.navigate(`/level/${LEVELS[at].number}`)} />;
+export default function Home() {
+  const { best, clear } = useProgress();
+  const next = LEVELS[upNext(best)];
+  return (
+    <HomeScreen
+      next={next}
+      fresh={!LEVELS.some((l) => best[l.id] !== undefined)}
+      onPlay={() => router.navigate(`/level/${next.number}`)}
+      onLevels={() => router.navigate('/chapters')}
+      onSettings={() => router.navigate('/settings')}
+      onNewGame={() => { clear(); router.navigate('/level/1'); }}
+    />
+  );
 }

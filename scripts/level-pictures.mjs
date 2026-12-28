@@ -21,19 +21,29 @@ const server = createServer((q, r) => {
 });
 await new Promise((ok) => server.listen(0, ok));
 
-const COUNT = 24;
+// Level ids in playing order, read from the level files themselves.
+const ids = ['chapter1.ts', 'chapter2.ts'].flatMap((f) => [...readFileSync(join(here, 'src/levels', f), 'utf8').matchAll(/^    id: (\d+),$/gm)].map((m) => Number(m[1])));
+/** The part of a level that stands for its chapter, on the card in the menu. */
+const COVERS = [{ chapter: 1, id: 12, y: 412 }, { chapter: 2, id: 21, y: 176 }];
 const folder = join(here, 'assets/levels');
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch();
-const best = Object.fromEntries(Array.from({ length: COUNT }, (_, i) => [i + 1, 3]));
-const page = await browser.newPage({ viewport: { width: 390, height: 742 } }); // one board unit is one pixel here
-await page.addInitScript((b) => localStorage.setItem('progress', JSON.stringify({ best: b })), best);
-for (let n = 1; n <= COUNT; n++) {
-  await page.goto(`http://localhost:${server.address().port}/level/${n}`);
-  await page.getByLabel('Drop the ball').waitFor();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: join(folder, `${n}.jpg`), type: 'jpeg', quality: 82, clip: { x: 0, y: 82, width: 390, height: 520 } });
-}
+const best = Object.fromEntries(ids.map((id) => [id, 3]));
+const context = await browser.newContext({ viewport: { width: 390, height: 742 }, deviceScaleFactor: 2 }); // one board unit is one point here
+await context.addInitScript((b) => localStorage.setItem('progress', JSON.stringify({ best: b })), best);
+const shoot = async (mine) => {
+  const page = await context.newPage();
+  for (const [id, number] of mine) {
+    await page.goto(`http://localhost:${server.address().port}/level/${number}`);
+    await page.getByLabel('Drop the ball').waitFor();
+    await page.waitForTimeout(900);
+    const clip = { x: 0, width: 390 };
+    await page.screenshot({ path: join(folder, `${id}.jpg`), type: 'jpeg', quality: 72, clip: { ...clip, y: 82, height: 520 } });
+    for (const c of COVERS) if (c.id === id) await page.screenshot({ path: join(folder, `chapter-${c.chapter}.jpg`), type: 'jpeg', quality: 80, clip: { ...clip, y: c.y, height: 180 } });
+  }
+};
+const all = ids.map((id, i) => [id, i + 1]);
+await Promise.all([0, 1, 2].map((k) => shoot(all.filter((_, i) => i % 3 === k))));
 await browser.close();
 server.close();
 

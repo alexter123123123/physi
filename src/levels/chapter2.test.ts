@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import { canPlace, GRID, TURN } from '../game/placement';
 import { Sim, simulate } from '../game/sim';
 import type { Level, Placed, Spot } from '../game/types';
-import { LEVELS } from '.';
-import { chapter2 } from './chapter2';
+import { CHAPTERS, LEVELS } from '.';
+
+const chapter2 = CHAPTERS[1].levels;
 
 const put = (level: Level, spots: readonly Spot[]): Placed[] => spots.map((s, i) => ({ ...s, id: `t${i}`, kind: level.tools[i].kind }));
 const legal = (level: Level, placed: Placed[]) => placed.every((p) => canPlace(level, placed, p));
@@ -13,6 +14,7 @@ const legal = (level: Level, placed: Placed[]) => placed.every((p) => canPlace(l
 test('numbers run on from chapter 1, and no idea is used twice', () => {
   assert.deepEqual(LEVELS.map((l) => l.number), LEVELS.map((_, i) => i + 1));
   assert.equal(new Set(LEVELS.map((l) => l.idea)).size, LEVELS.length);
+  assert.equal(new Set(LEVELS.map((l) => l.id)).size, LEVELS.length);
 });
 
 for (const level of chapter2) {
@@ -72,13 +74,13 @@ for (const level of chapter2) {
   });
 }
 
-test('level 21: the two middle tools may swap jobs', () => {
-  const level = chapter2.find((l) => l.number === 21)!;
+test('Top Shelf: the two middle tools may swap jobs', () => {
+  const level = chapter2.find((l) => l.name === 'Top Shelf')!;
   assert.equal(simulate(level, put(level, [{ x: 60, y: 180, angle: 30 }, { x: 330, y: 440, angle: -40 }, { x: 350, y: 920, angle: -30 }])).result, 'win');
 });
 
-test('level 21: after a miss the view goes to the link that broke', () => {
-  const level = chapter2.find((l) => l.number === 21)!;
+test('Top Shelf: after a miss the view goes to the link that broke', () => {
+  const level = chapter2.find((l) => l.name === 'Top Shelf')!;
   const stop = (spots: Spot[]) => {
     const sim = new Sim(level, put(level, spots));
     while (sim.result === 'running') sim.step();

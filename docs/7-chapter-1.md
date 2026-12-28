@@ -1,6 +1,6 @@
 # Chapter 1: falling, bouncing, weight and wind
 
-Twelve levels, five objects. Read this before changing a level or planning chapter 2.
+Eight levels, five objects. Read this before changing a level or planning chapter 2.
 
 ## The rule
 
@@ -15,19 +15,28 @@ lesson, an object as a threat, an object as a helper, and one thing setting off 
 | | Name | What it shows | Kind of new | First try that fails |
 | --- | --- | --- | --- | --- |
 | 1 | First Bounce | Turning the trampoline chooses where the ball goes | **Trampoline** | Leaving it flat |
-| 2 | Long Drop | To bounce further up, place it further down | Surprise | Placing it high, near the basket's height |
-| 3 | On a Roll | A slope turns a fall into a roll, a flat plank kills it | **Plank** | Leaving it flat |
-| 4 | Backstop | A plank can stop the ball instead of carrying it | Other use | Another slope |
-| 5 | Flat Out | A moving ball keeps moving, so a *flat* trampoline throws it forward | Breaks level 1 | Turning it towards the basket |
-| 6 | Nudge | A ball that sits still can be knocked by something heavier | **Bowling ball** | |
-| 7 | Mind the Gap | The bowling ball helps by lying still: it fills a hole | Other use | |
-| 8 | Lift-Off | On a seesaw, one fall becomes another throw | **Seesaw** | |
-| 9 | Closer In | Landing nearer the middle throws higher than landing on the end | Surprise | The end of the arm |
-| 10 | Windbreak | Wind carries the ball away, and a plank can block it | **Fan**, as a threat; first pair of tools | Ignoring the wind |
-| 11 | Updraft | Aim the wind yourself and it lifts the ball over a wall | The threat becomes a tool | Fan too low |
-| 12 | Chain Reaction | You can steer the helper: one thing sets off the next | Everything together | |
+| 2 | Backstop | A plank can stop the ball | **Plank** | Another slope |
+| 3 | Flat Out | A moving ball keeps moving, so a *flat* trampoline throws it forward | Breaks level 1 | Turning it towards the basket |
+| 4 | Mind the Gap | The bowling ball helps by lying still: it fills a hole | **Bowling ball** | |
+| 5 | Lift-Off | On a seesaw, one fall becomes another throw | **Seesaw** | |
+| 6 | Windbreak | Wind carries the ball away, and a plank can block it | **Fan**, as a threat; first pair of tools | Ignoring the wind |
+| 7 | Updraft | Aim the wind yourself and it lifts the ball over a wall | The threat becomes a tool | Fan straight up |
+| 8 | Chain Reaction | You can steer the helper: one thing sets off the next | Everything together | |
 
-Level 11 is meant to be the hardest. Level 12 looks grand but forgives a lot, so the chapter ends on a high.
+Updraft (7) is meant to be the hardest. Chain Reaction (8) looks grand but forgives a lot, so the chapter ends on a high.
+
+### Levels that were taken out
+
+The chapter had twelve levels until 28 December 2026. Four went, because they were too simple or too close to a neighbour:
+
+| Name | Why it went |
+| --- | --- |
+| Long Drop | One trampoline again, right after First Bounce, and nearly the same picture |
+| On a Roll | Turn a plank and the ball rolls down. The simplest level of all, and Backstop teaches the plank better |
+| Nudge | One place in seven wins without thinking. Mind the Gap brings in the bowling ball with a better idea |
+| Closer In | The same seesaw as Lift-Off with a small twist that few people would notice |
+
+Each level keeps its own `id` for good, so stars that were won before still count. The number a player sees is only its place.
 
 ## Why these objects
 
@@ -45,8 +54,9 @@ Left for later: rope, balloon, magnet, cannon, conveyor, and anything that moves
   that teach something new with no new object ([slides][z]). *Monument Valley* only got a level when there was
   "something new to say" ([interview][m]).
 - **Surprises worth building on** are ones adults get wrong. Many people do not use distance from the middle when they judge a
-  balance ([Hardiman and colleagues][h], of which we could only read a summary). That is level 9.
-- **The obvious try must miss by a lot.** A near miss tells the player to nudge, not to think. The old level 2 had that fault: the
+  balance ([Hardiman and colleagues][h], of which we could only read a summary). That was Closer In. It is gone, because a true
+  surprise that hardly shows on the screen is still a dull level.
+- **The obvious try must miss by a lot.** A near miss tells the player to nudge, not to think. The first Long Drop had that fault: the
   wrong idea landed beside the basket.
 - **Winning spots must sit together.** Players of similar games complain about hunting for one exact pixel ([reviews][s]).
 - **Stars belong on or near the way to the basket.** In a randomised test with a real game, rewards off the path made people
@@ -60,26 +70,22 @@ Measured on 27 December 2026:
 
 | Level | Tool | Spots that win | Of those, 3 stars |
 | --- | --- | --- | --- |
-| 1 | Trampoline | 85 of 3,795 | 20 |
-| 2 | Trampoline | 31 of 3,739 | 12 |
-| 3 | Plank | 60 of 3,866 | 22 |
-| 4 | Plank | 157 of 3,403 | 92 |
-| 5 | Trampoline | 86 of 3,336 | 15 |
-| 6 | Bowling ball | 59 of 363 | 48 |
-| 7 | Bowling ball | 33 of 313 | 33 |
-| 8 | Bowling ball | 26 of 361 | 13 |
-| 9 | Bowling ball | 10 of 350 | 3 |
-| 10 | Plank / trampoline | 76 of 3,010 / 61 of 3,018 | 27 / 9 |
-| 11 | Fan | 18 of 3,198 | 8 |
-| 12 | Plank / trampoline | 114 of 2,648 / 11 of 2,442 | 78 / 8 |
+| First Bounce | Trampoline | 85 of 3,795 | 20 |
+| Backstop | Plank | 157 of 3,403 | 92 |
+| Flat Out | Trampoline | 86 of 3,336 | 15 |
+| Mind the Gap | Bowling ball | 33 of 313 | 33 |
+| Lift-Off | Bowling ball | 26 of 361 | 13 |
+| Windbreak | Plank / trampoline | 76 of 3,010 / 61 of 3,018 | 27 / 9 |
+| Updraft (softened on 28 December) | Fan | 94 of 1,135, at the proven angle only | 13 |
+| Chain Reaction | Plank / trampoline | 114 of 2,648 / 11 of 2,442 | 78 / 8 |
 
 These count the whole board, including places nobody would try, so compare levels with each other rather than reading them as a
 chance of winning. They say nothing about whether a person finds the idea. Only watching people play does.
 
 ## Not known yet
 
-- Nobody outside the project has played levels 3 to 12. The order of difficulty is our best guess.
-- Levels 2, 9 and 11 have the least room. Watch those first.
+- Nobody outside the project has played most of these levels. The order of difficulty is our best guess.
+- First Bounce, Flat Out and Windbreak have the least room. Watch those first.
 
 [z]: https://media.gdcvault.com/gdc2012/slides/Design%20Track/Voinov_Semyon_Level_Design_Casestudies.pdf
 [h]: https://www.srri.umass.edu/sites/srri/files/HardimanPollatsekWell1986/index.pdf

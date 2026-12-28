@@ -3,35 +3,49 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { LEVELS } from './index';
-import { isOpen, upNext, type Best } from './progress';
+import { CHAPTERS, LEVELS } from './index';
+import { isOpen, tally, upNext, type Best } from './progress';
 
-const all = (stars: number): Best => Object.fromEntries(LEVELS.map((l) => [l.number, stars]));
+const upTo = (count: number, stars = 3): Best => Object.fromEntries(LEVELS.slice(0, count).map((l) => [l.id, stars]));
+const open = (best: Best) => LEVELS.filter((_, i) => isOpen(best, i)).map((l) => l.number);
 
 test('only level 1 is open at first', () => {
-  assert.deepEqual(LEVELS.filter((_, i) => isOpen({}, i)).map((l) => l.number), [1]);
+  assert.deepEqual(open({}), [1]);
   assert.equal(upNext({}), 0);
 });
 
 test('any win opens the next level and no other', () => {
   for (const stars of [0, 1, 3]) {
-    assert.deepEqual(LEVELS.filter((_, i) => isOpen({ 1: stars }, i)).map((l) => l.number), [1, 2]);
-    assert.equal(upNext({ 1: stars }), 1);
+    assert.deepEqual(open(upTo(1, stars)), [1, 2]);
+    assert.equal(upNext(upTo(1, stars)), 1);
   }
 });
 
 test('replaying an early level does not move the place to go on', () => {
-  assert.equal(upNext({ 1: 1, 2: 3, 3: 2 }), 3);
+  assert.equal(upNext({ ...upTo(3), [LEVELS[0].id]: 1 }), 3);
 });
 
 test('after the last level the game goes on with the missing stars', () => {
-  assert.equal(upNext({ ...all(3), 7: 2 }), 6);
-  assert.equal(upNext(all(3)), LEVELS.length - 1);
+  assert.equal(upNext({ ...upTo(LEVELS.length), [LEVELS[6].id]: 2 }), 6);
+  assert.equal(upNext(upTo(LEVELS.length)), LEVELS.length - 1);
+});
+
+test('stars saved before levels were removed still count, and removed levels do not', () => {
+  const old: Best = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, 2]));
+  assert.equal(upNext(old), CHAPTERS[0].levels.length);
+  assert.deepEqual(tally(old, CHAPTERS[0]), { won: 8, stars: 16, of: 24, open: true });
+  assert.deepEqual(tally(old, CHAPTERS[1]), { won: 0, stars: 0, of: 33, open: true });
+});
+
+test('a chapter opens when the one before it is finished', () => {
+  const first = CHAPTERS[0].levels.length;
+  assert.equal(tally(upTo(first - 1), CHAPTERS[1]).open, false);
+  assert.equal(tally(upTo(first, 1), CHAPTERS[1]).open, true);
 });
 
 test('the menu has an up-to-date picture of every level', () => {
   const file = (name: string) => `${import.meta.dirname}/../../${name}`;
-  for (const l of LEVELS) assert.ok(existsSync(file(`assets/levels/${l.number}.jpg`)), `no picture of level ${l.number}`);
+  for (const l of LEVELS) assert.ok(existsSync(file(`assets/levels/${l.id}.jpg`)), `no picture of ${l.name}`);
   const made: Record<string, string> = JSON.parse(readFileSync(file('assets/levels/made-from.json'), 'utf8'));
   for (const [name, hash] of Object.entries(made)) {
     const now = createHash('sha1').update(readFileSync(file(`src/levels/${name}`))).digest('hex');

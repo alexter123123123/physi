@@ -1,20 +1,15 @@
-/** A small picture of each level for the menu, by level number. Made by scripts/level-pictures.mjs. */
+/** A small picture of each level for the menu, by level id. Made by scripts/level-pictures.mjs. */
 export const PICTURES: Record<number, number> = {
   1: require('../../assets/levels/1.jpg'),
-  2: require('../../assets/levels/2.jpg'),
-  3: require('../../assets/levels/3.jpg'),
   4: require('../../assets/levels/4.jpg'),
   5: require('../../assets/levels/5.jpg'),
-  6: require('../../assets/levels/6.jpg'),
   7: require('../../assets/levels/7.jpg'),
   8: require('../../assets/levels/8.jpg'),
-  9: require('../../assets/levels/9.jpg'),
   10: require('../../assets/levels/10.jpg'),
   11: require('../../assets/levels/11.jpg'),
   12: require('../../assets/levels/12.jpg'),
   13: require('../../assets/levels/13.jpg'),
   14: require('../../assets/levels/14.jpg'),
-  15: require('../../assets/levels/15.jpg'),
   16: require('../../assets/levels/16.jpg'),
   17: require('../../assets/levels/17.jpg'),
   18: require('../../assets/levels/18.jpg'),
@@ -24,4 +19,10 @@ export const PICTURES: Record<number, number> = {
   22: require('../../assets/levels/22.jpg'),
   23: require('../../assets/levels/23.jpg'),
   24: require('../../assets/levels/24.jpg'),
+};
+
+/** The picture on a chapter's card, by chapter number. */
+export const CHAPTER_PICTURES: Record<number, number> = {
+  1: require('../../assets/levels/chapter-1.jpg'),
+  2: require('../../assets/levels/chapter-2.jpg'),
 };

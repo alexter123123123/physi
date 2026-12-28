@@ -1,4 +1,4 @@
-import type { Level } from '../game/types';
+import type { LevelPlan } from '../game/types';
 
 /**
  * Chapter 2: chain reactions. The machine is already built, but some links are missing.
@@ -6,9 +6,9 @@ import type { Level } from '../game/types';
  * player's last one always works. Marble spots were settled by the physics itself, so they lie still until a gate
  * lifts. See docs/8-chapter-2.md.
  */
-export const chapter2: readonly Level[] = [
+export const chapter2: readonly LevelPlan[] = [
   {
-    number: 13,
+    id: 13,
     name: 'Heave Ho',
     idea: 'A weight going down here lifts something up over there.',
     ball: { x: 183.04, y: 268.81 },
@@ -22,7 +22,7 @@ export const chapter2: readonly Level[] = [
     bait: [{ x: 170, y: 120, angle: 0 }],
   },
   {
-    number: 14,
+    id: 14,
     name: 'Tunnel',
     idea: 'Dominoes carry a push where no ball could fit.',
     ball: { x: 300, y: 276.5 },
@@ -41,21 +41,22 @@ export const chapter2: readonly Level[] = [
     bait: [{ x: 230, y: 120, angle: 0 }, { x: 330, y: 420, angle: -25 }],
   },
   {
-    number: 15,
-    name: 'Going Up',
-    idea: 'Something that goes up can make something else come down.',
-    ball: { x: 261.9, y: 252.54 },
+    id: 19,
+    name: 'Ceiling',
+    idea: 'For a balloon, the ceiling is the floor.',
+    ball: { x: 158.1, y: 192.54 },
     resting: true,
-    basket: { x: 62, y: 490 },
-    levers: [{ x: 205, y: 260, rest: 12, tip: -8 }],
-    wood: [{ x: 62, y: 532, width: 104 }, { x: 10, y: 370, width: 12, height: 140 }],
-    stars: [{ x: 166, y: 244 }, { x: 81, y: 301 }, { x: 42, y: 414 }],
-    tools: [{ kind: 'balloon' }],
-    solution: [{ x: 240, y: 410, angle: 0 }],
-    bait: [{ x: 170, y: 410, angle: 0 }],
+    basket: { x: 325, y: 490 },
+    balloons: [{ x: 50, y: 500 }],
+    levers: [{ x: 215, y: 200, rest: -12, tip: 8 }],
+    wood: [{ x: 325, y: 532, width: 104 }, { x: 382, y: 365, width: 12, height: 150 }],
+    stars: [{ x: 267, y: 186 }, { x: 351, y: 269 }, { x: 350, y: 409 }],
+    tools: [{ kind: 'plank' }],
+    solution: [{ x: 80, y: 380, angle: -20 }],
+    bait: [{ x: 80, y: 380, angle: 20 }],
   },
   {
-    number: 16,
+    id: 16,
     name: 'Giant Killer',
     idea: 'A small push can knock over a giant, one size at a time.',
     ball: { x: 285, y: 324.5 },
@@ -76,7 +77,7 @@ export const chapter2: readonly Level[] = [
     bait: [{ x: 200, y: 180, angle: 30 }],
   },
   {
-    number: 17,
+    id: 17,
     name: 'Last Straw',
     idea: 'A bucket that is almost full needs only one more marble.',
     ball: { x: 314, y: 314.5 },
@@ -97,7 +98,7 @@ export const chapter2: readonly Level[] = [
     bait: [{ x: 230, y: 110, angle: -30 }],
   },
   {
-    number: 18,
+    id: 18,
     name: 'Sieve',
     idea: 'Small things drop through a gap that a big ball rolls straight over.',
     height: 760,
@@ -125,22 +126,7 @@ export const chapter2: readonly Level[] = [
     bait: [{ x: 240, y: 50, angle: 0 }, { x: 190, y: 520, angle: 20 }],
   },
   {
-    number: 19,
-    name: 'Ceiling',
-    idea: 'For a balloon, the ceiling is the floor.',
-    ball: { x: 158.1, y: 192.54 },
-    resting: true,
-    basket: { x: 325, y: 490 },
-    balloons: [{ x: 50, y: 500 }],
-    levers: [{ x: 215, y: 200, rest: -12, tip: 8 }],
-    wood: [{ x: 325, y: 532, width: 104 }, { x: 382, y: 365, width: 12, height: 150 }],
-    stars: [{ x: 267, y: 186 }, { x: 351, y: 269 }, { x: 350, y: 409 }],
-    tools: [{ kind: 'plank' }],
-    solution: [{ x: 80, y: 380, angle: -20 }],
-    bait: [{ x: 80, y: 380, angle: 20 }],
-  },
-  {
-    number: 20,
+    id: 20,
     name: 'Shut the Gate',
     idea: 'A gate that opens the way below shuts the way above.',
     ball: { x: 160, y: 50 },
@@ -160,7 +146,7 @@ export const chapter2: readonly Level[] = [
     bait: [{ x: 200, y: 330, angle: -30 }],
   },
   {
-    number: 21,
+    id: 21,
     name: 'Top Shelf',
     idea: 'Nobody knows where one marble goes, but the weight of the crowd always arrives.',
     height: 1100,
@@ -198,7 +184,7 @@ export const chapter2: readonly Level[] = [
     solution: [{ x: 60, y: 180, angle: 30 }, { x: 350, y: 920, angle: -50 }, { x: 330, y: 400, angle: -5 }],
   },
   {
-    number: 22,
+    id: 22,
     name: 'Pulled Away',
     idea: 'Take away what holds a thing up, and it falls by itself.',
     ball: { x: 272.19, y: 295.89 },
@@ -219,7 +205,7 @@ export const chapter2: readonly Level[] = [
     bait: [{ x: 240, y: 190, angle: 0 }],
   },
   {
-    number: 23,
+    id: 23,
     name: 'Full House',
     idea: 'Sometimes the job is to keep things out.',
     height: 760,
@@ -250,7 +236,7 @@ export const chapter2: readonly Level[] = [
     bait: [{ x: 180, y: 590, angle: 0 }],
   },
   {
-    number: 24,
+    id: 24,
     name: 'The Big One',
     idea: 'A heavy landing on one end throws the other end into the air.',
     height: 1160,

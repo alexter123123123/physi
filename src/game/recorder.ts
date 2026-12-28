@@ -1,0 +1,104 @@
+import { Sim, stepsPerSecond } from './sim';
+import { rowOf } from './shapes';
+import type { Level, Placed, Point, SimEvent } from './types';
+
+/** Rows a second. The picture is blended between two rows, so motion is smooth at any refresh rate. */
+export const RATE = 120;
+/** Rows in one block. The first block is a quarter of a second. */
+export const BLOCK = 30;
+const AFTER = 0.9; // seconds recorded after the run is decided
+
+const DEG = 180 / Math.PI;
+
+/** Where each kind of number starts in a row: ball, tilt, focus, loose balls, dominoes, marbles, buckets, boards. Loose balls turn in degrees. */
+export function rowLayout(level: Level, looseCount: number) {
+  const loose = 5;
+  const tiles = loose + looseCount * 3;
+  const beads = tiles + (level.dominoes ?? []).reduce((n, d) => n + rowOf(d).length, 0) * 3;
+  const sunk = beads + (level.marbles?.length ?? 0) * 3;
+  const turned = sunk + (level.hoists?.length ?? 0);
+  return { loose, tiles, beads, sunk, turned, size: turned + (level.levers?.length ?? 0) + (level.flaps?.length ?? 0) };
+}
+
+export type RowLayout = ReturnType<typeof rowLayout>;
+
+/**
+ * Works out a run before it is shown. The same setup always gives the same run, so this can start while the player
+ * is still thinking, a few milliseconds at a time. The screen then only has to play the rows back.
+ */
+export class Recorder {
+  readonly looseIds: string[];
+  readonly layout: RowLayout;
+  readonly blocks: Float32Array[] = [];
+  /** What happened, with the row in which it shows. */
+  readonly events: { row: number; event: SimEvent }[] = [];
+  /** The row in which the run was won or lost. */
+  decided = Infinity;
+  done = false;
+  private readonly sim: Sim;
+  private readonly steps: number;
+  private block: Float32Array | null = null;
+  private row = 0;
+
+  constructor(readonly level: Level, readonly placed: readonly Placed[]) {
+    this.sim = new Sim(level, placed);
+    this.steps = stepsPerSecond(level) / RATE;
+    this.looseIds = this.sim.loose.map((p) => p.id);
+    this.layout = rowLayout(level, this.looseIds.length);
+    this.write(); // how everything stands before the drop
+  }
+
+  get result() { return this.sim.result; }
+  get stars() { return this.sim.stars; }
+  get stoppedAt() { return this.sim.stoppedAt; }
+
+  /** Records one row. */
+  work() {
+    if (this.done) return;
+    for (let i = 0; i < this.steps; i++) for (const event of this.sim.step()) this.events.push({ row: this.row, event });
+    if (this.sim.result !== 'running' && this.decided === Infinity) this.decided = this.row;
+    this.write();
+    if (this.row >= this.decided + AFTER * RATE && this.row % BLOCK === 0) this.done = true;
+  }
+
+  at(row: number, index: number) {
+    return this.blocks[Math.floor(row / BLOCK)][(row % BLOCK) * this.layout.size + index];
+  }
+
+  /** The ball's way, up to a row. In a machine the loose balls carry the action, so they leave a trail as well. */
+  trail(until: number, every: number, withLoose: boolean): Point[] {
+    const dots: Point[] = [];
+    const last = Math.min(until, this.decided, this.blocks.length * BLOCK - 1);
+    for (let r = 0; r <= last; r += every) {
+      dots.push({ x: this.at(r, 0), y: this.at(r, 1) });
+      if (!withLoose) continue;
+      this.looseIds.forEach((_, i) => {
+        const k = this.layout.loose + i * 3;
+        const p = { x: this.at(r, k), y: this.at(r, k + 1) };
+        if (Math.hypot(p.x - this.at(0, k), p.y - this.at(0, k + 1)) > 4) dots.push(p);
+      });
+    }
+    return dots;
+  }
+
+  private write() {
+    const { sim, layout } = this;
+    this.block ??= new Float32Array(BLOCK * layout.size);
+    const b = this.block;
+    let k = (this.row % BLOCK) * layout.size;
+    const put = (n: number) => { b[k++] = n; };
+    const { ball } = sim;
+    put(ball.x); put(ball.y); put(ball.angle);
+    put(sim.tilt ?? 0);
+    put(sim.focus?.y ?? NaN);
+    for (const p of sim.loose) { put(p.x); put(p.y); put(p.angle * DEG); }
+    for (const p of sim.dominoes) { put(p.x); put(p.y); put(p.angle); }
+    for (const p of sim.marbles) { put(p.x); put(p.y); put(p.angle); }
+    sim.sunk.forEach(put);
+    sim.turned.forEach(put);
+    if (++this.row % BLOCK === 0) {
+      this.blocks.push(b);
+      this.block = null;
+    }
+  }
+}

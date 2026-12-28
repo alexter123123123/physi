@@ -13,9 +13,15 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 
 - **Fixed steps.** Physics always advances 1/240 of a second at a time (1/120 in levels with dominoes or marbles) and the picture is blended between steps
   ([Fix Your Timestep][ft]). The same setup gives the same result on a slow or a fast phone.
-- **Work ahead.** With 18 marbles and 10 dominoes an iPhone's engine needs about 8 of the 16 milliseconds in a frame, 12 at worst.
-  Measured with the same engine on a computer, not yet on a phone. `useRun` therefore computes ahead in quiet moments and plays from
-  that store. Thirty marbles were too many.
+- **Work ahead, then only play.** `Recorder` works out the whole run in short slices, starting while the player is still thinking, and
+  writes it down as rows of numbers. `usePlayer` reads those rows on the thread that draws. A slow moment in the physics or in React
+  can no longer make the ball stutter. (In busy moments the physics alone took up to 19 of the 16 milliseconds there are, measured
+  with the iPhone's engine on a computer.)
+- **Draw still things once.** `Backdrop` turns paper, shelves and hooks into one picture. Only `Machine` is drawn again in each frame.
+- **No blur in anything that moves.** A blurred shadow is the most expensive thing here. Moving parts use `RoundShade` and `BarShade`.
+- **Build the party before it is needed.** It is made just after a level opens and kept hidden. All confetti is one `Atlas`.
+- **Star and phase changes must not redraw the screen** through React. They are shared values.
+- **Menus use plain images.** Each `Canvas` costs memory, so a page has one at most.
 - **Phones round a little differently**, and marbles make small differences grow. Each marble level has a test that nudges them.
 - **Marble positions are settled beforehand** and saved in the level, so they lie still when it opens.
 - **Gesture callbacks get copies of plain variables.** Anything they change must live in a ref.
@@ -32,9 +38,9 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 | --- | --- |
 | `src/game` | Physics, sizes, placement rules |
 | `src/levels` | One file per chapter |
-| `src/app` | The two screens, by Expo Router: the menu and a level |
+| `src/app` | The screens, by Expo Router: home, settings, chapters, one chapter, one level |
 | `src/ui` | What the screens show: art, sound, touch |
-| `scripts` | Level checker, sound maker |
+| `scripts` | Level checker, sound maker, pictures for the menu |
 
 [db]: https://expo.dev/blog/doodle-brawl-drawn-in-code
 [em]: https://expo.dev/blog/build-2d-game-style-physics-with-matter-js-and-react-native-skia

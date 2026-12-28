@@ -31,8 +31,9 @@ export type Flap = Point & { length: number; drop: number; lift?: number };
 /** A bucket on a rope over two pulleys. When something heavy lands in it, it sinks and lifts the gate as far. */
 export type Hoist = { bucket: Point; gate: Point; travel: number; pulleys: number };
 
-export type Level = {
-  number: number;
+export type LevelPlan = {
+  /** Never changes and is never used again, also when levels are added or removed: a player's stars are saved under it. */
+  id: number;
   /** Taller than one screen: the player slides the board up and down. */
   height?: number;
   name: string;
@@ -69,6 +70,9 @@ export type Level = {
   /** What most people try first. It must fail clearly. Left out when the first idea is the right one. */
   bait?: Spot[];
 };
+
+/** A level as it is played. `number` is its place in the whole game. */
+export type Level = LevelPlan & { number: number };
 
 export type Surface = 'mat' | 'wood' | 'basket' | 'bench' | 'iron';
 
