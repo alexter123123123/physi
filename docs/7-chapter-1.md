@@ -4,7 +4,7 @@ Eight levels, five objects. Read this before changing a level or planning chapte
 
 ## The levels now
 
-After the first playtest of all 40 levels, 21 levels went and 5 new ones came. Later that day 6 more went and 5 came: 23 in all. Everything below this section is about the chapter as it was before.
+After the first playtest of all 40 levels, 21 levels went and 5 new ones came. Later that day 9 more went and 8 came: 23 in all. Everything below this section is about the chapter as it was before.
 
 | | Name | What it shows |
 | --- | --- | --- |

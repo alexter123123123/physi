@@ -41,15 +41,38 @@ test('Locked Lid: one trampoline throws both balls', () => {
   assert.deepEqual(order, ['bounce', 'press']);
 });
 
-test('The Long Wall: the ball leaves the screen at the top and comes back', () => {
-  const level = named('The Long Wall');
+test('Second Floor: the bowling ball breaks the glass on its way up', () => {
+  const level = named('Second Floor');
   const sim = new Sim(level, put(level, level.solution));
-  let highest = 0;
+  let before = 0;
+  while (sim.result === 'running' && !sim.broken[0]) {
+    before = sim.loose[0].y;
+    sim.step();
+  }
+  assert.ok(before > level.panes![0].y && sim.broken[0] > 0, `${before}`);
+});
+
+test('Pass It On: the first bucket sinks, and later the second', () => {
+  const level = named('Pass It On');
+  const sim = new Sim(level, put(level, level.solution));
+  const sunk = [0, 0];
   while (sim.result === 'running') {
     sim.step();
-    highest = Math.min(highest, sim.ball.y);
+    sim.sunk.forEach((s, i) => (sunk[i] ||= s > 100 ? sim.time : 0));
   }
-  assert.ok(highest < -20);
+  assert.ok(sunk[0] > 0 && sunk[1] > sunk[0], `${sunk}`);
+});
+
+test('Long Way Home: the ball goes through the teleport after the bowling ball', () => {
+  const level = named('Long Way Home');
+  const sim = new Sim(level, put(level, level.solution));
+  const warps: string[] = [];
+  while (sim.result === 'running') {
+    const before = sim.ball;
+    for (const e of sim.step()) if (e.type === 'warp') warps.push(Math.hypot(sim.ball.x - before.x, sim.ball.y - before.y) > 50 ? 'ball' : 'bowling ball');
+  }
+  assert.equal(warps[0], 'bowling ball');
+  assert.ok(warps.includes('ball'), `${warps}`);
 });
 
 test('Clockwork: three trips, and each one changes the machine', () => {

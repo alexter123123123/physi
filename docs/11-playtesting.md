@@ -78,3 +78,15 @@ Changing a level keeps its `id`. Notes from before the change then need a carefu
 [n]: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5445157/
 [m]: https://arxiv.org/abs/2407.19516
 [s]: https://blog.say.games/posts/how-to-work-with-difficulty-in-hybrid-puzzles-so-players-dont-leave--but-stay-and-pay
+
+## What the second playtest taught us
+
+28 December 2026, 23 levels. **Wow:** Deep End, The Big One, After You, Tug of War, Hot Pursuit. **OK:** Wake-Up Call, Fresh Air, Wrong Side
+and Road Works.
+
+- The Wow levels are loud: one ball throws, breaks or chases something, and it happens in several stages.
+- A neat trick in a quiet level is only OK, also when nothing is wrong with it.
+- Many tries do no harm when something happens each time. After You took 24 and is a Wow.
+
+Tried for chapter 4 and dropped: a giant domino that works a catapult (it slides off too softly), two balls that trade places through
+teleports (they collide in the doorway), and a race against a belt (works, but quiet).

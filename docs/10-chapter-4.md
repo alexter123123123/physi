@@ -5,8 +5,19 @@ The player asked for levels that are tricky, not easy, and that each need **one 
 
 ## The levels now
 
-16 No Entry (36, was Foot in the Door), 17 The Well (38, Free Lift), 18 Trapdoor (39, Held Up), 19 Thin Ice (41, Easy Does It),
-20 Locked Lid (42, Two Birds), 21 The Long Wall (44, Over the Top), 22 Master Class (45), and:
+| | Name | What it shows |
+| --- | --- | --- |
+| 16 | No Entry (36, was Foot in the Door) | |
+| 17 | Second Floor (58) | The ball lies on glass, so nothing can hit the glass from above. Through a teleport the bowling ball falls upwards and breaks it from below |
+| 18 | Thin Ice (41, Easy Does It) | |
+| 19 | Pass It On (56) | The first cannon fires a bowling ball. Aimed well, that ball loads the second cannon, which fires the basketball |
+| 20 | Locked Lid (42, Two Birds) | |
+| 21 | Master Class (45) | |
+| 22 | Long Way Home (57) | Second Floor grown into a tall machine: the bowling ball jumps a wall, falls through a glass chimney, comes up through the teleport and breaks a third pane. Then the basketball comes home through the player's own door. About one sensible setup in ten wins |
+
+The first draft of Long Way Home began with the same cannon as Pass It On. Two levels that open with the same picture feel like one.
+
+The Well, Trapdoor and The Long Wall went: the player found them too easy, or the idea too quiet.
 
 **23 Clockwork (50).** The machine runs three times. A teleport at the bottom sends the bowling ball back to the top, and every trip
 opens a gap for the next one: first the way through the glass to the second button, then the way to the seesaw. The third star is
