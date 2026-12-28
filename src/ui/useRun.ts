@@ -5,6 +5,7 @@ import { RATE, Recorder } from '../game/recorder';
 import { comesLoose } from '../game/shapes';
 import type { Level, Placed, Point, SimEvent } from '../game/types';
 import { makeEffects, useEffectsControl } from './effects';
+import type { Try } from '../playtest/types';
 import type { Feedback } from './feedback';
 import type { Camera } from './useCamera';
 import { makeScene, putSceneBack, usePlayer } from './usePlayer';
@@ -21,8 +22,8 @@ const BUDGET = { waiting: 5, running: 9 };
 const inOrder = (spots: readonly Placed[]) => [...spots].sort((a, b) => (a.id < b.id ? -1 : 1)); // the order they were placed in must not matter
 const keyOf = (placed: readonly Placed[]) => JSON.stringify(placed);
 
-/** Owns one run: works it out ahead of time, has it played on screen, and reports how it went. */
-export function useRun(level: Level, camera: Camera, feedback: Feedback) {
+/** Owns one run: works it out ahead of time, has it played on screen, and reports how it went. `onTry` hears about every run once, also when it was stopped. */
+export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: (t: Omit<Try, 'at'>) => void) {
   const [phase, setPhase] = useState<Phase>('edit');
   const [got, setGot] = useState(0);
   /** Runs that ended without a catch, since this level was opened. */
@@ -135,7 +136,10 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
     workOn();
   }, [level, workOn]);
 
+  const over = useRef<((end: Try['end']) => void) | null>(null);
+
   const reset = useCallback(() => {
+    over.current?.('stopped');
     running.current = false;
     player.stop();
     putSceneBack(level, scene);
@@ -178,9 +182,22 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
     }
     camera.startRun();
     const run = player.start(recorder, loose, wait);
+    const from = performance.now();
+    over.current = (end) => {
+      over.current = null;
+      const ran = Math.max(0, (performance.now() - from) / 1000 - wait);
+      const [set, of] = recorder.chain;
+      onTry({
+        end, ran: Math.round(ran * 10) / 10, stars: end === 'win' ? recorder.stars.filter(Boolean).length : 0,
+        near: Math.round(recorder.nearest(end === 'stopped' ? Math.round(ran * RATE) : Infinity)),
+        ...(end !== 'stopped' && of > 1 ? { chain: [set, of] as [number, number] } : {}),
+        put: placed.map((p) => [Number(p.id.split('-')[1]), p.x, p.y, p.angle]),
+      });
+    };
     current.current = player.isCurrent;
     ended.current = () => {
       if (!player.isCurrent(run)) return;
+      over.current?.(recorder.result === 'win' ? 'win' : 'miss');
       const dots = recorder.trail(recorder.decided, DOT_EVERY, chain);
       if (recorder.result === 'win') {
         running.current = false;
@@ -200,7 +217,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
       mark.value = withDelay(450, withSequence(withTiming(1, { duration: 700 }), withTiming(0, { duration: 0 }), withTiming(1, { duration: 700 }), withTiming(0, { duration: 0 })));
     };
     workOn();
-  }, [camera, chain, level, mark, player, prepare, reset, scene, workOn]);
+  }, [camera, chain, level, mark, onTry, player, prepare, reset, scene, workOn]);
 
   useEffect(() => () => cancelAnimationFrame(work.current), []);
 

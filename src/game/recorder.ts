@@ -62,6 +62,16 @@ export class Recorder {
   get result() { return this.sim.result; }
   get stars() { return this.sim.stars; }
   get stoppedAt() { return this.sim.stoppedAt; }
+  /** How far the chain got: parts set off, and parts there are. */
+  get chain(): [number, number] { return [this.sim.reached, this.sim.links]; }
+
+  /** How close the ball came to the basket, up to a row. */
+  nearest(until: number) {
+    const { x, y } = this.level.basket;
+    let best = Infinity;
+    for (let r = Math.min(until, this.decided, this.blocks.length * BLOCK - 1); r >= 0; r -= 2) best = Math.min(best, Math.hypot(this.at(r, 0) - x, this.at(r, 1) - y));
+    return best;
+  }
 
   /** Records one row. */
   work() {

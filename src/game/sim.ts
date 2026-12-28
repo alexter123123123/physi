@@ -214,6 +214,11 @@ export class Sim {
     return this.pieces.filter((p) => p.moved).length;
   }
 
+  /** How many separate parts the chain has. */
+  get links() {
+    return this.pieces.length;
+  }
+
   /** Advance one fixed step and return what happened during it. */
   step(): SimEvent[] {
     this.events = [];

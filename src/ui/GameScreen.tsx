@@ -10,11 +10,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { Try } from '../playtest/types';
 import { airLanes, BELT, canTurn, comesLoose, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import {
   Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, Trampoline, trampolineOutline,
 } from './art';
+import { AskAfterWin, AskWhy } from './Ask';
 import { Backdrop, Machine } from './Board';
 import { Air } from './crowds';
 import { BoardStar, Comet, FlyingStar, HeaderStar, Iris, Puffs, SkyMarker } from './effects';
@@ -27,6 +29,7 @@ import { useSheet } from './sheet';
 import type { Sheet } from './sprites';
 import { C, FONT } from './theme';
 import { useSettings } from './settings';
+import { useVisit } from './notebook';
 import { useCamera } from './useCamera';
 import { useRun, type Phase } from './useRun';
 import { basketHidden, KNOB_DISTANCE, MARKER, useTools, type ToolState } from './useTools';
@@ -44,13 +47,15 @@ type Props = {
   level: Level;
   /** Won before, so there is nothing left to teach. */
   done: boolean;
+  /** Most stars won here before. */
+  had?: number;
   onWon: (id: number, stars: number) => void;
   onMenu: () => void;
   /** Left out in the last level. */
   onNext?: () => void;
 };
 
-export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
+export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const L = useMemo(
@@ -84,9 +89,11 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
   const sheet = useSheet();
   const camera = useCamera(level, !done, ready);
   const tall = camera.travel > 0;
-  const run = useRun(level, camera, feedback);
+  const { ghost: ghostOn, debug, toggle } = useSettings();
+  const notes = useVisit(level, debug, had);
+  const onTry = useCallback((t: Omit<Try, 'at'>) => notes.tried(t), [notes]);
+  const run = useRun(level, camera, feedback, onTry);
   const { phase, reset } = run;
-  const { ghost: ghostOn, toggle } = useSettings();
   const [touched, setTouched] = useState(false);
   const hint = useHint(level, run.misses, phase === 'edit');
   const demo = done ? undefined : level.demo;
@@ -121,7 +128,25 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
     else run.reset();
   };
 
+  /** In debug mode there is a question on the way out: how it was, or why it was left. */
+  const [asking, setAsking] = useState<'next' | 'menu' | 'why' | null>(null);
+  const leave = (to: 'next' | 'menu', why?: string) => {
+    notes.leave(to, why);
+    if (to === 'next') onNext!();
+    else onMenu();
+  };
+  const goNext = useCallback(() => (debug ? setAsking('next') : onNext?.()), [debug, onNext]);
+  const goMenu = useCallback(() => (debug ? setAsking('menu') : onMenu()), [debug, onMenu]);
+  const onExit = () => {
+    if (!debug) return onMenu();
+    if (phase === 'run') reset();
+    if (notes.won) setAsking('menu');
+    else if (notes.tries > 0 && !done) setAsking('why');
+    else leave('menu');
+  };
+
   const onHint = () => {
+    notes.hint();
     feedback.pickUp();
     const spot = level.solution[hint.more()];
     if (spot && tall) camera.glide(spot.y, 500);
@@ -216,7 +241,7 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
 
       <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, wordsIn]}>
       <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: 4, right: hint.offered ? 168 : 130 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Levels" onPress={onMenu} style={styles.menu}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Levels" onPress={onExit} style={styles.menu}>
           {[0, 1, 2, 3].map((i) => <View key={i} style={styles.square} />)}
         </Pressable>
         <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
@@ -283,7 +308,9 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
         onPress={onPlay}
         style={[styles.play, px(L.play.x - 46, L.play.y - 46), { width: 92 * L.scale, height: 92 * L.scale }]}
       />
-      {(drawn || won) && <Party open={won} level={level} got={got} feedback={feedback} onNext={onNext} onAgain={run.reset} onMenu={onMenu} />}
+      {(drawn || won) && <Party open={won} level={level} got={got} feedback={feedback} onNext={onNext && goNext} onAgain={run.reset} onMenu={goMenu} />}
+      {(asking === 'next' || asking === 'menu') && <AskAfterWin level={level} to={asking} onDone={() => leave(asking)} />}
+      {asking === 'why' && <AskWhy onBack={() => setAsking(null)} onDone={(why) => leave('menu', why)} />}
     </View>
   );
 }

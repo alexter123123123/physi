@@ -1,7 +1,7 @@
 # Physi
 
 Read `docs/README.md` before adding a tool, a level or a screen. Stay on Expo SDK 58 until Expo Go on the App Store moves on.
-Screens in `src/app`: home, `settings`, `chapters`, `chapter/[number]`, `level/[number]`. What they show is in `src/ui`.
+Screens in `src/app`: home, `settings`, `report` (debug mode's results), `chapters`, `chapter/[number]`, `level/[number]`. What they show is in `src/ui`.
 Keep it smooth: read the rules in `docs/6-tech.md` before drawing anything that moves.
 
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.

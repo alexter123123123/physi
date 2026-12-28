@@ -16,6 +16,7 @@ Read in full or in large part for these playbooks:
 - **Chain reactions:** [review complaints about Crazy Machines 3][30]; [how the OK Go machine was built][31];
   [Joseph Herscher's method][32]; [a player's walkthrough of the original][33]; [the making of Peggle][34];
   [why domino rows settle to one speed][35]
+- **Playtesting:** the studies and articles are linked in [Playtesting](11-playtesting.md)
 - **Tall boards:** Itay Keren, [Scroll Back][36]; [a review of Amazing Alex][37] that dislikes the view jumping; camera code in a
   [fan-made port of Cut the Rope][38], which may differ from the original
 - **Tech:** [Expo: Matter.js and Skia][17]; [Expo: Doodle Brawl][18]; [Fix Your Timestep][19]

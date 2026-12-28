@@ -19,6 +19,7 @@ export default function LevelRoute() {
       key={number}
       level={level}
       done={isWon(best, at)}
+      had={best[level.id]}
       onWon={won}
       onMenu={() => router.dismissTo(`/chapter/${chapterOf(level).number}`)}
       onNext={next && (() => router.setParams({ number: String(next.number) }))}
