@@ -1,5 +1,5 @@
 import { HOME } from '../levels/home';
-import { BALL_RADIUS, BASKET, IRON_RADIUS, SEESAW, seesawAngle, SHELF_THICKNESS } from './shapes';
+import { BALL_RADIUS, BARREL, BASKET, IRON_RADIUS, SEESAW, seesawAngle, SHELF_THICKNESS } from './shapes';
 import { BOARD, type Hit, type Point } from './types';
 
 /**
@@ -123,9 +123,8 @@ export function makeToy(shelf: number, sides: Toy['sides'], calm = false): Toy {
       part(GROUND, sides.left - 100, floor - 2000, 200, 5000, 0.1, 0.2),
       part(GROUND, sides.right + 100, floor - 2000, 200, 5000, 0.1, 0.2),
       ...wood.map((w) => part(GROUND, w.x, w.y, w.width, SHELF_THICKNESS, 0.1, 0.5)),
-      part(GROUND, basket.x - 36.5, basket.y, 8, 66, 0, 0.3, -lean),
-      part(GROUND, basket.x + 36.5, basket.y, 8, 66, 0, 0.3, lean),
-      part(GROUND, basket.x, basket.y + (BASKET.bottom + 27) / 2, 68, 7, -0.4, 0.5),
+      ...[-1, 1].map((k) => part(GROUND, basket.x + k * 36.5 * BARREL.size, basket.y + BARREL.bottom - 34 * BARREL.size, 8 * BARREL.size, 66 * BARREL.size, 0, 0.3, k * lean)),
+      part(GROUND, basket.x, basket.y + BARREL.bottom - 3.5 * BARREL.size, 68 * BARREL.size, 7 * BARREL.size, -0.4, 0.5),
       // The seesaw's stand is wider at the bottom.
       ...[-1, 1].map((k) => part(GROUND, see.x + k * 9, see.y + 16, 8, 43, 0.1, 0.4, k * -Math.atan2(15, 40))),
       part(SEE, 0, 0, SEESAW.arm * 2, SEESAW.thickness, -0.5, 0.5),

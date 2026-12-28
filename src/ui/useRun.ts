@@ -1,5 +1,5 @@
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Easing, makeMutable, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { Easing, makeMutable, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { RATE, Recorder } from '../game/recorder';
 import { comesLoose } from '../game/shapes';
@@ -33,12 +33,10 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const [misses, setMisses] = useState(0);
   const [trail, setTrail] = useState<Point[] | null>(null);
   /** Where the chain stopped, and a ring that marks the spot after a miss. */
-  const [stop, setStop] = useState<Point | null>(null);
 
   const scene = useMemo(() => makeScene(level), [level]);
   /** Goes from 0 to 1 when a star is taken. */
   const taken = useMemo(() => level.stars.map(() => makeMutable(0)), [level]);
-  const mark = useMemo(() => makeMutable(0), []);
   const sag = useMemo(() => makeMutable(0), []);
   const burst = useMemo(() => makeMutable(0), []);
   /** Lights up the teleports when something goes through. */
@@ -55,7 +53,6 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const putBack = useRef<() => void>(() => {});
   const running = useRef(false);
   const bombs = useRef<readonly ToolState[]>([]);
-  const missed = useRef(0);
 
   const onEvent = useCallback((e: SimEvent, row: number) => {
     const now = performance.now();
@@ -78,6 +75,8 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       feedback.miss();
     } else if (e.type === 'press') {
       feedback.click();
+      // A sparkle at the button and at everything it switches, at the same moment.
+      for (const p of [level.buttons![e.index], ...(level.doors ?? []).filter((d) => d.button === e.index), ...(level.belts ?? []).filter((b) => b.button === e.index)]) show.puff('twin', { x: p.x, y: p.y, nx: 0, ny: -1 }, 1, born);
     } else if (e.type === 'warp') {
       flash.value = withSequence(withTiming(1, { duration: 0 }), withTiming(0, { duration: 320 }));
       feedback.whoosh();
@@ -198,8 +197,6 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
     };
     heard.current = { events: 0, tick: 0 };
     running.current = true;
-    setStop(null);
-    mark.value = 0;
     setPhase('run');
     // The view may be at the other end of the machine: go back to the start first.
     let wait = 0;
@@ -238,17 +235,13 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       setMisses((n) => n + 1);
       reset();
       if (!chain) return;
-      const spot = recorder.stoppedAt;
-      camera.glide((spot ?? level.ball).y, 500);
-      // The mark is help, so it waits as long as the lamp does.
-      if (++missed.current < HELP_AFTER) return;
-      setStop(spot);
-      mark.value = withDelay(450, withSequence(withTiming(1, { duration: 700 }), withTiming(0, { duration: 0 }), withTiming(1, { duration: 700 }), withTiming(0, { duration: 0 })));
+      // On a tall board the view goes to the first part that was never set off.
+      camera.glide((recorder.stoppedAt ?? level.ball).y, 500);
     };
     workOn();
-  }, [camera, chain, level, mark, onTry, player, prepare, reset, scene, workOn]);
+  }, [camera, chain, level, onTry, player, prepare, reset, scene, workOn]);
 
   useEffect(() => () => cancelAnimationFrame(work.current), []);
 
-  return { phase, got, misses, trail, stop, taken, mark, scene, sag, burst, dip, flash, fx, prepare, start, reset };
+  return { phase, got, misses, trail, taken, scene, sag, burst, dip, flash, fx, prepare, start, reset };
 }

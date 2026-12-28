@@ -20,7 +20,7 @@ They also saw three levels in chapter 4 as one and the same. So Second Floor (58
 | 26 | There and Back (63) | Turning over twice | crates, plank, trampoline | For a moment without weight, a ball jumps a wall |
 | 27 | Short Fuse (64) | Dynamite | glass, crate, button, plank | Dynamite sets off dynamite, also through a wall |
 | 28 | Hang On (65) | Blast against magnet | balloon, bucket and gate, trampoline | A push from the side tears a ball off a magnet |
-| 29 | Better Half (66) | Two halves of one ball | dynamite, crates, times two, switch, balloon, button | One half turns the world over for the other |
+| 29 | Better Half (66) | Two halves of one ball | dynamite, times two, switch, balloon, button | One half turns the world over for the other |
 
 Each level has a test that its own trick happens, on top of the checks that every level gets. New in `src/levels/check.ts`: every tool is
 needed, and in levels with crates or copies the answer still wins when the bowling ball starts a hair off.
@@ -32,6 +32,16 @@ needed, and in levels with crates or copies the answer still wins when the bowli
   a win, and the run is lost only when all are.
 - **Upside-down switch**: a purple button. All that is loose falls the other way. Pressed twice in one level needs two buttons.
 - **Dynamite**: goes off when something hits it. Throws what it can see, breaks glass, and sets off other dynamite, also through walls.
+
+## What the player said
+
+**Wow:** Double Shift ("best level so far") and Too Light ("duping like crazy, infinity, so cool"). Both are about the times two line: one thing becomes
+many, and it does not stop. Fun: 22, 26, 27, 28, 29. Only OK: New Rules. Water test: Fun, and at full speed on the iPhone (10.2 s for a run of 10.2 s).
+
+- Better Half could be won without the times two line: a falling crate pressed the button that only the ball should reach. The crates are gone.
+  **Checking that the answer needs every tool is not enough.** Search the whole board with each tool left out, and look at every win.
+- The barrel is smaller (`BARREL` in `src/game/shapes.ts`): about two balls wide. A ball that comes to rest on a full barrel counts.
+- Nothing pulses red any more as a hint.
 
 ## Chapter 6, the plan
 

@@ -46,18 +46,22 @@ export const GLASS_THICKNESS = 10;
 /** A teleport: a rim on both sides of an opening. */
 export const RING = { width: 66, height: 16, opening: 52 } as const;
 
+/** The barrel is drawn and measured at its old size, then made smaller around the middle of its bottom. */
+export const BARREL = { size: 0.78, bottom: 34 } as const;
+const small = (n: number) => Math.round(n * BARREL.size * 100) / 100;
+const low = (y: number) => Math.round((BARREL.bottom - (BARREL.bottom - y) * BARREL.size) * 100) / 100;
 export const BASKET = {
-  halfWidth: 45,
-  top: -32,
-  bottom: 34,
-  solids: [
+  halfWidth: small(45),
+  top: low(-32),
+  bottom: BARREL.bottom,
+  solids: ([
     [[-45, -32], [-37, -32], [-29, 32], [-35, 32]],
     [[45, -32], [35, 32], [29, 32], [37, -32]],
     [[-35, 27], [35, 27], [34, 34], [-34, 34]],
-  ],
+  ] as const).map((part) => part.map(([x, y]) => [small(x), low(y)] as const)),
   /** Region for the ball's centre that counts as caught. */
-  inside: { halfWidth: 34, top: -20, bottom: 30 },
-} as const;
+  inside: { halfWidth: small(34), top: low(-20), bottom: low(30) },
+};
 
 /** `reach` is how far from its middle a magnet still pulls. */
 export const MAGNET = { width: 50, height: 40, reach: 230 } as const;

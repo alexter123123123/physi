@@ -1,5 +1,7 @@
 import { Vec2, type Body, type Polygon } from 'planck';
 
+import { BASKET } from './shapes';
+
 const M = 1 / 100; // board units -> metres
 
 /**
@@ -86,7 +88,7 @@ export class Water {
   tidy(barrel: { x: number; y: number; upside?: boolean }) {
     const way = barrel.upside ? -1 : 1;
     for (let i = this.count - 1; i >= 0; i--) {
-      const inside = Math.abs(this.x[i] - barrel.x) < 34 && (this.y[i] - barrel.y) * way > 8 && (this.y[i] - barrel.y) * way < 34;
+      const inside = Math.abs(this.x[i] - barrel.x) < BASKET.inside.halfWidth && (this.y[i] - barrel.y) * way > 12 && (this.y[i] - barrel.y) * way < 34;
       if (!inside && this.x[i] > -60 && this.x[i] < 450 && this.y[i] > -160) continue;
       const last = --this.count;
       this.x[i] = this.x[last]; this.y[i] = this.y[last]; this.vx[i] = this.vx[last]; this.vy[i] = this.vy[last];

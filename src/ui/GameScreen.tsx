@@ -231,7 +231,6 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
                 );
               })}
               <Puffs sheet={sheet} fx={run.fx} basket={level.basket} burst={run.burst} />
-              {run.stop && <StopMark at={run.stop} progress={run.mark} />}
               </Group>
               <Bench L={L} />
               {tall && <HeaderBand L={L} />}
@@ -359,13 +358,6 @@ const BasketMarker = memo(function BasketMarker({ shown }: { shown: SharedValue<
     </Group>
   );
 });
-
-/** Rings out from the part of the machine that was never set off. */
-function StopMark({ at, progress }: { at: Point; progress: SharedValue<number> }) {
-  const r = useDerivedValue(() => 24 + progress.value * 26);
-  const opacity = useDerivedValue(() => (progress.value === 0 ? 0 : 1 - progress.value));
-  return <Circle cx={at.x} cy={at.y} r={r} opacity={opacity} style="stroke" strokeWidth={4} color={C.red} />;
-}
 
 const Bench = memo(function Bench({ L }: { L: Layout }) {
   return (

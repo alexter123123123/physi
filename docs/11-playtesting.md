@@ -79,6 +79,8 @@ Changing a level keeps its `id`. Notes from before the change then need a carefu
 [m]: https://arxiv.org/abs/2407.19516
 [s]: https://blog.say.games/posts/how-to-work-with-difficulty-in-hybrid-puzzles-so-players-dont-leave--but-stay-and-pay
 
+The third round, with chapter 5, is in [chapters 5 and 6](13-chapters-5-and-6.md).
+
 ## What the second playtest taught us
 
 28 December 2026, 23 levels. **Wow:** Deep End, The Big One, After You, Tug of War, Hot Pursuit. **OK:** Wake-Up Call, Fresh Air, Wrong Side

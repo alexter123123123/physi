@@ -5,7 +5,7 @@ import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { BELT, BOMB, BUTTON, COPIER, facing, GLASS_THICKNESS, MAGNET, RING, SHELF_THICKNESS } from '../game/shapes';
 import type { Belt as BeltSpot, Button as ButtonSpot, Door as DoorSpot, Level, Point, Wood } from '../game/types';
-import { BarShade, Metal, path } from './art';
+import { BarShade, Metal } from './art';
 import { Ridges } from './crowds';
 import type { Sheet } from './sprites';
 import { C } from './theme';
@@ -15,47 +15,53 @@ const at = (p: Point & { angle?: number }) => [{ translateX: p.x }, { translateY
 
 type Many = SharedValue<number[]>;
 
-/** A button has the colour of what it switches. When it does several things, it is brass. */
-const capOf = (level: Level, index: number) => {
-  if (level.buttons![index].flip) return C.flip;
-  const doors = (level.doors ?? []).filter((d) => d.button === index).map((d) => d.color);
-  const turns = (level.belts ?? []).some((b) => b.button === index);
-  return !turns && doors.length && doors.every((c) => c === doors[0]) ? C[doors[0] === 'red' ? 'stop' : 'go'] : C.brass;
-};
+/** A button and everything it switches share one colour and one pattern. That is what shows they belong together. */
+const linkOf = (index: number) => C.links[index % C.links.length];
+
+/** The pattern of a link: stripes, dots, crosses or arrows, for who does not see the colours. */
+function marksOf(link: number, w: number, h: number, gap: number) {
+  const p = Skia.PathBuilder.Make();
+  const n = Math.max(1, Math.floor((w - 10) / gap));
+  for (let i = 0; i < n; i++) {
+    const x = (i - (n - 1) / 2) * gap;
+    const a = h / 2 - 2.4;
+    if (link % 4 === 0) p.moveTo(x - 3.5, a).lineTo(x + 3.5, -a);
+    else if (link % 4 === 1) p.addCircle(x, 0, 0.9);
+    else if (link % 4 === 2) p.moveTo(x - a, 0).lineTo(x + a, 0).moveTo(x, -a).lineTo(x, a);
+    else p.moveTo(x - 2, -a).lineTo(x + 2.5, 0).lineTo(x - 2, a);
+  }
+  return p.detach();
+}
 
 export function Button({ level, spot, index, pressed }: { level: Level; spot: ButtonSpot; index: number; pressed: Many }) {
   const { width: w, base, cap } = BUTTON;
   const sink = useDerivedValue(() => [{ translateY: pressed.value[index] * (cap.height - 1.5) }]);
   const top = -base / 2 - cap.height;
+  const colors = level.buttons![index].flip ? C.flip : linkOf(index);
+  const marks = useMemo(() => marksOf(index, w - 4, base + 1, 11), [base, index, w]);
   return (
     <Group transform={at(spot)}>
       <BarShade x={-w / 2} y={top + 4} w={w} h={base + cap.height - 4} />
       <Group transform={sink}>
         <RoundedRect x={-cap.width / 2} y={top} width={cap.width} height={cap.height + 5} r={5}>
-          <LinearGradient start={vec(0, top)} end={vec(0, top + cap.height + 4)} colors={capOf(level, index)} />
+          <LinearGradient start={vec(0, top)} end={vec(0, top + cap.height + 4)} colors={colors} />
         </RoundedRect>
         <RoundedRect x={-cap.width / 2 + 5} y={top + 1.8} width={cap.width - 10} height={2} r={1} color="rgba(255,255,255,0.55)" />
       </Group>
-      <Metal x={-w / 2} y={-base / 2} w={w} h={base} r={2.5} />
+      {level.buttons![index].flip ? <Metal x={-w / 2} y={-base / 2} w={w} h={base} r={2.5} /> : (
+        <>
+          <RoundedRect x={-w / 2} y={-base / 2} width={w} height={base} r={2.5} color={colors[1]} />
+          <Path path={marks} style="stroke" strokeWidth={2.4} strokeCap="round" color={PATTERN} />
+        </>
+      )}
     </Group>
   );
 }
 
-/** The cable from a button to what it switches. It hangs a little, so it never looks like something to land on. */
-const cable = (from: Point, to: Point) => {
-  const long = Math.hypot(to.x - from.x, to.y - from.y);
-  return path(`M${from.x} ${from.y}Q${(from.x + to.x) / 2} ${(from.y + to.y) / 2 + long * 0.16} ${to.x} ${to.y}`);
-};
-const cablesOf = (level: Level, index: number) =>
-  [...(level.doors ?? []), ...(level.belts ?? [])].filter((d) => d.button === index).map((d) => cable(level.buttons![index], d));
-
-/** Everything about switches that never moves: the cables, and the outline of every board that can be there or not. */
+/** Everything about switches that never moves: the sign of a gravity button, and the outline of every board that can be there or not. */
 export function Wiring({ level }: { level: Level }) {
   return (
     <>
-      {level.buttons?.flatMap((_, i) => cablesOf(level, i)).map((d, i) => (
-        <Path key={i} path={d} style="stroke" strokeWidth={2.2} strokeCap="round" color="rgba(40,52,60,0.5)" />
-      ))}
       {level.buttons?.map((b, i) => b.flip && (
         <Group key={`flip${i}`} transform={[{ translateX: b.x + facing(b).x * 32 }, { translateY: b.y + facing(b).y * 32 }]}>
           <Circle r={13} color="rgba(111,74,156,0.16)" />
@@ -67,7 +73,7 @@ export function Wiring({ level }: { level: Level }) {
         return (
           <Group key={i} transform={at(d)}>
             <RoundedRect x={-d.width / 2 + 1} y={-h / 2 + 1} width={d.width - 2} height={h - 2} r={3} color="rgba(255,255,255,0.35)" />
-            <RoundedRect x={-d.width / 2 + 1} y={-h / 2 + 1} width={d.width - 2} height={h - 2} r={3} style="stroke" strokeWidth={1.8} color={C[d.color === 'red' ? 'stop' : 'go'][1]}>
+            <RoundedRect x={-d.width / 2 + 1} y={-h / 2 + 1} width={d.width - 2} height={h - 2} r={3} style="stroke" strokeWidth={1.8} color={linkOf(d.button)[1]}>
               <DashPathEffect intervals={[7, 6]} />
             </RoundedRect>
           </Group>
@@ -77,38 +83,26 @@ export function Wiring({ level }: { level: Level }) {
   );
 }
 
-/** Lights up when its button goes down. */
-export function LiveWire({ level, index, pressed }: { level: Level; index: number; pressed: Many }) {
-  const lines = useMemo(() => cablesOf(level, index), [index, level]);
-  const opacity = useDerivedValue(() => pressed.value[index]);
-  return <Group opacity={opacity}>{lines.map((d, i) => <Path key={i} path={d} style="stroke" strokeWidth={2.8} strokeCap="round" color="#e2a52c" />)}</Group>;
-}
-
-/** Red boards have stripes and green ones have dots, so nobody needs to see the colours. */
+/** A board that a button takes away or puts there. */
 export function Door({ spot, index, standing }: { spot: DoorSpot; index: number; standing: Many }) {
-  const { width, height = SHELF_THICKNESS, color } = spot;
+  const { width, height = SHELF_THICKNESS, button } = spot;
   const upright = height > width;
   const [w, h] = upright ? [height, width] : [width, height];
-  const red = color === 'red';
-  const marks = useMemo(() => {
-    const p = Skia.PathBuilder.Make();
-    if (red) for (let x = -w / 2 + 10; x < w / 2 - 6; x += 16) p.moveTo(x - 3, h / 2 - 2).lineTo(x + 5, 2 - h / 2);
-    else for (let x = 14 - w / 2; x <= w / 2 - 13; x += 18) p.addCircle(x, 0, 1.9);
-    return p.detach();
-  }, [h, red, w]);
+  const marks = useMemo(() => marksOf(button, w, h, 17), [button, h, w]);
   const opacity = useDerivedValue(() => standing.value[index]);
-  const shades = C[red ? 'stop' : 'go'];
+  const shades = linkOf(button);
   return (
     <Group transform={at({ ...spot, angle: (spot.angle ?? 0) + (upright ? 90 : 0) })} opacity={opacity}>
       <BarShade x={-w / 2} y={-h / 2} w={w} h={h} />
       <RoundedRect x={-w / 2} y={-h / 2} width={w} height={h} r={3}>
         <LinearGradient start={vec(0, -h / 2)} end={vec(0, h / 2)} colors={shades} />
       </RoundedRect>
-      <Path path={marks} style={red ? 'stroke' : 'fill'} strokeWidth={4} color="rgba(255,244,222,0.6)" />
+      <Path path={marks} style="stroke" strokeWidth={3.2} strokeCap="round" strokeJoin="round" color={PATTERN} />
     </Group>
   );
 }
 
+const PATTERN = 'rgba(255,248,232,0.78)';
 const ARROWS = 'M-4 -5L3 0L-4 5';
 
 /** A belt that never stops. `flow` goes from 0 to 1 over and over. `turned` says how far its button is down. */
@@ -126,9 +120,11 @@ export function Belt({ sheet, spot, flow, pressed }: { sheet: Sheet; spot: BeltS
       <BarShade x={-w / 2} y={-h / 2} w={w} h={h} r={h / 2} />
       <RoundedRect x={-w / 2} y={-h / 2} width={w} height={h} r={h / 2} color="#2f2927" />
       <RoundedRect x={-w / 2 + 5} y={-h / 2 + 5} width={w - 10} height={h - 10} r={h / 2 - 5} color="#6a5b53" />
+      {button !== undefined && <RoundedRect x={-w / 2 + 1.5} y={-h / 2 + 1.5} width={w - 3} height={h - 3} r={h / 2} style="stroke" strokeWidth={3} color={linkOf(button)[0]} />}
       <Ridges sheet={sheet} width={w} flow={flow} way={way} />
       {[-1, 1].map((k) => (
         <Group key={k} transform={[{ translateX: k * (w / 2 - h / 2) }]}>
+          {button !== undefined && <Circle r={h / 2 - 1} color={linkOf(button)[1]} />}
           <Circle r={6.5}><LinearGradient start={vec(0, -7)} end={vec(0, 7)} colors={C.forged} /></Circle>
           <Circle r={1.8} color="#22292e" />
         </Group>

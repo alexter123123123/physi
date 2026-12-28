@@ -23,7 +23,7 @@ Wrong Side has a small wall at the left edge. Without it one angle in the middle
 
 | Object | Rules |
 | --- | --- |
-| **Button** | The first thing that touches it presses it, and it stays down. A cable shows what it switches, and lights up |
+| **Button** | The first thing that touches it presses it, and it stays down. It has the colour and the pattern of what it switches, and both sparkle when it goes down. (There was a cable first. The player found the line crude.) |
 | Red board | Is there until its button is pressed. Striped |
 | Green board | Appears when its button is pressed. Dotted, and a dashed outline before. It waits until no ball is in its way |
 | **Belt** | Runs at 1.8 metres a second, one way on top and the other way underneath. Carries things up slopes of about 30 degrees. A button can turn it around |

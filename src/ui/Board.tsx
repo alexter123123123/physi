@@ -11,7 +11,7 @@ import {
 } from './art';
 import { Dominoes, Marbles, Twins } from './crowds';
 import { Tap } from './Flood';
-import { Belt, Bomb, Button, Copier, Door, LiveWire, Magnet, MagnetField, Pane, Ring, RingFlash, Wiring } from './gadgets';
+import { Belt, Bomb, Button, Copier, Door, Magnet, MagnetField, Pane, Ring, RingFlash, Wiring } from './gadgets';
 import type { Sheet as Sprites } from './sprites';
 import { C } from './theme';
 import type { Scene } from './usePlayer';
@@ -74,7 +74,6 @@ export const Machine = memo(function Machine({ level, scene, sheet, flow, flash 
   const heights = useMemo(() => [...(level.dominoes ?? []).flatMap((d) => rowOf(d).map((t) => t.height)), ...(level.crates ?? []).map(() => 0)], [level]);
   return (
     <>
-      {level.buttons?.map((_, i) => <LiveWire key={i} level={level} index={i} pressed={scene.pressed} />)}
       {flow && level.belts?.map((b, i) => <Belt key={i} sheet={sheet} spot={b} flow={flow} pressed={scene.pressed} />)}
       {level.buttons?.map((b, i) => <Button key={i} level={level} spot={b} index={i} pressed={scene.pressed} />)}
       {level.doors?.map((d, i) => <Door key={i} spot={d} index={i} standing={scene.standing} />)}

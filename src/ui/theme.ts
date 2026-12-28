@@ -16,6 +16,8 @@ export const C = {
   bench: ['#5a3a21', '#3e2614'],
   stop: ['#ea7a5d', '#a8321f'],
   go: ['#a6d38f', '#4b8438'],
+  /** A button and what it switches have the same colour. One for each button of a level. */
+  links: [['#ea7a5d', '#a8321f'], ['#7fc3ea', '#246a9e'], ['#a6d38f', '#4b8438'], ['#f8cf63', '#b9790f']],
   flip: ['#b79bd6', '#6f4a9c', '#3d2560'],
   magnet: ['#e0634a', '#b03522', '#6e1c10'],
   portal: ['#e6f7ff', '#4fa6dc', '#1c4f86'],

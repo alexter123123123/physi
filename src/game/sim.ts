@@ -332,7 +332,9 @@ export class Sim {
       });
       const bx = x - this.level.basket.x;
       const by = (y - this.level.basket.y) * (this.level.basket.upside ? -1 : 1);
-      if (Math.abs(bx) < BASKET.inside.halfWidth && by > BASKET.inside.top && by < BASKET.inside.bottom) inside = true;
+      // Lying on top of something else in the barrel counts too: there is only so much room.
+      const top = ball.getLinearVelocity().length() < 0.4 ? BASKET.top - BALL_RADIUS : BASKET.inside.top;
+      if (Math.abs(bx) < BASKET.inside.halfWidth && by > top && by < BASKET.inside.bottom) inside = true;
       if (x < -BALL_RADIUS || x > BOARD.width + BALL_RADIUS || (this.up && y < -80)) this.lose(ball);
     }
 

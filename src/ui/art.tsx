@@ -5,7 +5,7 @@ import {
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BALL_RADIUS, BALLOON_RADIUS, BELT, BOMB, BUCKET, COPIER, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MAGNET, MARBLE_RADIUS, PLANK, RING, SEESAW, SHELF_THICKNESS } from '../game/shapes';
+import { BALL_RADIUS, BARREL, BALLOON_RADIUS, BELT, BOMB, BUCKET, COPIER, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MAGNET, MARBLE_RADIUS, PLANK, RING, SEESAW, SHELF_THICKNESS } from '../game/shapes';
 import type { Point, Flap as FlapSpot, Hoist, Lever as LeverSpot, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
 import { C } from './theme';
 
@@ -81,7 +81,7 @@ const basketShape = path('M-41 -26H41L34 34H-34Z');
 
 export const BasketBack = memo(function BasketBack({ x, y }: { x: number; y: number }) {
   return (
-    <Group transform={[{ translateX: x }, { translateY: y }]}>
+    <Group transform={[{ translateX: x }, { translateY: y + BARREL.bottom }, { scale: BARREL.size }, { translateY: -BARREL.bottom }]}>
       <Path path={basketShape} color="#2c170d"><Drop /></Path>
     </Group>
   );
@@ -90,7 +90,7 @@ export const BasketBack = memo(function BasketBack({ x, y }: { x: number; y: num
 /** Drawn over the ball, so a caught ball really drops inside. `sag` makes the basket dip on a catch. */
 export function BasketFront({ x, y, upside, sag }: { x: number; y: number; upside?: boolean; sag: SharedValue<number> }) {
   const transform = useDerivedValue(() => [
-    { translateX: x }, { translateY: y + (upside ? -34 : 34) }, { scaleY: (1 - sag.value) * (upside ? -1 : 1) }, { scaleX: 1 + sag.value * 0.6 }, { translateY: -34 },
+    { translateX: x }, { translateY: y + (upside ? -34 : 34) }, { scaleY: (1 - sag.value) * (upside ? -1 : 1) }, { scaleX: 1 + sag.value * 0.6 }, { scale: BARREL.size }, { translateY: -34 },
   ]);
   return (
     <Group transform={transform}>
