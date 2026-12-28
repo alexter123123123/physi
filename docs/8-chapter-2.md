@@ -6,8 +6,16 @@ computer. We only have a player's opinion on Top Shelf.**
 
 ## The levels now
 
-5 Tunnel, 6 Giant Killer, 7 Not Quite (was Last Straw), 8 Crossroads (was Shut the Gate), 9 The Big One. The others below were taken
-out after the first full playtest: they worked, but there was nothing to find out in them.
+| | Name | What it shows |
+| --- | --- | --- |
+| 5 | Doorbell (id 25) | A button opens a door somewhere else. It moved here from chapter 3, because the next levels use buttons |
+| 6 | Deep End (54) | The gate under the ball shoots up and is a cannon. The plank above it aims the shot. The first bucket on a pump instead of a rope: a rope would run right through the ball |
+| 7 | Mind the Gap (52) | The biggest domino falls across the gap and is the bridge |
+| 8 | Fresh Air (51) | The wind is for the balloon, not for the ball: it blows the balloon around a corner and up a chimney |
+| 9 | The Big One (24) | |
+
+In Mind the Gap and Fresh Air the ball always takes the same way, so there every win gives three stars. Tunnel, Giant Killer, Not Quite
+and Crossroads went. The others below were taken out after the first full playtest: they worked, but there was nothing to find out.
 
 ## What makes a chain reaction fun rather than annoying
 

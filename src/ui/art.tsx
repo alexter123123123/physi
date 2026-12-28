@@ -6,7 +6,7 @@ import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { BALL_RADIUS, BALLOON_RADIUS, BELT, BUCKET, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MARBLE_RADIUS, PLANK, RING, SEESAW, SHELF_THICKNESS } from '../game/shapes';
-import type { Flap as FlapSpot, Hoist, Lever as LeverSpot, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
+import type { Point, Flap as FlapSpot, Hoist, Lever as LeverSpot, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
 import { C } from './theme';
 
 export const path = (d: string) => Skia.Path.MakeFromSVGString(d)!;
@@ -382,8 +382,9 @@ const Pulley = ({ x, y }: { x: number; y: number }) => (
 
 type Rig = { hoist: Hoist; sunk: SharedValue<number[]>; index: number };
 
-/** Rope, pulleys, gate and the inside of the bucket: everything behind the balls. */
-export function HoistBack({ hoist: { bucket, gate, pulleys }, sunk, index }: Rig) {
+type Link = { bucket: Point; gate: Point; sunk: SharedValue<number[]>; index: number };
+
+function Rope({ bucket, gate, pulleys, sunk, index }: Link & { pulleys: number }) {
   const { width: w, height: h } = BUCKET;
   const side = Math.sign(bucket.x - gate.x);
   const rope = useDerivedValue(() => {
@@ -395,13 +396,50 @@ export function HoistBack({ hoist: { bucket, gate, pulleys }, sunk, index }: Rig
     p.lineTo(bucket.x - w / 2 + 3, bucket.y - h / 2 + 3 + s).moveTo(bucket.x, bucket.y - h / 2 - 20 + s).lineTo(bucket.x + w / 2 - 3, bucket.y - h / 2 + 3 + s);
     return p.detach();
   });
+  return (
+    <>
+      <Path path={rope} style="stroke" strokeWidth={2.6} strokeJoin="round" color="#7a5a33" />
+      <Pulley x={gate.x + side * 9} y={pulleys} />
+      <Pulley x={bucket.x - side * 9} y={pulleys} />
+    </>
+  );
+}
+
+/** Two rods that end in one pipe: as far as the bucket goes down, the gate goes up. */
+function Pump({ bucket, gate, pump, sunk, index }: Link & { pump: number }) {
+  const rods = useDerivedValue(() => {
+    const s = sunk.value[index];
+    const p = Skia.PathBuilder.Make();
+    p.moveTo(bucket.x, bucket.y + BUCKET.height / 2 + s).lineTo(bucket.x, pump).moveTo(gate.x, gate.y + GATE.height / 2 - s).lineTo(gate.x, pump);
+    return p.detach();
+  });
+  const [l, r] = [Math.min(bucket.x, gate.x), Math.max(bucket.x, gate.x)];
+  return (
+    <>
+      <Path path={rods} style="stroke" strokeWidth={7} color="#5b6870" />
+      <Path path={rods} style="stroke" strokeWidth={3} color="#cfd8dd" />
+      <BarShade x={l - 12} y={pump - 6} w={r - l + 24} h={13} />
+      <RoundedRect x={l - 12} y={pump - 6} width={r - l + 24} height={13} r={6}>
+        <LinearGradient start={vec(0, pump - 6)} end={vec(0, pump + 7)} colors={C.steel} />
+      </RoundedRect>
+      {[bucket.x, gate.x].map((x) => (
+        <RoundedRect key={x} x={x - 10} y={pump - 14} width={20} height={24} r={3}>
+          <LinearGradient start={vec(x - 10, 0)} end={vec(x + 10, 0)} colors={C.steel} />
+        </RoundedRect>
+      ))}
+    </>
+  );
+}
+
+/** Rope and pulleys or the pump, the gate and the inside of the bucket: everything behind the balls. */
+export function HoistBack({ hoist, sunk, index }: Rig) {
+  const { width: w, height: h } = BUCKET;
+  const { bucket, gate } = hoist;
   const lift = useDerivedValue(() => [{ translateX: gate.x }, { translateY: gate.y - sunk.value[index] }]);
   const sink = useDerivedValue(() => [{ translateX: bucket.x }, { translateY: bucket.y + sunk.value[index] }]);
   return (
     <Group>
-      <Path path={rope} style="stroke" strokeWidth={2.6} strokeJoin="round" color="#7a5a33" />
-      <Pulley x={gate.x + side * 9} y={pulleys} />
-      <Pulley x={bucket.x - side * 9} y={pulleys} />
+      {hoist.pump === undefined ? <Rope bucket={bucket} gate={gate} pulleys={hoist.pulleys} sunk={sunk} index={index} /> : <Pump bucket={bucket} gate={gate} pump={hoist.pump} sunk={sunk} index={index} />}
       <Group transform={lift}>
         <BarShade x={-GATE.width / 2} y={-GATE.height / 2} w={GATE.width} h={GATE.height} />
         <RoundedRect x={-GATE.width / 2} y={-GATE.height / 2} width={GATE.width} height={GATE.height} r={2}>

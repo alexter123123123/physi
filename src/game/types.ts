@@ -28,8 +28,11 @@ export type Lever = Point & { rest: number; tip: number };
  */
 export type Flap = Point & { length: number; drop: number; lift?: number };
 
-/** A bucket on a rope over two pulleys. When something heavy lands in it, it sinks and lifts the gate as far. */
-export type Hoist = { bucket: Point; gate: Point; travel: number; pulleys: number };
+/**
+ * A bucket on a rope over two pulleys. When something heavy lands in it, it sinks and lifts the gate as far.
+ * With `pump` there is no rope: the bucket stands on a rod that pushes the gate up from below, through a pipe at that height.
+ */
+export type Hoist = { bucket: Point; gate: Point; travel: number } & ({ pulleys: number; pump?: undefined } | { pump: number; pulleys?: undefined });
 
 /** A push button. At 0 degrees it faces up. The first thing that touches it presses it, and it stays down. */
 export type Button = Spot;

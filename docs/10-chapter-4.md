@@ -5,10 +5,10 @@ The player asked for levels that are tricky, not easy, and that each need **one 
 
 ## The levels now
 
-17 No Entry (36, was Foot in the Door), 18 The Well (38, Free Lift), 19 Trapdoor (39, Held Up), 20 Thin Ice (41, Easy Does It),
-21 Locked Lid (42, Two Birds), 22 The Long Wall (44, Over the Top), 23 Master Class (45), and:
+16 No Entry (36, was Foot in the Door), 17 The Well (38, Free Lift), 18 Trapdoor (39, Held Up), 19 Thin Ice (41, Easy Does It),
+20 Locked Lid (42, Two Birds), 21 The Long Wall (44, Over the Top), 22 Master Class (45), and:
 
-**24 Clockwork (50).** The machine runs three times. A teleport at the bottom sends the bowling ball back to the top, and every trip
+**23 Clockwork (50).** The machine runs three times. A teleport at the bottom sends the bowling ball back to the top, and every trip
 opens a gap for the next one: first the way through the glass to the second button, then the way to the seesaw. The third star is
 at the top of the last bounce, where about one winning setup in eight passes.
 

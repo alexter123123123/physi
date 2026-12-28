@@ -10,13 +10,14 @@ The player chose four objects out of [eight drawn ideas](../design/chapter3-idea
 
 | | Name | What it shows |
 | --- | --- | --- |
-| 10 | Doorbell (25) | A button opens a door somewhere else |
-| 11 | After You (49) | The belt carries the bowling ball too. It breaks the glass and fills the hole, if it goes first. Nothing here works without the belt |
+| 10 | After You (49) | The belt carries the bowling ball too. It breaks the glass and fills the hole, if it goes first. Nothing here works without the belt |
+| 11 | Wrong Side (53) | A whole avalanche goes through a teleport, into a bucket on the other side of the wall |
 | 12 | Tug of War (48) | One balloon under a belt presses both buttons, because the first one turns the belt around. Replaces Upside Down |
-| 13 | Detour (32, was Round Trip) | |
-| 14 | Road Works (33) | |
-| 15 | Big Jump (34, was Faster and Faster) | |
-| 16 | Crash Course (35) | |
+| 13 | Road Works (33) | |
+| 14 | Big Jump (34, was Faster and Faster) | |
+| 15 | Hot Pursuit (55) | Crash Course, but the bowling ball rolls out of the tower. In the teleport it closes the road above it, so the teleport has to stand where only the basketball lands. The answer of Crash Course misses |
+
+Wrong Side has a small wall at the left edge. Without it one angle in the middle of the good ones threw the ball off the board.
 
 ## How the new objects behave
 

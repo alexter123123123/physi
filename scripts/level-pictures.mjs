@@ -3,6 +3,7 @@
  *   npx expo export -p web --output-dir <folder>   (with canvaskit.wasm copied into it)
  *   node scripts/level-pictures.mjs <folder>       (needs Playwright)
  */
+import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -25,6 +26,8 @@ await new Promise((ok) => server.listen(0, ok));
 const ids = ['chapter1.ts', 'chapter2.ts', 'chapter3.ts', 'chapter4.ts'].flatMap((f) => [...readFileSync(join(here, 'src/levels', f), 'utf8').matchAll(/^    id: (\d+),$/gm)].map((m) => Number(m[1])));
 /** The part of a level that stands for its chapter, on the card in the menu. */
 const COVERS = [{ chapter: 1, id: 46, y: 112 }, { chapter: 2, id: 24, y: 176 }, { chapter: 3, id: 49, y: 230 }, { chapter: 4, id: 50, y: 112 }];
+/** A picture of the bare curtain is about 6 kB, one of a level more than 40. */
+const EMPTY = 20_000;
 const folder = join(here, 'assets/levels');
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch();
@@ -36,9 +39,17 @@ const shoot = async (mine) => {
   for (const [id, number] of mine) {
     await page.goto(`http://localhost:${server.address().port}/level/${number}`);
     await page.getByLabel('Drop the ball').waitFor();
-    await page.waitForTimeout(900);
     const clip = { x: 0, width: 390 };
-    await page.screenshot({ path: join(folder, `${id}.jpg`), type: 'jpeg', quality: 72, clip: { ...clip, y: 82, height: 520 } });
+    // The level starts behind a dark curtain. It is gone when there is something to see and two pictures in a row are the same.
+    let picture = Buffer.alloc(0);
+    for (let tries = 0, same = false; !same || picture.length < EMPTY; tries++) {
+      if (tries > 30) throw new Error(`level ${number} (id ${id}) stays dark`);
+      await page.waitForTimeout(400);
+      const next = await page.screenshot({ type: 'jpeg', quality: 72, clip: { ...clip, y: 82, height: 520 } });
+      same = next.equals(picture);
+      picture = next;
+    }
+    writeFileSync(join(folder, `${id}.jpg`), picture);
     for (const c of COVERS) if (c.id === id) await page.screenshot({ path: join(folder, `chapter-${c.chapter}.jpg`), type: 'jpeg', quality: 80, clip: { ...clip, y: c.y, height: 180 } });
   }
 };

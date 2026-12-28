@@ -24,11 +24,24 @@ test('Road Works: the ball presses the buttons one after the other', () => {
   assert.deepEqual(pressed, [0, 1, 2, 3]);
 });
 
-test('Crash Course: all the glass breaks', () => {
-  const level = chapter3.find((l) => l.name === 'Crash Course')!;
+test('Hot Pursuit: all the glass breaks, and the ball gets to the teleport before the bowling ball', () => {
+  const level = chapter3.find((l) => l.name === 'Hot Pursuit')!;
   const sim = new Sim(level, put(level, level.solution));
-  while (sim.result === 'running') sim.step();
+  let first = '';
+  while (sim.result === 'running') {
+    const before = sim.ball.y;
+    for (const e of sim.step()) if (e.type === 'warp') first ||= Math.abs(sim.ball.y - before) > 50 ? 'ball' : 'bowling ball';
+  }
   assert.ok(sim.broken.every((s) => s > 0));
+  assert.equal(first, 'ball');
+});
+
+test('Wrong Side: the marbles go through the teleport', () => {
+  const level = chapter3.find((l) => l.name === 'Wrong Side')!;
+  const sim = new Sim(level, put(level, level.solution));
+  let through = 0;
+  while (sim.result === 'running') for (const e of sim.step()) if (e.type === 'warp') through++;
+  assert.ok(through >= 8, `${through}`);
 });
 
 test('Tug of War: the balloon presses both buttons, the near one first', () => {
