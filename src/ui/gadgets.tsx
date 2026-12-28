@@ -3,7 +3,7 @@ import { Circle, DashPathEffect, Group, LinearGradient, Oval, Path, RadialGradie
 import { useMemo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BELT, BUTTON, GLASS_THICKNESS, RING, SHELF_THICKNESS } from '../game/shapes';
+import { BELT, BOMB, BUTTON, COPIER, facing, GLASS_THICKNESS, MAGNET, RING, SHELF_THICKNESS } from '../game/shapes';
 import type { Belt as BeltSpot, Button as ButtonSpot, Door as DoorSpot, Level, Point, Wood } from '../game/types';
 import { BarShade, Metal, path } from './art';
 import { Ridges } from './crowds';
@@ -17,6 +17,7 @@ type Many = SharedValue<number[]>;
 
 /** A button has the colour of what it switches. When it does several things, it is brass. */
 const capOf = (level: Level, index: number) => {
+  if (level.buttons![index].flip) return C.flip;
   const doors = (level.doors ?? []).filter((d) => d.button === index).map((d) => d.color);
   const turns = (level.belts ?? []).some((b) => b.button === index);
   return !turns && doors.length && doors.every((c) => c === doors[0]) ? C[doors[0] === 'red' ? 'stop' : 'go'] : C.brass;
@@ -54,6 +55,12 @@ export function Wiring({ level }: { level: Level }) {
     <>
       {level.buttons?.flatMap((_, i) => cablesOf(level, i)).map((d, i) => (
         <Path key={i} path={d} style="stroke" strokeWidth={2.2} strokeCap="round" color="rgba(40,52,60,0.5)" />
+      ))}
+      {level.buttons?.map((b, i) => b.flip && (
+        <Group key={`flip${i}`} transform={[{ translateX: b.x + facing(b).x * 32 }, { translateY: b.y + facing(b).y * 32 }]}>
+          <Circle r={13} color="rgba(111,74,156,0.16)" />
+          <Path path="M-4.5 8V-7M-9 -3L-4.5 -8L0 -3M4.5 -8V7M0 3L4.5 8L9 3" style="stroke" strokeWidth={2.2} strokeCap="round" strokeJoin="round" color="rgba(80,50,120,0.75)" />
+        </Group>
       ))}
       {level.doors?.map((d, i) => {
         const h = d.height ?? SHELF_THICKNESS;
@@ -208,6 +215,74 @@ export function RingFlash({ flash }: { flash: SharedValue<number> }) {
         <LinearGradient start={vec(0, -2)} end={vec(0, -58)} colors={['rgba(255,255,255,0.95)', 'rgba(120,200,245,0)']} />
       </Path>
       <Oval rect={rect(-half, -RING.height / 2, half * 2, RING.height - 1)} color="#ffffff" />
+    </Group>
+  );
+}
+
+const U = 'M-25 -20V-2A25 22 0 0 0 25 -2V-20H11V-3A11 9 0 0 1 -11 -3V-20Z';
+
+/** How far a magnet reaches, as faint lines in front of its poles. */
+export function MagnetField() {
+  return (
+    <Path path="M-30 -58Q0 -84 30 -58M-46 -84Q0 -124 46 -84M-62 -112Q0 -164 62 -112" style="stroke" strokeWidth={2.4} strokeCap="round" color="rgba(176,53,34,0.28)">
+      <DashPathEffect intervals={[9, 8]} />
+    </Path>
+  );
+}
+
+/** A horseshoe magnet around its own middle, pulling from above. */
+export function Magnet() {
+  const { width: w, height: h } = MAGNET;
+  return (
+    <Group>
+      <Path path={U} transform={[{ translateX: 2 }, { translateY: 5 }]} color="rgba(43,36,19,0.3)" />
+      <Path path={U}><LinearGradient start={vec(-w / 2, 0)} end={vec(w / 2, 0)} colors={C.magnet} /></Path>
+      <Path path={`M${-w / 2} ${-h / 2}H-11V-8H${-w / 2}ZM11 ${-h / 2}H${w / 2}V-8H11Z`}><LinearGradient start={vec(0, -h / 2)} end={vec(0, -8)} colors={C.steel} /></Path>
+      <Path path="M-19 -4A19 17 0 0 0 -4 13" style="stroke" strokeWidth={3} strokeCap="round" color="rgba(255,255,255,0.4)" />
+      <Path path={U} style="stroke" strokeWidth={1.2} strokeJoin="round" color="#4a130a" />
+    </Group>
+  );
+}
+
+const TIMES_TWO = 'M-7 -3L-1.5 3M-1.5 -3L-7 3M2 -2.4A2.8 2.8 0 1 1 6.6 -0.4L1.8 4.4H7.6';
+
+/** The times two line around its own middle: two posts with a line of light in between. */
+export function Copier({ width }: { width: number }) {
+  const { post, height: h } = COPIER;
+  const x = width / 2 - post;
+  return (
+    <Group>
+      <RoundedRect x={-x} y={-6} width={2 * x} height={12} r={6} color="rgba(226,165,44,0.22)" />
+      <Path path={`M${-x + 3} 0H${x - 3}`} style="stroke" strokeWidth={3.4} strokeCap="round" color="#e2a52c"><DashPathEffect intervals={[8, 7]} /></Path>
+      {[-1, 1].map((k) => (
+        <Group key={k} transform={[{ translateX: k * (x + post / 2) }]}>
+          <BarShade x={-post / 2} y={-h / 2} w={post} h={h} />
+          <RoundedRect x={-post / 2} y={-h / 2} width={post} height={h} r={2.5}><LinearGradient start={vec(0, -h / 2)} end={vec(0, h / 2)} colors={C.brass} /></RoundedRect>
+        </Group>
+      ))}
+      <Circle r={12.5} color="#fff6dc" />
+      <Circle r={12.5} style="stroke" strokeWidth={1.8} color={C.brass[2]} />
+      <Path path={TIMES_TWO} transform={[{ scale: 1.12 }]} style="stroke" strokeWidth={2.2} strokeCap="round" strokeJoin="round" color="#5c3f0c" />
+    </Group>
+  );
+}
+
+/** A box of dynamite: three sticks, a strap and a short fuse. `gone` is 1 once it went off. */
+export function Bomb({ gone }: { gone?: SharedValue<number> }) {
+  const s = BOMB.size;
+  const opacity = useDerivedValue(() => 1 - (gone ? gone.value : 0));
+  return (
+    <Group opacity={opacity}>
+      <BarShade x={-s / 2} y={-s / 2} w={s} h={s} r={4} />
+      <Path path="M0 -17C1 -25 9 -21 10 -28" style="stroke" strokeWidth={2} strokeCap="round" color="#5b4630" />
+      <Circle cx={10} cy={-29} r={2.6} color="#ffc53f" />
+      {[-1, 0, 1].map((k) => (
+        <RoundedRect key={k} x={k * 11.4 - 5.6} y={-s / 2} width={11.2} height={s} r={3.4}>
+          <LinearGradient start={vec(k * 11.4 - 5.6, 0)} end={vec(k * 11.4 + 5.6, 0)} colors={['#e8705a', '#c23a26', '#7c1d11']} />
+        </RoundedRect>
+      ))}
+      <RoundedRect x={-s / 2} y={-6} width={s} height={12} r={1.5} color="#2c2320" />
+      <Path path="M-12 -3H-5M-8.5 -3V3.4M-2.6 3.4V-3L2.6 3.4V-3M5 -3H12M8.5 -3V3.4" style="stroke" strokeWidth={1.7} strokeCap="round" strokeJoin="round" color="#f6dc93" />
     </Group>
   );
 }

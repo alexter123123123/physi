@@ -3,12 +3,14 @@ import { chapter1 } from './chapter1';
 import { chapter2 } from './chapter2';
 import { chapter3 } from './chapter3';
 import { chapter4 } from './chapter4';
+import { chapter5 } from './chapter5';
 
 const PLANS: { name: string; levels: readonly LevelPlan[] }[] = [
   { name: 'First machines', levels: chapter1 },
   { name: 'Chain reactions', levels: chapter2 },
   { name: 'Switches and teleports', levels: chapter3 },
   { name: 'Outside the box', levels: chapter4 },
+  { name: 'Wild forces', levels: chapter5 },
 ];
 
 export type Chapter = { number: number; name: string; levels: readonly Level[] };

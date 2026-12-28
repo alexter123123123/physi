@@ -5,6 +5,9 @@ The player asked for levels that are tricky, not easy, and that each need **one 
 
 ## The levels now
 
+Since then Second Floor and Pass It On went as well: the player saw them and Long Way Home as the same level. The chapter now has levels 16 to 21.
+The numbers below are the ones from before.
+
 | | Name | What it shows |
 | --- | --- | --- |
 | 16 | No Entry (36, was Foot in the Door) | |

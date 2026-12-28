@@ -16,6 +16,8 @@ export const C = {
   bench: ['#5a3a21', '#3e2614'],
   stop: ['#ea7a5d', '#a8321f'],
   go: ['#a6d38f', '#4b8438'],
+  flip: ['#b79bd6', '#6f4a9c', '#3d2560'],
+  magnet: ['#e0634a', '#b03522', '#6e1c10'],
   portal: ['#e6f7ff', '#4fa6dc', '#1c4f86'],
   red: '#a8321f',
   redLight: '#ea7a5d',

@@ -64,6 +64,8 @@ export function useTools(level: Level, layout: Layout, camera: Camera, feedback:
         turn: makeMutable(0),
         blocked: makeMutable(0),
         knobSide: makeMutable(1),
+        /** 1 for dynamite that has gone off in this run. */
+        gone: makeMutable(0),
         /** 1 while in the tray, whose place on the screen does not depend on the view. */
         docked: makeMutable(1),
       })),

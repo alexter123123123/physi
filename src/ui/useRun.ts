@@ -3,7 +3,7 @@ import { Easing, makeMutable, withDelay, withSequence, withSpring, withTiming } 
 
 import { RATE, Recorder } from '../game/recorder';
 import { comesLoose } from '../game/shapes';
-import type { Level, Placed, Point, SimEvent } from '../game/types';
+import { BOARD, type Level, type Placed, type Point, type SimEvent } from '../game/types';
 import { makeEffects, useEffectsControl } from './effects';
 import type { Try } from '../playtest/types';
 import type { Feedback } from './feedback';
@@ -48,12 +48,13 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const fx = useMemo(() => makeEffects(), []);
   const show = useEffectsControl(fx);
 
-  const chain = camera.travel > 0 || !!(level.hoists ?? level.dominoes ?? level.levers ?? level.flaps ?? level.buttons ?? level.belts ?? level.panes ?? level.rings);
+  const chain = camera.travel > 0 || !!(level.hoists ?? level.dominoes ?? level.levers ?? level.flaps ?? level.buttons ?? level.belts ?? level.panes ?? level.rings ?? level.bombs ?? level.crates);
   const tape = useRef<{ key: string; recorder: Recorder } | null>(null);
   const work = useRef(0);
   const heard = useRef({ events: 0, tick: 0 });
   const putBack = useRef<() => void>(() => {});
   const running = useRef(false);
+  const bombs = useRef<readonly ToolState[]>([]);
   const missed = useRef(0);
 
   const onEvent = useCallback((e: SimEvent, row: number) => {
@@ -80,6 +81,19 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
     } else if (e.type === 'warp') {
       flash.value = withSequence(withTiming(1, { duration: 0 }), withTiming(0, { duration: 320 }));
       feedback.whoosh();
+    } else if (e.type === 'copy') {
+      feedback.pop();
+      show.puff('twin', { x: e.x, y: e.y, nx: 0, ny: -1 }, 1, born);
+    } else if (e.type === 'flip') {
+      feedback.flip();
+      show.puff('flip', { x: 0, y: camera.at() + BOARD.height / 2, nx: 0, ny: e.up ? -1 : 1 }, 1, born);
+    } else if (e.type === 'boom') {
+      feedback.boom();
+      show.shake();
+      show.puff('blast', { x: e.x, y: e.y, nx: 0, ny: -1 }, 1, born);
+      const [kind, i] = e.id.split('-');
+      const box = kind === 'bomb' ? scene.gone[Number(i)] : bombs.current.find((t) => t.id === e.id)?.gone;
+      if (box) box.value = 1;
     } else if (e.type === 'smash') {
       feedback.smash();
       const pane = level.panes![e.index];
@@ -107,7 +121,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       show.squash(e.hit, e.speed * 0.8);
       if (e.speed > 1.2) show.puff('dust', e.hit, Math.min(1.25, 0.35 + e.speed / 6), born);
     }
-  }, [burst, camera, chain, dip, feedback, flash, level, sag, show, taken]);
+  }, [burst, camera, chain, dip, feedback, flash, level, sag, scene, show, taken]);
 
   const ended = useRef<() => void>(() => {});
   const current = useRef<(n: number) => boolean>(() => false);
@@ -171,7 +185,9 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       const [kind, i] = id.split('-');
       return tools.find((t) => t.id === id) ?? (kind === 'balloon' ? scene.balloons : scene.irons)[Number(i)];
     });
+    bombs.current = tools;
     putBack.current = () => {
+      for (const t of tools) t.gone.value = 0;
       for (const p of placed) {
         const tool = tools.find((t) => t.id === p.id);
         if (!tool || !comesLoose(p.kind)) continue;

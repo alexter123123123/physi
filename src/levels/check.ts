@@ -48,7 +48,9 @@ export function check(level: Level) {
     });
 
     // Otherwise the view would run to the ball at once, and a miss would not know which link broke.
-    if (level.resting) await t.test('the ball lies still until the chain reaches it', () => {
+    const { ball } = level;
+    const riding = level.belts?.some((b) => Math.abs(b.x - ball.x) < b.width / 2 && b.y > ball.y && b.y - ball.y < 40);
+    if (level.resting && !riding) await t.test('the ball lies still until the chain reaches it', () => {
       const sim = new Sim(level, answer);
       while (sim.time < 0.35) sim.step();
       assert.ok(Math.hypot(sim.ball.x - level.ball.x, sim.ball.y - level.ball.y) < 1.5);
@@ -65,6 +67,14 @@ export function check(level: Level) {
     if (level.marbles) await t.test('it still wins when the marbles start slightly differently', () => {
       for (let i = 1; i <= 12; i++) {
         const nudged = { ...level, marbles: level.marbles!.map((m, j) => ({ x: m.x + Math.sin(i * 7 + j) * 0.05, y: m.y })) };
+        assert.equal(simulate(nudged, answer).result, 'win', `nudge ${i}`);
+      }
+    });
+
+    // The same for crates that fly, and for twins that make twins.
+    if (level.crates || level.copiers || level.tools.some((t) => t.kind === 'copier')) await t.test('it still wins when the first ball falls slightly differently', () => {
+      for (let i = 1; i <= 12; i++) {
+        const nudged = { ...level, irons: level.irons!.map((m) => ({ ...m, x: m.x + Math.sin(i * 7) * 0.05 })) };
         assert.equal(simulate(nudged, answer).result, 'win', `nudge ${i}`);
       }
     });

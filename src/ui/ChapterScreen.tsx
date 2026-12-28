@@ -30,7 +30,7 @@ export function ChapterScreen({ chapter, best, onOpen, onBack }: Props) {
   return (
     <View style={styles.fill}>
       <StatusBar style="dark" />
-      <TopBar over={`Chapter ${chapter.number}`} title={chapter.name} onBack={onBack}><StarCount won={stars} of={of} /></TopBar>
+      <TopBar over={`Chapter ${chapter.number}, levels ${chapter.levels[0].number} to ${chapter.levels[chapter.levels.length - 1].number}`} title={chapter.name} onBack={onBack}><StarCount won={stars} of={of} /></TopBar>
       <ScrollView contentContainerStyle={[styles.grid, { paddingBottom: bottom + EDGE }]}>
         {chapter.levels.map((level) => (
           <Tile key={level.id} level={level} width={tile} stars={best[level.id]} open={isOpen(best, LEVELS.indexOf(level), opened)} next={level === next} onOpen={onOpen} />
@@ -60,9 +60,10 @@ const Tile = memo(function Tile({ level, width, stars, open, next, onOpen }: Til
     >
       <View style={[styles.card, { width, height: width * RATIO }, !open && styles.shut, next && styles.next]}>
         {open ? <Image source={PICTURES[id]} style={styles.picture} fadeDuration={0} /> : <Image source={LOCK} style={styles.lock} fadeDuration={0} />}
+        <View style={[styles.tag, next && styles.red]}><Text style={styles.number} maxFontSizeMultiplier={1.1}>{number}</Text></View>
       </View>
       <View style={styles.label}>
-        <Text style={[styles.level, !open && styles.dim]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{open ? `${number}. ${name}` : number}</Text>
+        <Text style={[styles.level, !open && styles.dim]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{open ? name : 'Locked'}</Text>
         {open && <Stars won={stars ?? 0} of={level.stars.length} size={18} />}
       </View>
     </Pressable>
@@ -75,6 +76,9 @@ const styles = StyleSheet.create({
   card: { borderRadius: 8, borderWidth: 2, borderColor: C.walnut[1], backgroundColor: C.sheet, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   next: { borderColor: C.red, borderWidth: 4 },
   shut: { borderColor: 'rgba(23,50,74,0.25)', borderStyle: 'dashed' },
+  tag: { position: 'absolute', left: 0, top: 0, minWidth: 34, height: 32, paddingHorizontal: 6, borderBottomRightRadius: 9, backgroundColor: C.walnut[1], alignItems: 'center', justifyContent: 'center' },
+  red: { backgroundColor: C.red },
+  number: { fontFamily: FONT, fontSize: 20, lineHeight: 24, color: '#fff3dd' },
   picture: { width: '100%', height: '100%' },
   lock: { width: 40, height: 40 },
   down: { opacity: 0.7 },

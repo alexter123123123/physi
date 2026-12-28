@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { makeMutable, useFrameCallback, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
-import { BLOCK, RATE, type Recorder, type RowLayout } from '../game/recorder';
+import { BLOCK, canCopy, RATE, type Recorder, type RowLayout } from '../game/recorder';
 import { flapAngle, HOT, rowOf, seesawAngle } from '../game/shapes';
 import { type Level, type Point } from '../game/types';
 import { TAIL, type Effects } from './effects';
@@ -47,7 +47,7 @@ const loosePart = (home: Point) => ({ home, x: makeMutable(home.x), y: makeMutab
 
 /** How the moving scenery stands before the drop. */
 const atRest = (level: Level) => ({
-  tiles: (level.dominoes ?? []).flatMap((d) => rowOf(d).flatMap((t) => [t.x, t.y, 0])),
+  tiles: [...(level.dominoes ?? []).flatMap((d) => rowOf(d)), ...(level.crates ?? [])].flatMap((t) => [t.x, t.y, 0]),
   beads: (level.marbles ?? []).flatMap((m) => [m.x, m.y, 0]),
   sunk: (level.hoists ?? []).map(() => 0),
   pressed: (level.buttons ?? []).map(() => 0),
@@ -75,6 +75,12 @@ export function makeScene(level: Level) {
     standing: makeMutable(rest.standing),
     /** Seconds since each pane of glass broke. */
     broken: makeMutable(rest.broken),
+    /** What the times two lines have made: kind, x, y and angle of each. Null in a level where that cannot happen. */
+    twins: canCopy(level) ? makeMutable<number[]>([]) : null,
+    /** The water, moved in place: how many drops, then x and y of each. `beat` says that it has changed. Null without taps. */
+    water: level.taps ? { most: level.taps.reduce((n, t) => n + t.drops, 0), row: makeMutable(new Float32Array(1 + 2 * level.taps.reduce((n, t) => n + t.drops, 0))), beat: makeMutable(0) } : null,
+    /** 1 for a box of dynamite that has gone off. */
+    gone: (level.bombs ?? []).map(() => makeMutable(0)),
   };
 }
 
@@ -98,6 +104,16 @@ export function putSceneBack(level: Level, scene: Scene) {
   scene.pressed.value = rest.pressed;
   scene.standing.value = rest.standing;
   scene.broken.value = rest.broken;
+  if (scene.twins) scene.twins.value = [];
+  if (scene.water) {
+    const { row, beat } = scene.water;
+    scheduleOnUI(() => {
+      'worklet';
+      row.value[0] = 0;
+      beat.value++;
+    });
+  }
+  scene.gone.forEach((g) => { g.value = 0; });
 }
 
 type Report = {
@@ -127,7 +143,7 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
     d.clock = Math.min(d.clock + seconds * RATE, d.blocks.length * BLOCK - 1.001);
     const at = Math.floor(d.clock);
     const t = d.clock - at;
-    const { size, loose, tiles, beads, sunk, turned, pressed, standing, broken } = d.layout;
+    const { size, loose, tiles, beads, sunk, turned, pressed, standing, broken, twins, drops } = d.layout;
     const a = d.blocks[Math.floor(at / BLOCK)];
     const b = d.blocks[Math.floor((at + 1) / BLOCK)];
     const i = (at % BLOCK) * size;
@@ -168,7 +184,35 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
     if (pressed > turned) change(scene.turned, list(turned, pressed));
     if (standing > pressed) change(scene.pressed, list(pressed, standing));
     if (broken > standing) change(scene.standing, list(standing, broken));
-    if (size > broken) change(scene.broken, list(broken, size));
+    if (twins > broken) change(scene.broken, list(broken, twins));
+    if (drops > twins && scene.twins && b[j + twins]) {
+      const out: number[] = [];
+      for (let k = twins; k < drops && b[j + k]; k += 4) {
+        // New in this row, or just through a teleport: there is nothing to blend with.
+        const fresh = !a[i + k] || Math.hypot(b[j + k + 1] - a[i + k + 1], b[j + k + 2] - a[i + k + 2]) > JUMP;
+        out.push(b[j + k]);
+        for (let n = 1; n < 4; n++) out.push(fresh ? b[j + k + n] : mix(k + n));
+      }
+      scene.twins.value = out;
+    }
+    if (scene.water) {
+      const to = scene.water.row.value;
+      const was = a[i + drops];
+      const count = b[j + drops];
+      to[0] = count;
+      for (let n = 0; n < count; n++) {
+        const k = drops + 1 + n * 2;
+        const x = b[j + k];
+        const y = b[j + k + 1];
+        const dx = x - a[i + k];
+        const dy = y - a[i + k + 1];
+        // A new drop, or another one in its place: nothing to blend with.
+        const fresh = n >= was || dx > JUMP || dx < -JUMP || dy > JUMP || dy < -JUMP;
+        to[1 + n * 2] = fresh ? x : x - dx * (1 - t);
+        to[2 + n * 2] = fresh ? y : y - dy * (1 - t);
+      }
+      scene.water.beat.value++;
+    }
     const focus = b[j + 4];
     if (travel && at < d.decided && focus === focus && !hands.value) followView(view, travel, focus, seconds);
 

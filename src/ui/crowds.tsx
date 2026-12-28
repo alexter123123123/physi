@@ -3,15 +3,16 @@ import { memo, useCallback } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 
 import { BELT, DOMINO, FAN } from '../game/shapes';
+import { COPIES, COPY_KINDS } from '../game/sim';
 import { BIG, Sprites, type Put, type Sheet } from './sprites';
 
-/** `tiles` holds x, y and angle of each, one after the other, and `heights` how tall each one is. */
+/** `tiles` holds x, y and angle of each, one after the other, and `heights` how tall each one is. A crate has height 0. */
 export const Dominoes = memo(function Dominoes({ sheet, tiles, heights }: { sheet: Sheet; tiles: SharedValue<number[]>; heights: number[] }) {
   const draw = useCallback((put: Put) => {
     'worklet';
     const all = tiles.value;
-    for (let i = 0; i < heights.length; i++) put('dominoShade', all[i * 3] + 2, all[i * 3 + 1] + 4, all[i * 3 + 2], heights[i] / DOMINO.height / BIG);
-    for (let i = 0; i < heights.length; i++) put('domino', all[i * 3], all[i * 3 + 1], all[i * 3 + 2], heights[i] / DOMINO.height / BIG);
+    for (let i = 0; i < heights.length; i++) if (heights[i]) put('dominoShade', all[i * 3] + 2, all[i * 3 + 1] + 4, all[i * 3 + 2], heights[i] / DOMINO.height / BIG);
+    for (let i = 0; i < heights.length; i++) put(heights[i] ? 'domino' : 'crate', all[i * 3], all[i * 3 + 1], all[i * 3 + 2], heights[i] ? heights[i] / DOMINO.height / BIG : 1);
   }, [heights, tiles]);
   return <Sprites sheet={sheet} most={heights.length * 2} draw={draw} />;
 });
@@ -24,6 +25,23 @@ export const Marbles = memo(function Marbles({ sheet, beads, count }: { sheet: S
     for (let i = 0; i < count; i++) put('marble', all[i * 3], all[i * 3 + 1], 0, 1);
   }, [beads, count]);
   return <Sprites sheet={sheet} most={count} draw={draw} />;
+});
+
+/** What the times two lines have made. `twins` holds the kind, x, y and angle of each, one after the other. */
+export const Twins = memo(function Twins({ sheet, twins }: { sheet: Sheet; twins: SharedValue<number[]> }) {
+  const draw = useCallback((put: Put) => {
+    'worklet';
+    const all = twins.value;
+    for (let i = 0; i < all.length; i += 4) {
+      const kind = COPY_KINDS[all[i]];
+      const x = all[i + 1];
+      const y = all[i + 2];
+      put(kind, x, y, 0, 1);
+      if (kind === 'ball') { put('seam', x, y, all[i + 3], 1); put('shine', x, y, 0, 1); }
+      if (kind === 'iron') { put('holes', x, y, all[i + 3], 1); put('ironShine', x, y, 0, 1); }
+    }
+  }, [twins]);
+  return <Sprites sheet={sheet} most={COPIES + 12} draw={draw} />;
 });
 
 const RIDGE = 23; // units between two ridges, about

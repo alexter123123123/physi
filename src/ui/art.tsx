@@ -5,7 +5,7 @@ import {
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BALL_RADIUS, BALLOON_RADIUS, BELT, BUCKET, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MARBLE_RADIUS, PLANK, RING, SEESAW, SHELF_THICKNESS } from '../game/shapes';
+import { BALL_RADIUS, BALLOON_RADIUS, BELT, BOMB, BUCKET, COPIER, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MAGNET, MARBLE_RADIUS, PLANK, RING, SEESAW, SHELF_THICKNESS } from '../game/shapes';
 import type { Point, Flap as FlapSpot, Hoist, Lever as LeverSpot, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
 import { C } from './theme';
 
@@ -88,9 +88,9 @@ export const BasketBack = memo(function BasketBack({ x, y }: { x: number; y: num
 });
 
 /** Drawn over the ball, so a caught ball really drops inside. `sag` makes the basket dip on a catch. */
-export function BasketFront({ x, y, sag }: { x: number; y: number; sag: SharedValue<number> }) {
+export function BasketFront({ x, y, upside, sag }: { x: number; y: number; upside?: boolean; sag: SharedValue<number> }) {
   const transform = useDerivedValue(() => [
-    { translateX: x }, { translateY: y + 34 }, { scaleY: 1 - sag.value }, { scaleX: 1 + sag.value * 0.6 }, { translateY: -34 },
+    { translateX: x }, { translateY: y + (upside ? -34 : 34) }, { scaleY: (1 - sag.value) * (upside ? -1 : 1) }, { scaleX: 1 + sag.value * 0.6 }, { translateY: -34 },
   ]);
   return (
     <Group transform={transform}>
@@ -483,6 +483,9 @@ export const OUTLINES: Record<ToolKind, ReturnType<typeof path>> = {
   iron: path(`M${-IRON_RADIUS} 0A${IRON_RADIUS} ${IRON_RADIUS} 0 1 1 ${IRON_RADIUS} 0A${IRON_RADIUS} ${IRON_RADIUS} 0 1 1 ${-IRON_RADIUS} 0Z`),
   ring: path(`M${-RING.width / 2} ${-RING.height / 2}H${RING.width / 2}V${RING.height / 2}H${-RING.width / 2}Z`),
   belt: path(`M${-BELT.tool / 2} ${-BELT.thickness / 2}H${BELT.tool / 2}V${BELT.thickness / 2}H${-BELT.tool / 2}Z`),
+  magnet: path(`M${-MAGNET.width / 2} ${-MAGNET.height / 2}H${MAGNET.width / 2}V${MAGNET.height / 2}H${-MAGNET.width / 2}Z`),
+  copier: path(`M${-COPIER.tool / 2} ${-COPIER.height / 2}H${COPIER.tool / 2}V${COPIER.height / 2}H${-COPIER.tool / 2}Z`),
+  bomb: path(`M${-BOMB.size / 2} ${-BOMB.size / 2}H${BOMB.size / 2}V${BOMB.size / 2}H${-BOMB.size / 2}Z`),
   fan: path(`M${-FAN.depth / 2} ${-FAN.height / 2}H${FAN.depth / 2}V${FAN.height / 2}H${-FAN.depth / 2}Z`),
 };
 

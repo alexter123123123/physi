@@ -10,11 +10,12 @@ import type { Layout } from './layout';
 import { Sprites, type Put, type Sheet } from './sprites';
 import { C } from './theme';
 
-type Kind = 'dust' | 'spark' | 'glass';
+type Kind = 'dust' | 'spark' | 'glass' | 'twin' | 'blast' | 'flip';
 export type Puff = Hit & { kind: Kind; /** In seconds of the run. */ born: number; power: number };
 
 const LIFE = 0.5; // seconds a puff lasts
-const MOST = 5; // puffs at once
+const LONG = 0.95; // the same for a blast and for gravity turning over
+const MOST = 6; // puffs at once
 export const TAIL = 11; // places behind the ball that are remembered
 
 /** Everything the effects need to know. The player of a run fills in the first three, `useRun` the rest. */
@@ -27,6 +28,8 @@ export function makeEffects() {
     /** From 0 to 1: how close the ball is to being fast enough to break glass. */
     heat: makeMutable(0),
     puffs: makeMutable<Puff[]>([]),
+    /** Shakes the board after a blast, from 1 down to 0. */
+    jolt: makeMutable(0),
     squash: { amount: makeMutable(0), angle: makeMutable(0) },
   };
 }
@@ -36,11 +39,12 @@ export type Effects = ReturnType<typeof makeEffects>;
 /** Adds a puff and forgets the old ones. */
 export function addPuff(puffs: readonly Puff[], puff: Puff): Puff[] {
   'worklet';
-  return [...puffs.filter((p) => puff.born - p.born < LIFE), puff].slice(-MOST);
+  return [...puffs.filter((p) => puff.born - p.born < LONG), puff].slice(-MOST);
 }
 
 /** The hands-on side of the effects, called when something happens in a run. */
 export function useEffectsControl(fx: Effects) {
+  const still = useReducedMotion();
   return useMemo(() => {
     let puffs: Puff[] = []; // a copy on this side, because reading a shared value makes both sides wait
     return {
@@ -53,6 +57,9 @@ export function useEffectsControl(fx: Effects) {
         fx.squash.angle.value = Math.atan2(hit.ny, hit.nx);
         fx.squash.amount.value = withSequence(withTiming(Math.min(0.3, speed * 0.045), { duration: 40 }), withSpring(0, { mass: 1, damping: 11, stiffness: 420 }));
       },
+      shake() {
+        if (!still) fx.jolt.value = withSequence(withTiming(1, { duration: 0 }), withTiming(0, { duration: 420, easing: Easing.linear }));
+      },
       clear() {
         puffs = [];
         fx.puffs.value = puffs;
@@ -60,7 +67,7 @@ export function useEffectsControl(fx: Effects) {
         fx.heat.value = 0;
       },
     };
-  }, [fx]);
+  }, [fx, still]);
 }
 
 /** A streak behind the ball that turns into fire when the ball is fast enough to break glass. */
@@ -105,8 +112,45 @@ export const Puffs = memo(function Puffs({ sheet, fx, basket, burst }: { sheet: 
     'worklet';
     const now = clock.value;
     for (const { kind, x, y, nx, ny, born, power } of puffs.value) {
-      const t = (now - born) / LIFE;
+      const t = (now - born) / (kind === 'blast' || kind === 'flip' ? LONG : LIFE);
       if (t <= 0 || t >= 1) continue;
+      if (kind === 'blast') {
+        const out = 1 - (1 - t) ** 4;
+        if (t < 0.3) put('glow', x, y, 0, 3.2 * (1 - t / 0.3));
+        for (let j = 0; j < 11; j++) {
+          const a = j * 2.4;
+          const far = (18 + ((j * 37) % 52)) * out;
+          put('smoke', x + Math.cos(a) * far, y + Math.sin(a) * far - 34 * t * t, a, (1 + (j % 3) * 0.45) * Math.sin(Math.PI * Math.min(1, t * 1.15) ** 0.45));
+        }
+        if (t < 0.5) for (let j = 0; j < 9; j++) {
+          const a = j * 0.7 + 0.3;
+          const far = (12 + ((j * 29) % 40)) * out;
+          put(j % 2 ? 'flame' : 'fire', x + Math.cos(a) * far, y + Math.sin(a) * far, 0, 2 * (1 - t * 2) ** 0.7);
+        }
+        const s = t * LONG;
+        for (let j = 0; j < 12; j++) {
+          const a = (j / 12) * 2 * Math.PI + 0.2;
+          const speed = 260 + ((j * 67) % 180);
+          put('spark', x + Math.cos(a) * speed * s, y + Math.sin(a) * speed * s + 300 * s * s, a, 1.2 * (1 - t));
+        }
+        continue;
+      }
+      if (kind === 'flip') {
+        // Arrows rush past, the way everything falls from now on.
+        for (let j = 0; j < 24; j++) {
+          const from = ((j * 0.27) % 1) * 0.35;
+          const go = Math.max(0, Math.min(1, (t - from) / 0.65));
+          put('arrow', 24 + ((j * 131) % 347), y + ny * (go * 760 - 380), ny < 0 ? 0 : Math.PI, 1.5 * Math.sin(Math.PI * go));
+        }
+        continue;
+      }
+      if (kind === 'twin') {
+        for (let j = 0; j < 6; j++) {
+          const a = (j / 6) * 2 * Math.PI;
+          put('brass', x + Math.cos(a) * 26 * Math.sqrt(t), y + Math.sin(a) * 26 * Math.sqrt(t), 0, 0.7 * (1 - t));
+        }
+        continue;
+      }
       if (kind === 'dust') {
         const out = 1 - (1 - t) ** 3;
         const size = power * Math.sin(Math.PI * Math.sqrt(t));
@@ -139,7 +183,7 @@ export const Puffs = memo(function Puffs({ sheet, fx, basket, burst }: { sheet: 
   return (
     <>
       <Circle cx={basket.x} cy={basket.y - 20} r={r} style="stroke" strokeWidth={wide} color="#f6dc93" opacity={opacity} />
-      <Sprites sheet={sheet} most={64} draw={draw} />
+      <Sprites sheet={sheet} most={110} draw={draw} />
     </>
   );
 });

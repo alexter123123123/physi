@@ -11,7 +11,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Try } from '../playtest/types';
-import { airLanes, BELT, canTurn, comesLoose, windbreaks } from '../game/shapes';
+import { airLanes, BELT, canTurn, COPIER, comesLoose, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import {
   Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, Trampoline, trampolineOutline,
@@ -20,10 +20,11 @@ import { AskAfterWin, AskWhy } from './Ask';
 import { Backdrop, Machine } from './Board';
 import { Air } from './crowds';
 import { BoardStar, Comet, FlyingStar, HeaderStar, Iris, Puffs, SkyMarker } from './effects';
-import { Belt, Ring, RingFlash } from './gadgets';
+import { Belt, Bomb, Copier, Magnet, MagnetField, Ring, RingFlash } from './gadgets';
 import { useFeedback } from './feedback';
 import { HintSpot, Lamp, useHint } from './hint';
 import { HEADER, layoutFor, type Layout } from './layout';
+import { Flood } from './Flood';
 import { Party } from './Party';
 import { useSheet } from './sheet';
 import type { Sheet } from './sprites';
@@ -41,7 +42,7 @@ const rad = (deg: number) => {
 
 const LAMP = 272; // where the hint lamp is, across the board
 
-const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon', ring: 'Teleport', belt: 'Belt' };
+const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon', ring: 'Teleport', belt: 'Belt', magnet: 'Magnet', copier: 'Times two', bomb: 'Dynamite' };
 
 type Props = {
   level: Level;
@@ -172,19 +173,23 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
   }, [inAir, level]);
 
   /** What the player should look at first: the basket if the view starts there, or else what falls first. */
-  const first = tall && !done ? { x: level.basket.x, y: level.basket.y - camera.travel } : tall ? level.irons?.[0] ?? level.ball : level.ball;
+  const first = tall && !done ? { x: level.basket.x, y: Math.max(BOARD.height / 2, level.basket.y - camera.travel) } : tall ? level.irons?.[0] ?? level.ball : level.ball;
   const starAt = (i: number) => BOARD.width - 84 + i * 30;
   const px = (x: number, y: number) => ({ left: L.originX + x * L.scale, top: L.originY + y * L.scale });
 
   const cameraY = camera.y;
-  const stage = useDerivedValue(() => [{ translateY: -cameraY.value }]);
+  const { jolt } = run.fx;
+  const stage = useDerivedValue(() => {
+    const j = jolt.value;
+    return [{ translateX: j ? Math.sin(j * 44) * 7 * j : 0 }, { translateY: (j ? Math.cos(j * 37) * 5 * j : 0) - cameraY.value }];
+  });
   const basketY = level.basket.y;
   const marker = useDerivedValue(() => withTiming(basketHidden(basketY, camera.y.value) ? 1 : 0, { duration: 180 }) as number);
 
   const sprite = (t: ToolState, on: boolean, fixed: boolean) => (
     <ToolSprite
       key={t.id} sheet={sheet} tool={t} sag={run.sag} flow={flow} flash={run.flash} reach={reaches.tools[t.id]}
-      nail={phase === 'edit' && (on || held?.id === t.id)} view={fixed ? camera.y : undefined}
+      nail={phase === 'edit' && (on || held?.id === t.id)} docked={!on && held?.id !== t.id} view={fixed ? camera.y : undefined}
     />
   );
   const isOn = (t: ToolState) => placed.some((p) => p.id === t.id);
@@ -212,6 +217,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
               {level.stars.map((s, i) => <BoardStar key={i} {...s} taken={run.taken[i]} />)}
               <Comet sheet={sheet} fx={run.fx} />
               <Ball {...run.scene.ball} squash={run.fx.squash} />
+              {run.scene.water && <Flood sheet={sheet} water={run.scene.water} />}
               <BasketFront {...level.basket} sag={run.dip} />
               {phase === 'edit' && level.solution.slice(0, hint.shown).map((p, i) => <HintSpot key={i} spot={p} kind={level.tools[i].kind} />)}
               {tools.map((t) => {
@@ -253,7 +259,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
           {[0, 1, 2, 3].map((i) => <View key={i} style={styles.square} />)}
         </Pressable>
         <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
-          {level.number}. {level.name}
+          {level.number ? `${level.number}. ` : ''}{level.name}
         </Text>
       </View>
       <View
@@ -406,10 +412,10 @@ function useFlow(on: boolean) {
 
 const LOOSE_BELT = { x: 0, y: 0, width: BELT.tool };
 
-type SpriteProps = { sheet: Sheet; tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; reach?: number[]; nail: boolean; view?: SharedValue<number> };
+type SpriteProps = { sheet: Sheet; tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; reach?: number[]; nail: boolean; /** In the tray. */ docked: boolean; view?: SharedValue<number> };
 
 /** `view` is given for a tool drawn above the bench, which does not slide with the board: in the tray or in the hand. */
-function ToolSprite({ sheet, tool, sag, flow, flash, reach, nail, view }: SpriteProps) {
+function ToolSprite({ sheet, tool, sag, flow, flash, reach, nail, docked, view }: SpriteProps) {
   const { kind } = tool;
   const loose = comesLoose(kind);
   const transform = useDerivedValue(() => [
@@ -425,6 +431,10 @@ function ToolSprite({ sheet, tool, sag, flow, flash, reach, nail, view }: Sprite
       {kind === 'belt' && <Belt sheet={sheet} spot={LOOSE_BELT} flow={flow} />}
       {kind === 'ring' && <Ring />}
       {kind === 'ring' && <RingFlash flash={flash} />}
+      {kind === 'magnet' && !docked && <MagnetField />}
+      {kind === 'magnet' && <Magnet />}
+      {kind === 'copier' && <Copier width={COPIER.tool} />}
+      {kind === 'bomb' && <Bomb gone={tool.gone} />}
       {kind === 'iron' && nail && <Nail />}
       {kind === 'iron' && <Iron turn={tool.turn} />}
       {kind === 'balloon' && nail && <Peg />}
@@ -447,6 +457,9 @@ const STEMS: Record<ToolKind, { above: number; below: number }> = {
   fan: { above: 26, below: 26 },
   ring: { above: 9, below: 9 },
   belt: { above: 10, below: 10 },
+  magnet: { above: 0, below: 18 },
+  copier: { above: 12, below: 12 },
+  bomb: { above: 0, below: 0 },
 };
 
 function KnobShape() {

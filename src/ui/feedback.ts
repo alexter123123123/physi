@@ -26,6 +26,9 @@ function useMakeFeedback() {
   const click = useAudioPlayer(require('../../assets/sounds/click.wav'), QUIET);
   const whoosh = useAudioPlayer(require('../../assets/sounds/whoosh.wav'), QUIET);
   const smash = useAudioPlayer(require('../../assets/sounds/smash.wav'), QUIET);
+  const pop = useAudioPlayer(require('../../assets/sounds/pop.wav'), QUIET);
+  const flip = useAudioPlayer(require('../../assets/sounds/flip.wav'), QUIET);
+  const boom = useAudioPlayer(require('../../assets/sounds/boom.wav'), QUIET);
   const star = useAudioPlayer(require('../../assets/sounds/star.wav'), QUIET);
   const miss = useAudioPlayer(require('../../assets/sounds/miss.wav'), QUIET);
   const win = useAudioPlayer(require('../../assets/sounds/win.wav'), QUIET);
@@ -63,11 +66,14 @@ function useMakeFeedback() {
       click: () => { play(click); buzz(() => Haptics.impactAsync(Impact.Rigid)); },
       whoosh: () => { play(whoosh, 0.8); buzz(() => Haptics.impactAsync(Impact.Soft)); },
       smash: () => { play(smash); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
+      pop: () => play(pop, 0.7),
+      flip: () => { play(flip); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
+      boom: () => { play(boom); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
       star: () => { play(star); buzz(() => Haptics.impactAsync(Impact.Rigid)); },
       miss: () => { play(miss); buzz(() => Haptics.impactAsync(Impact.Soft)); },
       win: () => { play(win); buzz(() => Haptics.notificationAsync(Note.Success)); },
     };
-  }, [bounce, wood, clank, tick, click, whoosh, smash, star, miss, win]);
+  }, [bounce, wood, clank, tick, click, whoosh, smash, pop, flip, boom, star, miss, win]);
 }
 
 export type Feedback = ReturnType<typeof useMakeFeedback>;

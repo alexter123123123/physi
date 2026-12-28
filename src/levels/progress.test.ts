@@ -34,7 +34,7 @@ test('stars saved before levels were removed still count, and removed levels do 
   const old: Best = Object.fromEntries(Array.from({ length: 45 }, (_, i) => [i + 1, 2])); // every level of the first 45 won
   const kept = (i: number) => CHAPTERS[i].levels.filter((l) => l.id <= 45).length;
   assert.equal(upNext(old), 0); // on to the new ones
-  CHAPTERS.forEach((c, i) => assert.deepEqual(tally(old, c), { won: kept(i), stars: 2 * kept(i), of: 3 * c.levels.length, open: true }));
+  CHAPTERS.forEach((c, i) => assert.deepEqual(tally(old, c), { won: kept(i), stars: 2 * kept(i), of: 3 * c.levels.length, open: i < 4 }));
   LEVELS.forEach((l, i) => assert.ok(l.id > 45 ? isOpen(old, i) || LEVELS[i - 1].id > 45 : isOpen(old, i))); // nothing the player had closes again
 });
 

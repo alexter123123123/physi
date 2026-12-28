@@ -1,5 +1,7 @@
 # Ideas for chapter 5
 
+**The player picked all eight.** What became of them is in [chapters 5 and 6](13-chapters-5-and-6.md).
+
 The third playtest: Second Floor, Pass It On and Long Way Home came back as Fun, not Wow. They reuse tricks the player had already met. The
 levels called Wow show something for the first time. So the next chapter needs new objects, not bigger machines.
 

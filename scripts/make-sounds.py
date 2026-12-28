@@ -35,6 +35,15 @@ dice = random.Random(5)
 SHARDS = [(dice.uniform(0, .36) ** 1.3, dice.uniform(2300, 6800), dice.uniform(.2, .8)) for _ in range(26)]
 def smash(t):  # glass: a sharp crack, then many small pieces
     return .9 * random.uniform(-1, 1) * math.exp(-t * 55) + sum(a * tone(t - at, f, 38) for at, f, a in SHARDS if t > at)
+def pop(t):  # a twin: a small bubble that goes up
+    return math.sin(2 * math.pi * (420 * t + 2600 * t * t)) * math.exp(-t * 26)
+def flip(t):  # gravity turns over: a deep slide up with a slow wobble
+    e = math.sin(math.pi * min(1, t / .7)) ** 1.5
+    return e * (math.sin(2 * math.pi * (90 * t + 260 * t * t)) * (1 + .4 * math.sin(2 * math.pi * 9 * t)) + .3 * math.sin(2 * math.pi * (180 * t + 520 * t * t)))
+low = [0.0]
+def boom(t):  # dynamite: a crack, then a deep roll
+    low[0] += .06 * (random.uniform(-1, 1) - low[0])
+    return .5 * random.uniform(-1, 1) * math.exp(-t * 40) + 3.2 * low[0] * math.exp(-t * 5) + .9 * math.sin(2 * math.pi * (70 * t - 28 * t * t)) * math.exp(-t * 5.5)
 def win(t):
     x = .8 * tone(t, 120, 22)
     for i, f in enumerate([523, 659, 784, 1047]):
@@ -45,3 +54,4 @@ def win(t):
 save('bounce', .45, bounce, .8); save('wood', .16, wood, .6); save('star', .7, star, .5)
 save('miss', .35, miss, .7); save('win', 1.3, win, .7); save('clank', .4, clank, .75); save('tick', .07, tick, .5)
 save('click', .16, click, .6); save('whoosh', .36, whoosh, .45); save('smash', .6, smash, .6)
+save('pop', .12, pop, .5); save('flip', .72, flip, .6); save('boom', .9, boom, .85)

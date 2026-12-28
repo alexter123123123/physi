@@ -3,7 +3,7 @@ import { Circle, Group, LinearGradient, Oval, Path, RadialGradient, Rect, rect, 
 import { createContext, use, useMemo, type ReactElement, type ReactNode } from 'react';
 import { Dimensions, PixelRatio } from 'react-native';
 
-import { BALL_RADIUS, DOMINO, IRON_RADIUS, MARBLE_RADIUS } from '../game/shapes';
+import { BALL_RADIUS, BALLOON_RADIUS, CRATE, DOMINO, IRON_RADIUS, MARBLE_RADIUS } from '../game/shapes';
 import { BLOCK, LETTERS } from '../game/toy';
 import { BOARD } from '../game/types';
 import { BALL_SEAM, BarShade, FINGERS, path, RoundShade, swirls } from './art';
@@ -67,6 +67,27 @@ const CELLS: Record<string, Cell> = {
   glow: blob(46, 'rgba(255,150,40,0.5)', 0.1),
   flame: blob(17, 'rgba(226,72,26,1)', 0.86),
   fire: blob(11, 'rgba(255,197,63,1)', 0.8),
+  drop: blob(13, 'rgba(255,255,255,1)', 0.05),
+  smoke: blob(20, 'rgba(92,78,66,0.62)', 0.35),
+  arrow: { w: 26, h: 34, art: <Path path="M0 -14L10 -2H4V13H-4V-2H-10Z" color="rgba(111,74,156,0.62)" /> },
+  crate: {
+    w: CRATE + 12, h: CRATE + 14,
+    art: (
+      <Group>
+        <BarShade x={-CRATE / 2} y={-CRATE / 2} w={CRATE} h={CRATE} />
+        <RoundedRect x={-CRATE / 2} y={-CRATE / 2} width={CRATE} height={CRATE} r={2}>
+          <LinearGradient start={vec(0, -CRATE / 2)} end={vec(0, CRATE / 2)} colors={['#d9a866', '#b67f42']} />
+        </RoundedRect>
+        <Path path="M-8 -8L8 8" style="stroke" strokeWidth={5} color="#8a5a30" />
+        <Path path="M-10.5 -10.5H10.5V10.5H-10.5Z" style="stroke" strokeWidth={4} color="#a06c38" />
+        <Path path="M-13 -13H13V13H-13ZM-8 -8H8V8H-8Z" style="stroke" strokeWidth={1.1} color="#5a3618" />
+      </Group>
+    ),
+  },
+  balloon: {
+    w: BALLOON_RADIUS * 2 + 14, h: BALLOON_RADIUS * 2 + 14,
+    art: <Group><Circle r={BALLOON_RADIUS}><RadialGradient c={vec(-7, -8)} r={34} colors={C.balloon} /></Circle><Oval rect={rect(-13, -15, 10, 7)} color="rgba(255,255,255,0.6)" /></Group>,
+  },
   dust: blob(5, 'rgba(134,100,62,0.5)', 0.6),
   spark: dash(13, 2.4, '#d9821a'),
   chip: dash(13, 2.4, '#5fa3c4'),

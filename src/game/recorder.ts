@@ -1,4 +1,4 @@
-import { Sim, stepsPerSecond } from './sim';
+import { COPIES, COPY_KINDS, Sim, stepsPerSecond } from './sim';
 import { rowOf } from './shapes';
 import type { Level, Placed, Point, SimEvent } from './types';
 
@@ -15,17 +15,24 @@ export const SHATTER = 0.9;
 
 const DEG = 180 / Math.PI;
 
-/** Where each kind of number starts in a row: ball, tilt, focus, loose balls, dominoes, marbles, buckets, boards, buttons, switched boards, glass. Loose balls turn in degrees. */
+/** Whether anything can come out twice in this level. */
+export const canCopy = (level: Level) => !!level.copiers || level.tools.some((t) => t.kind === 'copier');
+
+/** Where each kind of number starts in a row: ball, tilt, focus, loose balls, dominoes, marbles, buckets, boards, buttons, switched boards, glass, twins, water. Loose balls turn in degrees, and a twin starts with its kind. */
 export function rowLayout(level: Level, looseCount: number) {
   const loose = 5;
   const tiles = loose + looseCount * 3;
-  const beads = tiles + (level.dominoes ?? []).reduce((n, d) => n + rowOf(d).length, 0) * 3;
+  const beads = tiles + ((level.dominoes ?? []).reduce((n, d) => n + rowOf(d).length, 0) + (level.crates?.length ?? 0)) * 3;
   const sunk = beads + (level.marbles?.length ?? 0) * 3;
   const turned = sunk + (level.hoists?.length ?? 0);
   const pressed = turned + (level.levers?.length ?? 0) + (level.flaps?.length ?? 0);
   const standing = pressed + (level.buttons?.length ?? 0);
   const broken = standing + (level.doors?.length ?? 0);
-  return { loose, tiles, beads, sunk, turned, pressed, standing, broken, size: broken + (level.panes?.length ?? 0) };
+  const twins = broken + (level.panes?.length ?? 0);
+  const drops = twins + (canCopy(level) ? COPIES * 4 : 0);
+  // How many drops there are, then x and y of each.
+  const wet = level.taps ? 1 + 2 * level.taps.reduce((n, t) => n + t.drops, 0) : 0;
+  return { loose, tiles, beads, sunk, turned, pressed, standing, broken, twins, drops, size: drops + wet };
 }
 
 export type RowLayout = ReturnType<typeof rowLayout>;
@@ -92,6 +99,7 @@ export class Recorder {
     const last = Math.min(until, this.decided, this.blocks.length * BLOCK - 1);
     for (let r = 0; r <= last; r += every) {
       dots.push({ x: this.at(r, 0), y: this.at(r, 1) });
+      for (let k = this.layout.twins; k < this.layout.drops && this.at(r, k); k += 4) if (COPY_KINDS[this.at(r, k)] === 'ball') dots.push({ x: this.at(r, k + 1), y: this.at(r, k + 2) });
       if (!withLoose) continue;
       this.looseIds.forEach((_, i) => {
         const k = this.layout.loose + i * 3;
@@ -120,6 +128,13 @@ export class Recorder {
     sim.pressed.forEach((s) => put(Math.min(1, s / SINK)));
     sim.standing.forEach((there, i) => put(this.shown[i] = Math.max(0, Math.min(1, this.shown[i] + (there ? 1 : -1) / (FADE * RATE)))));
     sim.broken.forEach((s) => put(Math.min(SHATTER, s)));
+    for (const p of sim.copies) { put(COPY_KINDS.indexOf(p.kind)); put(p.x); put(p.y); put(p.angle); }
+    if (sim.drops) {
+      const { count, x, y } = sim.drops;
+      k = ((this.row % BLOCK) * layout.size) + layout.drops;
+      put(count);
+      for (let i = 0; i < count; i++) { put(x[i]); put(y[i]); }
+    }
     if (++this.row % BLOCK === 0) {
       this.blocks.push(b);
       this.block = null;

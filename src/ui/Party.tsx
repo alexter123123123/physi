@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { Level } from '../game/types';
-import { CHAPTERS, chapterOf } from '../levels';
+import { CHAPTERS } from '../levels';
 import type { Feedback } from './feedback';
 import { C, FONT } from './theme';
 
@@ -31,8 +31,8 @@ export const Party = memo(function Party({ open, level, got, feedback, onNext, o
   const still = useReducedMotion();
   const total = level.stars.length;
   const left = total - got;
-  const chapter = chapterOf(level);
-  const last = chapter.levels.at(-1) === level;
+  const chapter = CHAPTERS.find((c) => c.levels.includes(level)); // none for a trial
+  const last = !!chapter && chapter.levels.at(-1) === level;
   const following = last ? CHAPTERS[chapter.number] : undefined;
 
   useEffect(() => {

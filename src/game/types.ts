@@ -4,7 +4,7 @@ export const BOARD = { width: 390, height: 550 } as const;
 export type Point = { x: number; y: number };
 export type Spot = Point & { angle: number };
 
-export type ToolKind = 'plank' | 'trampoline' | 'iron' | 'fan' | 'balloon' | 'ring' | 'belt';
+export type ToolKind = 'plank' | 'trampoline' | 'iron' | 'fan' | 'balloon' | 'ring' | 'belt' | 'magnet' | 'copier' | 'bomb';
 export type Placed = Spot & { id: string; kind: ToolKind };
 
 /** Fixed wood: a shelf when wide, a wall when tall. */
@@ -34,14 +34,21 @@ export type Flap = Point & { length: number; drop: number; lift?: number };
  */
 export type Hoist = { bucket: Point; gate: Point; travel: number } & ({ pulleys: number; pump?: undefined } | { pump: number; pulleys?: undefined });
 
-/** A push button. At 0 degrees it faces up. The first thing that touches it presses it, and it stays down. */
-export type Button = Spot;
+/** A push button. At 0 degrees it faces up. The first thing that touches it presses it, and it stays down. With `flip` it turns gravity over. */
+export type Button = Spot & { flip?: true };
 
 /** A board that a button switches. A red one is there until the button is pressed, a green one appears at that moment. */
 export type Door = Wood & { button: number; color: 'red' | 'green' };
 
 /** A moving belt. Its top runs to the right, or to the left. A button can turn it around. */
 export type Belt = Point & { width: number; angle?: number; left?: boolean; button?: number };
+
+/** A basket. `upside` hangs it from the ceiling with its opening down, for a ball that falls up. */
+export type Basket = Point & { upside?: true };
+
+/** A line between two posts. Whatever crosses it comes out twice. */
+export type Tap = Point & { drops: number };
+export type Copier = Spot & { width: number };
 
 export type LevelPlan = {
   /** Never changes and is never used again, also when levels are added or removed: a player's stars are saved under it. */
@@ -58,7 +65,7 @@ export type LevelPlan = {
   /** The ball sits on something instead of hanging from the claw. */
   resting?: boolean;
   /** Centre of the basket. */
-  basket: Point;
+  basket: Basket;
   /** Every piece of wood must have a job in the level. */
   wood: Wood[];
   seesaw?: Seesaw;
@@ -77,6 +84,15 @@ export type LevelPlan = {
   buttons?: Button[];
   doors?: Door[];
   belts?: Belt[];
+  /** Magnets, pulling from above at 0 degrees. They pull everything made of steel, also through wood, and never the basketball. */
+  magnets?: Spot[];
+  copiers?: Copier[];
+  /** Boxes of dynamite. They go off when something hits them, or when another one goes off close by. */
+  bombs?: Point[];
+  /** Light wooden crates, already settled. */
+  crates?: Point[];
+  /** Taps, which pour this many drops of water once the run starts. */
+  taps?: Tap[];
   /** Glass. It carries the basketball, and breaks under anything that lands hard. */
   panes?: Wood[];
   /** Teleports, facing up at 0 degrees. Two in a row belong together. The last one may be waiting for the player's. */
@@ -109,6 +125,10 @@ export type SimEvent =
   | { type: 'star'; index: number }
   | { type: 'press'; index: number }
   | { type: 'warp' }
+  | { type: 'copy'; x: number; y: number }
+  /** Gravity turned over. */
+  | { type: 'flip'; up: boolean }
+  | { type: 'boom'; id: string; x: number; y: number }
   | { type: 'smash'; index: number }
   | { type: 'win' }
   | { type: 'miss' };

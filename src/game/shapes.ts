@@ -1,4 +1,4 @@
-import type { Belt, Button, Dominoes, Flap, Lever, Placed, Point, Seesaw, Spot, ToolKind, Wood } from './types';
+import type { Basket, Belt, Button, Copier, Dominoes, Flap, Lever, Placed, Point, Seesaw, Spot, ToolKind, Wood } from './types';
 
 /** Sizes shared by the physics and the drawing, so what you see is what the ball hits. */
 export const BALL_RADIUS = 15;
@@ -59,6 +59,13 @@ export const BASKET = {
   inside: { halfWidth: 34, top: -20, bottom: 30 },
 } as const;
 
+/** `reach` is how far from its middle a magnet still pulls. */
+export const MAGNET = { width: 50, height: 40, reach: 230 } as const;
+/** The two posts of a times two line, and how wide the player's is. */
+export const COPIER = { post: 8, height: 18, tool: 100 } as const;
+export const BOMB = { size: 34, reach: 150 } as const;
+export const CRATE = 26;
+
 const rect = (w: number, h: number): Pts => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
 const ring = (r: number, n: number): Pts =>
   Array.from({ length: n }, (_, i) => {
@@ -75,13 +82,16 @@ export const TOOL_PARTS: Record<ToolKind, readonly Pts[]> = {
   balloon: [ring(BALLOON_RADIUS, 12)],
   ring: [rect(RING.width, RING.height)],
   belt: [rect(BELT.tool, BELT.thickness)],
+  magnet: [rect(MAGNET.width, MAGNET.height)],
+  copier: [rect(COPIER.tool, COPIER.height)],
+  bomb: [rect(BOMB.size, BOMB.size)],
 };
 
 /** Iron balls and balloons are let go at the drop. The other tools stay where they are. */
 export const comesLoose = (kind: ToolKind) => kind === 'iron' || kind === 'balloon';
 
-/** Turning a ball changes nothing, so it gets no turning knob. */
-export const canTurn = (kind: ToolKind) => !comesLoose(kind);
+/** Turning a ball or a blast changes nothing, so those get no turning knob. */
+export const canTurn = (kind: ToolKind) => !comesLoose(kind) && kind !== 'bomb';
 
 /** Every domino of a row: its middle and its size. */
 export function rowOf({ x, y, count, gap, size = 1, grow = 1 }: Dominoes) {
@@ -115,7 +125,15 @@ export const paneShape = (w: Wood) => place(rect(w.width, w.height ?? GLASS_THIC
 
 export const ringShape = (r: Spot) => place(rect(RING.width, RING.height), r);
 
-/** Which way a teleport faces. */
+export const magnetShape = (m: Spot) => place(rect(MAGNET.width, MAGNET.height), m);
+export const copierShape = (c: Copier) => place(rect(c.width, COPIER.height), c);
+export const bombShape = (b: Point) => place(rect(BOMB.size, BOMB.size), { ...b, angle: 0 });
+export const crateShape = (c: Point) => place(rect(CRATE, CRATE), { ...c, angle: 0 });
+
+/** The solid parts of a basket, the right way up. */
+export const basketParts = ({ upside }: Basket): readonly Pts[] => (upside ? BASKET.solids.map((part) => part.map(([x, y]) => [x, -y] as const)) : BASKET.solids);
+
+/** Which way a teleport or a magnet faces. */
 export const facing = (r: Spot): Point => ({ x: Math.sin((r.angle * Math.PI) / 180), y: -Math.cos((r.angle * Math.PI) / 180) });
 
 /** The scene's teleports and then the player's: numbers 0 and 1 belong together, 2 and 3, and so on. */

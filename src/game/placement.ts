@@ -1,4 +1,4 @@
-import { canTurn, beltShape, buttonShape, paneShape, ringShape, BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
+import { bombShape, canTurn, copierShape, crateShape, magnetShape, beltShape, buttonShape, paneShape, ringShape, BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
 import { BOARD, type Level, type Placed, type Point, type Spot, type ToolKind } from './types';
 
 /** Tools snap to this many board units, so aiming never needs pixel precision. */
@@ -66,7 +66,9 @@ function sceneShapes(level: Level): Point[][] {
   const shapes = [
     // A hanging ball also blocks the pole above it.
     box(ball.x - (level.resting ? BALL_RADIUS : 24), level.resting ? ball.y - BALL_RADIUS : 0, ball.x + (level.resting ? BALL_RADIUS : 24), ball.y + BALL_RADIUS),
-    box(basket.x - BASKET.halfWidth, basket.y + BASKET.top, basket.x + BASKET.halfWidth, basket.y + BASKET.bottom),
+    basket.upside
+      ? box(basket.x - BASKET.halfWidth, basket.y - BASKET.bottom, basket.x + BASKET.halfWidth, basket.y - BASKET.top)
+      : box(basket.x - BASKET.halfWidth, basket.y + BASKET.top, basket.x + BASKET.halfWidth, basket.y + BASKET.bottom),
     ...level.wood.map(woodShape),
     ...(level.fans ?? []).map(fanShape),
     ...(level.buttons ?? []).map(buttonShape),
@@ -74,6 +76,10 @@ function sceneShapes(level: Level): Point[][] {
     ...(level.belts ?? []).map(beltShape),
     ...(level.panes ?? []).map(paneShape),
     ...(level.rings ?? []).map(ringShape),
+    ...(level.magnets ?? []).map(magnetShape),
+    ...(level.copiers ?? []).map(copierShape),
+    ...(level.bombs ?? []).map(bombShape),
+    ...(level.crates ?? []).map(crateShape),
   ];
   for (const p of level.irons ?? []) {
     const r = p.small ? MARBLE_RADIUS : IRON_RADIUS;

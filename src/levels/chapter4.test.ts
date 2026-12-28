@@ -41,28 +41,6 @@ test('Locked Lid: one trampoline throws both balls', () => {
   assert.deepEqual(order, ['bounce', 'press']);
 });
 
-test('Second Floor: the bowling ball breaks the glass on its way up', () => {
-  const level = named('Second Floor');
-  const sim = new Sim(level, put(level, level.solution));
-  let before = 0;
-  while (sim.result === 'running' && !sim.broken[0]) {
-    before = sim.loose[0].y;
-    sim.step();
-  }
-  assert.ok(before > level.panes![0].y && sim.broken[0] > 0, `${before}`);
-});
-
-test('Pass It On: the first bucket sinks, and later the second', () => {
-  const level = named('Pass It On');
-  const sim = new Sim(level, put(level, level.solution));
-  const sunk = [0, 0];
-  while (sim.result === 'running') {
-    sim.step();
-    sim.sunk.forEach((s, i) => (sunk[i] ||= s > 100 ? sim.time : 0));
-  }
-  assert.ok(sunk[0] > 0 && sunk[1] > sunk[0], `${sunk}`);
-});
-
 test('Long Way Home: the ball goes through the teleport after the bowling ball', () => {
   const level = named('Long Way Home');
   const sim = new Sim(level, put(level, level.solution));

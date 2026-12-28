@@ -9,8 +9,9 @@ import type { Level } from '../game/types';
 import {
   Balloon, BasketBack, BucketFront, Dropper, Flap, HoistBack, Iron, Lever, Nail, Peg, Seesaw, SeesawStand, Shelf, SteelBall,
 } from './art';
-import { Dominoes, Marbles } from './crowds';
-import { Belt, Button, Door, LiveWire, Pane, Ring, RingFlash, Wiring } from './gadgets';
+import { Dominoes, Marbles, Twins } from './crowds';
+import { Tap } from './Flood';
+import { Belt, Bomb, Button, Copier, Door, LiveWire, Magnet, MagnetField, Pane, Ring, RingFlash, Wiring } from './gadgets';
 import type { Sheet as Sprites } from './sprites';
 import { C } from './theme';
 import type { Scene } from './usePlayer';
@@ -55,7 +56,12 @@ export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper
         ))}
         {level.balloons?.map((p, i) => <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Peg /></Group>)}
         {level.rings?.map((r, i) => <Group key={i} transform={[{ translateX: r.x }, { translateY: r.y }, { rotate: (r.angle * Math.PI) / 180 }]}><Ring /></Group>)}
-        <BasketBack {...level.basket} />
+        {level.magnets?.map((m, i) => <Group key={i} transform={[{ translateX: m.x }, { translateY: m.y }, { rotate: (m.angle * Math.PI) / 180 }]}><MagnetField /><Magnet /></Group>)}
+        {level.copiers?.map((c, i) => <Group key={i} transform={[{ translateX: c.x }, { translateY: c.y }, { rotate: (c.angle * Math.PI) / 180 }]}><Copier width={c.width} /></Group>)}
+        {level.taps?.map((t, i) => <Tap key={i} {...t} />)}
+        {level.basket.upside
+          ? <Group transform={[{ translateY: level.basket.y }, { scaleY: -1 }, { translateY: -level.basket.y }]}><BasketBack {...level.basket} /></Group>
+          : <BasketBack {...level.basket} />}
       </Group>
     </Baked>
   );
@@ -65,7 +71,7 @@ type MachineProps = { level: Level; scene: Scene; sheet: Sprites; /** Turns the 
 
 /** The parts of the scene that can move, except the ball. */
 export const Machine = memo(function Machine({ level, scene, sheet, flow, flash }: MachineProps) {
-  const heights = useMemo(() => (level.dominoes ?? []).flatMap((d) => rowOf(d).map((t) => t.height)), [level]);
+  const heights = useMemo(() => [...(level.dominoes ?? []).flatMap((d) => rowOf(d).map((t) => t.height)), ...(level.crates ?? []).map(() => 0)], [level]);
   return (
     <>
       {level.buttons?.map((_, i) => <LiveWire key={i} level={level} index={i} pressed={scene.pressed} />)}
@@ -78,10 +84,12 @@ export const Machine = memo(function Machine({ level, scene, sheet, flow, flash 
       {level.hoists?.map((h, i) => <HoistBack key={i} hoist={h} sunk={scene.sunk} index={i} />)}
       {level.levers?.map((l, i) => <Lever key={i} {...l} turned={scene.turned} index={i} />)}
       {level.flaps?.map((f, i) => <Flap key={i} {...f} turned={scene.turned} index={(level.levers?.length ?? 0) + i} />)}
-      {level.dominoes && <Dominoes sheet={sheet} tiles={scene.tiles} heights={heights} />}
+      {level.bombs?.map((b, i) => <Group key={i} transform={[{ translateX: b.x }, { translateY: b.y }]}><Bomb gone={scene.gone[i]} /></Group>)}
+      {heights.length > 0 && <Dominoes sheet={sheet} tiles={scene.tiles} heights={heights} />}
       {scene.irons.map((iron, i) => <ScenePart key={i} {...iron}>{level.irons![i].small ? <SteelBall /> : <Iron turn={iron.turn} />}</ScenePart>)}
       {scene.balloons.map((b, i) => <ScenePart key={i} {...b}><Balloon /></ScenePart>)}
       {level.marbles && <Marbles sheet={sheet} beads={scene.beads} count={level.marbles.length} />}
+      {scene.twins && <Twins sheet={sheet} twins={scene.twins} />}
       {level.hoists?.map((h, i) => <BucketFront key={i} hoist={h} sunk={scene.sunk} index={i} />)}
     </>
   );
