@@ -1,329 +1,309 @@
-import { Box, Circle, Polygon, RevoluteJoint, Vec2, World, type Body, type Shape } from 'planck';
-
 import { HOME } from '../levels/home';
-import { BALL_RADIUS, BASKET, IRON_RADIUS, SEESAW, seesawAngle, SHELF_THICKNESS } from './shapes';
+import { BALL_RADIUS, BASKET, SEESAW, SHELF_THICKNESS } from './shapes';
 import { BOARD, type Hit, type Point } from './types';
 
 /**
- * The home screen is a small workshop that is always alive: the name of the game lies there as wooden blocks, a machine
- * throws a ball into the basket again and again, and the player can throw balls and blocks around.
- * Unlike a level it is not worked out ahead of time, because nobody knows what the player will do.
+ * The part of the home screen the player can touch: the name of the game in wooden blocks, and balls to throw.
+ * Nobody knows what the player will do, so it cannot be worked out ahead of time like a level. Instead it is kept so small
+ * that the thread that draws can do it by itself, a fraction of a millisecond in each frame. That is why every function here is
+ * a worklet that changes a plain object, and why a block meets the world as if it were round.
  */
 export const LETTERS = ['P', 'H', 'Y', 'S', 'I'] as const;
 export const BLOCK = 62;
-const BLOCK_GAP = 5;
-const SHELF = 356;
 export const GUESTS = 6; // balls the player can have around at once
 
+const BLOCK_GAP = 5;
+const SHELF = 356;
 const STEP = 1 / 120;
-const GRAVITY = 9.8;
-const M = 1 / 100;
-const FASTEST = 14; // m/s, for anything that is thrown by hand
-const REACH = 30; // units around a finger in which a block is picked up instead of a new ball
-const HOP = 2.6; // m/s, up
-const REST = 1.6; // seconds between two throws of the machine
-const v = (x: number, y: number) => new Vec2(x * M, y * M);
-const rad = (deg: number) => (deg * Math.PI) / 180;
-const poly = (pts: readonly (readonly [number, number])[]) => new Polygon(pts.map(([x, y]) => v(x, y)));
-const box = (w: number, h: number, x = 0, y = 0) => new Box((w / 2) * M, (h / 2) * M, v(x, y), 0);
+const GRAVITY = 980; // units a second, every second
+const FASTEST = 1400;
+const REACH = 43; // units around the middle of a block in which a finger picks it up instead of a new ball
+const AWAY = 1.5; // seconds a block may lie around before it goes home
+const R = BALL_RADIUS;
+const LR = 33; // how large a block is when it meets something
 
-export type ToyEvent =
-  | { type: 'hit'; what: 'letter' | 'ball' | 'iron'; speed: number; hit: Hit; /** A block or a thrown ball took part, not only the machine. */ byHand: boolean }
-  | { type: 'score'; byHand: boolean };
+export type ToyEvent = { type: 'hit'; what: 'letter' | 'ball'; /** In m/s. */ speed: number; hit: Hit } | { type: 'score' };
 
-type Piece = { body: Body; what: 'letter' | 'ball' | 'iron'; scale: number; /** What the scale goes to. */ size: number; age: number; caught: number; there: boolean };
+type Moving = { x: number; y: number; vx: number; vy: number; turn: number; spin: number; age: number };
+/** `home` letters hang on a spring at their place, `falls` come from above and `free` ones were thrown or knocked off. */
+export type Letter = Moving & { state: 'falls' | 'home' | 'free'; wait: number };
+export type Guest = Moving & { there: boolean; scale: number; size: number; caught: number };
+type Slab = { x: number; y: number; hw: number; hh: number; turn: number; bounce: number };
+
+export type Toy = {
+  letters: Letter[];
+  guests: Guest[];
+  still: Slab[];
+  sides: { left: number; right: number; top: number };
+  shelf: number;
+  next: number;
+  /** Which letter or ball the finger has, and where the finger is. */
+  held: { letter: number; guest: number; x: number; y: number } | null;
+  left: number;
+};
 
 /** Where each letter stands on the shelf. */
-export const letterHome = (i: number, shelf: number): Point => ({
-  x: BOARD.width / 2 + (i - (LETTERS.length - 1) / 2) * (BLOCK + BLOCK_GAP),
-  y: shelf - SHELF_THICKNESS / 2 - BLOCK / 2,
-});
+export function letterHome(i: number, shelf: number): Point {
+  'worklet';
+  return { x: BOARD.width / 2 + (i - (LETTERS.length - 1) / 2) * (BLOCK + BLOCK_GAP), y: shelf - SHELF_THICKNESS / 2 - BLOCK / 2 };
+}
 export const shelfOf = (y: number) => ({ x: BOARD.width / 2, y, width: SHELF });
 
-export class Toy {
-  private world = new World({ gravity: new Vec2(0, GRAVITY) });
-  private events: ToyEvent[] = [];
-  private left = 0;
-  readonly letters: Piece[];
-  readonly guests: Piece[];
-  private ball: Piece;
-  private iron: Piece;
-  private tipper: Body;
-  private nextGuest = 0;
-  /** Seconds since the machine was made ready. */
-  private clock = 0;
-  private state: 'ready' | 'running' | 'over' = 'ready';
-  private held: { piece: Piece; x: number; y: number } | null = null;
-
-  /** `sides` are the edges of the screen, `top` its upper edge. `calm` starts with everything in place. */
-  constructor(private readonly shelf: number, sides: { left: number; right: number; top: number }, private readonly calm = false) {
-    const still = (at: Point, shapes: Shape[], restitution = 0.2) => {
-      const body = this.world.createBody({ position: v(at.x, at.y) });
-      for (const shape of shapes) body.createFixture({ shape, friction: 0.5, restitution });
-      return body;
-    };
-    const wide = sides.right - sides.left + 200;
-    still({ x: BOARD.width / 2, y: BOARD.height + 20 }, [box(wide, 40)], 0.35);
-    for (const x of [sides.left - 20, sides.right + 20]) still({ x, y: 0 }, [box(40, 4000)], 0.4);
-    still(shelfOf(shelf), [box(SHELF, SHELF_THICKNESS)]);
-    for (const w of HOME.wood) still(w, [box(w.width, SHELF_THICKNESS)]);
-    still(HOME.basket, BASKET.solids.map(poly), 0.1);
-    this.tipper = this.seesaw();
-
-    this.letters = LETTERS.map((_, i) => {
+/** `sides` are the edges of the screen, `top` its upper edge. `calm` starts with everything in place. */
+export function makeToy(shelf: number, sides: Toy['sides'], calm = false): Toy {
+  const slab = (x: number, y: number, w: number, h: number, bounce = 0.35, turn = 0): Slab => ({ x, y, hw: w / 2, hh: h / 2, turn, bounce });
+  const { x, y } = HOME.basket;
+  const lean = Math.atan2(8, 64);
+  return {
+    letters: LETTERS.map((_, i) => {
       const at = letterHome(i, shelf);
-      const body = this.world.createBody({ type: 'dynamic', position: v(at.x, calm ? at.y : sides.top - 60 - i * 80), angle: calm ? 0 : rad([-3, 4, -2, 5, -14][i]) });
-      body.createFixture({ shape: box(BLOCK, BLOCK), density: 0.5, friction: 0.55, restitution: 0.18, filterCategoryBits: 2 });
-      return this.piece(body, 'letter');
-    });
-    this.above = sides.top - 90;
-    this.ball = this.piece(this.round(HOME.ball, BALL_RADIUS, 1, 0.45), 'ball');
-    this.iron = this.piece(this.round(HOME.irons![0], IRON_RADIUS, 2, 0.15), 'iron');
-    this.guests = Array.from({ length: GUESTS }, () => {
-      const p = this.piece(this.round({ x: 0, y: -900 }, BALL_RADIUS, 1, 0.55), 'ball');
-      this.takeAway(p);
-      return p;
-    });
-    this.makeReady();
+      return { x: at.x, y: calm ? at.y : sides.top - 60, vx: 0, vy: 0, turn: calm ? 0 : [-0.5, 0.4, -0.3, 0.6, -0.7][i], spin: 0, age: 0, state: calm ? 'home' : 'falls', wait: calm ? 0 : 0.25 + i * 0.11 };
+    }),
+    guests: Array.from({ length: GUESTS }, () => ({ x: 0, y: -900, vx: 0, vy: 0, turn: 0, spin: 0, age: 0, there: false, scale: 0, size: 0, caught: 0 })),
+    still: [
+      slab(BOARD.width / 2, shelf, SHELF, SHELF_THICKNESS),
+      ...HOME.wood.map((w) => slab(w.x, w.y, w.width, SHELF_THICKNESS)),
+      slab(x - 36.5, y, 7, 66, 0.2, -lean),
+      slab(x + 36.5, y, 7, 66, 0.2, lean),
+      slab(x, y + (BASKET.bottom + 27) / 2, 68, 7, 0.05),
+      slab(HOME.seesaw!.x, HOME.seesaw!.y, SEESAW.arm * 2, SEESAW.thickness, 0.3), // it swings, so its angle is set in every step
+    ],
+    sides, shelf, next: 0, held: null, left: 0,
+  };
+}
 
-    this.world.on('begin-contact', (c) => {
-      const [a, b] = [c.getFixtureA().getBody(), c.getFixtureB().getBody()];
-      const [va, vb] = [a.getLinearVelocity(), b.getLinearVelocity()];
-      const meeting = c.getWorldManifold(null);
-      const n = meeting?.normal;
-      if (!n) return;
-      const speed = Math.abs((va.x - vb.x) * n.x + (va.y - vb.y) * n.y);
-      if (speed < 0.7) return;
-      const mover = va.length() > vb.length() ? a : b;
-      const piece = this.pieces.find((p) => p.body === mover);
-      if (!piece) return;
-      const at = meeting.points[0];
-      const p = mover.getPosition();
-      const far = Math.hypot(p.x - at.x, p.y - at.y) || 1;
-      this.events.push({
-        type: 'hit', what: piece.what, speed, byHand: piece.what === 'letter' || this.guests.includes(piece),
-        hit: { x: at.x / M, y: at.y / M, nx: (p.x - at.x) / far, ny: (p.y - at.y) / far },
-      });
-    });
-  }
+/** Pushes something round out of a board and lets it bounce. Gives back how hard it hit, in units a second. */
+function meet(p: Moving, r: number, s: Slab, out: { nx: number; ny: number }) {
+  'worklet';
+  const dx = p.x - s.x;
+  const dy = p.y - s.y;
+  const far = s.hw + s.hh + r;
+  if (dx > far || dx < -far || dy > far || dy < -far) return 0;
+  const c = Math.cos(s.turn);
+  const d = Math.sin(s.turn);
+  const u = dx * c + dy * d;
+  const v = dy * c - dx * d;
+  const qu = Math.max(-s.hw, Math.min(s.hw, u));
+  const qv = Math.max(-s.hh, Math.min(s.hh, v));
+  let nu = u - qu;
+  let nv = v - qv;
+  let gap = Math.hypot(nu, nv);
+  if (gap >= r) return 0;
+  if (gap < 0.001) { nu = 0; nv = v < 0 ? -1 : 1; gap = Math.abs(v) - s.hh; } else { nu /= gap; nv /= gap; }
+  const nx = nu * c - nv * d;
+  const ny = nu * d + nv * c;
+  p.x += nx * (r - gap);
+  p.y += ny * (r - gap);
+  const into = p.vx * nx + p.vy * ny;
+  if (into >= 0) return 0;
+  const bounce = into < -45 ? s.bounce : 0;
+  p.vx -= (1 + bounce) * into * nx;
+  p.vy -= (1 + bounce) * into * ny;
+  // Along the board it starts to roll.
+  const along = p.vx * -ny + p.vy * nx;
+  const slip = along - p.spin * r;
+  p.vx -= slip * 0.02 * -ny;
+  p.vy -= slip * 0.02 * nx;
+  p.spin += (slip * 0.2) / r;
+  out.nx = nx;
+  out.ny = ny;
+  return -into;
+}
 
-  private readonly above: number;
+/** Two round things. `share` is how much of the push the first one takes. */
+function bump(a: Moving, b: Moving, r: number, share: number, bounce: number, out: { nx: number; ny: number }) {
+  'worklet';
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  if (dx > r || dx < -r || dy > r || dy < -r) return 0;
+  const gap = Math.hypot(dx, dy) || 0.001;
+  if (gap >= r) return 0;
+  const nx = dx / gap;
+  const ny = dy / gap;
+  a.x += nx * (r - gap) * share;
+  a.y += ny * (r - gap) * share;
+  b.x -= nx * (r - gap) * (1 - share);
+  b.y -= ny * (r - gap) * (1 - share);
+  const into = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+  if (into >= 0) return 0;
+  const push = -(1 + bounce) * into;
+  a.vx += push * share * nx;
+  a.vy += push * share * ny;
+  b.vx -= push * (1 - share) * nx;
+  b.vy -= push * (1 - share) * ny;
+  out.nx = nx;
+  out.ny = ny;
+  return -into;
+}
 
-  private get pieces() {
-    return [...this.letters, ...this.guests, this.ball, this.iron];
-  }
+function limit(p: Moving) {
+  'worklet';
+  const v = Math.hypot(p.vx, p.vy);
+  if (v > FASTEST) { p.vx *= FASTEST / v; p.vy *= FASTEST / v; }
+}
 
-  private piece(body: Body, what: Piece['what']): Piece {
-    return { body, what, scale: 1, size: 1, age: 0, caught: 0, there: true };
-  }
+/** Follows the finger. */
+function follow(p: Moving, at: Point) {
+  'worklet';
+  p.vx = (at.x - p.x) * 28;
+  p.vy = (at.y - p.y) * 28;
+  limit(p);
+  p.spin *= 0.9;
+  p.age = 0;
+}
 
-  private round(at: Point, r: number, density: number, restitution: number) {
-    const body = this.world.createBody({ type: 'dynamic', position: v(at.x, at.y), bullet: true, angularDamping: 0.6 });
-    body.createFixture({ shape: new Circle(r * M), density, friction: 0.4, restitution });
-    return body;
-  }
-
-  private seesaw() {
-    const s = HOME.seesaw!;
-    const k = s.side === 'left' ? -1 : 1;
-    const { arm, thickness, cup, rest, tip } = SEESAW;
-    const body = this.world.createBody({ type: 'dynamic', position: v(s.x, s.y), angle: rad(seesawAngle(s)) });
-    const add = (shape: Shape, density: number) => body.createFixture({ shape, density, friction: 0.5, restitution: 0.05 });
-    add(box(arm * 2, thickness), 0.6);
-    for (const end of [arm - 3, arm - cup.width]) add(box(6, cup.height, k * end, -thickness / 2 - cup.height / 2), 0.3);
-    const [lo, hi] = s.side === 'left' ? [-rest, tip] : [-tip, rest];
-    this.world.createJoint(new RevoluteJoint({
-      bodyA: this.world.createBody({ position: v(s.x, s.y) }), bodyB: body, localAnchorA: new Vec2(0, 0), localAnchorB: new Vec2(0, 0),
-      referenceAngle: 0, enableLimit: true, lowerAngle: rad(lo), upperAngle: rad(hi),
-    }));
-    return body;
-  }
-
-  private put(p: Piece, at: Point, angle = 0, pop = true) {
-    p.body.setActive(true);
-    p.body.setTransform(v(at.x, at.y), angle);
-    p.body.setLinearVelocity(new Vec2(0, 0));
-    p.body.setAngularVelocity(0);
-    p.body.setAwake(true);
-    p.scale = pop ? 0 : 1;
-    p.size = 1;
-    p.age = 0;
-    p.caught = 0;
-    p.there = true;
-  }
-
-  private takeAway(p: Piece) {
-    p.body.setActive(false);
-    p.there = false;
-    p.scale = p.size = 0;
-  }
-
-  /** Puts the machine back as it was: the bowling ball on its nail and a new ball in the cup. */
-  private makeReady() {
-    this.clock = 0;
-    this.state = 'ready';
-    const s = HOME.seesaw!;
-    this.tipper.setTransform(v(s.x, s.y), rad(seesawAngle(s)));
-    this.tipper.setAngularVelocity(0);
-    this.put(this.ball, HOME.ball);
-    this.put(this.iron, HOME.irons![0]);
-    this.iron.body.setGravityScale(0);
-    this.iron.body.setStatic();
-  }
-
-  /** Which of the player's balls came last. */
-  get latest() {
-    return (this.nextGuest + GUESTS - 1) % GUESTS;
-  }
-
-  /** Which way is down, in m/s² to the right. It follows the way the phone is held. */
-  lean = (x: number) => {
-    this.world.setGravity(new Vec2(Math.max(-7, Math.min(7, x)), GRAVITY));
-    for (const p of this.pieces) if (p.there) p.body.setAwake(true);
+function step(toy: Toy, lean: number, tilt: number, events: ToyEvent[]) {
+  'worklet';
+  const { letters, guests, still, sides, shelf, held } = toy;
+  still[still.length - 1].turn = tilt;
+  const n = { nx: 0, ny: -1 };
+  const tell = (what: 'letter' | 'ball', p: Moving, r: number, speed: number) => {
+    if (speed > 70) events.push({ type: 'hit', what, speed: speed / 100, hit: { x: p.x - n.nx * r, y: p.y - n.ny * r, nx: n.nx, ny: n.ny } });
+  };
+  /** Moves it on and keeps it on the screen. */
+  const fly = (p: Moving, r: number, what: 'letter' | 'ball', loose: boolean) => {
+    if (loose) { p.vx += lean * STEP; p.vy += GRAVITY * STEP; }
+    p.x += p.vx * STEP;
+    p.y += p.vy * STEP;
+    p.turn += p.spin * STEP;
+    p.age += STEP;
+    for (const [over, nx] of [[sides.left + r - p.x, 1], [p.x + r - sides.right, -1]]) {
+      if (over <= 0) continue;
+      p.x += over * nx;
+      if (p.vx * nx < 0) { n.nx = nx; n.ny = 0; tell(what, p, r, Math.abs(p.vx)); p.vx *= -0.45; }
+    }
+    if (p.y + r > BOARD.height) {
+      p.y = BOARD.height - r;
+      if (p.vy > 0) { n.nx = 0; n.ny = -1; tell(what, p, r, p.vy); p.vy = p.vy > 60 ? -p.vy * 0.5 : 0; }
+      const slip = p.vx - p.spin * r;
+      p.vx -= slip * 0.02;
+      p.spin += (slip * 0.2) / r;
+      p.vx *= 0.996;
+    }
+    for (const s of still) tell(what, p, r, meet(p, r, s, n));
   };
 
-  /** A finger goes down: it takes the block under it, or brings a new ball. */
-  grab(at: Point) {
-    const near = this.letters
-      .map((p) => ({ p, far: Math.hypot(p.body.getPosition().x / M - at.x, p.body.getPosition().y / M - at.y) }))
-      .filter((q) => q.far < BLOCK / 2 + REACH - 18)
-      .sort((a, b) => a.far - b.far)[0];
-    let piece = near?.p;
-    if (!piece) {
-      piece = this.guests[this.nextGuest];
-      this.nextGuest = (this.nextGuest + 1) % GUESTS;
-      this.put(piece, at);
-    }
-    this.held = { piece, ...at };
-    return near ? 'letter' : 'ball';
-  }
-
-  drag(at: Point) {
-    if (this.held) Object.assign(this.held, at);
-  }
-
-  /** Lets go with the speed of the finger, in units a second. */
-  release(vx: number, vy: number) {
-    if (!this.held) return;
-    const { body } = this.held.piece;
-    const speed = Math.hypot(vx, vy) * M;
-    const k = M * Math.min(1, FASTEST / (speed || 1));
-    body.setLinearVelocity(new Vec2(vx * k, vy * k));
-    if (this.held.piece.what === 'letter') body.setAngularVelocity(vx * k * 0.8);
-    this.held.piece.age = 0;
-    this.held = null;
-  }
-
-  /** Moves everything on by some seconds and tells what happened. */
-  run(seconds: number): ToyEvent[] {
-    this.events = [];
-    this.left = Math.min(this.left + seconds, 0.05);
-    while (this.left >= STEP) {
-      this.left -= STEP;
-      this.step();
-    }
-    return this.events;
-  }
-
-  private step() {
-    if (this.held) {
-      const { piece: { body }, x, y } = this.held;
-      const p = body.getPosition();
-      const pull = new Vec2((x * M - p.x) * 28, (y * M - p.y) * 28);
-      if (pull.length() > 18) pull.mul(18 / pull.length());
-      body.setAwake(true);
-      body.setLinearVelocity(pull);
-      body.setAngularVelocity(body.getAngularVelocity() * 0.9);
-    }
-    this.world.step(STEP, 8, 3);
-    this.machine();
-    for (const p of this.pieces) {
-      p.scale += (p.size - p.scale) * 0.12;
-      if (!p.there || this.held?.piece === p) continue;
-      p.age += STEP;
-      if (p.what === 'letter') this.mind(p);
-    }
-    for (const p of this.guests) {
-      if (!p.there || this.held?.piece === p) continue;
-      if (this.inBasket(p) > 0.25) {
-        this.events.push({ type: 'score', byHand: true });
-        p.size = 0;
-        p.caught = -9;
+  letters.forEach((l, i) => {
+    const home = letterHome(i, shelf);
+    if (held && held.letter === i) {
+      follow(l, held);
+      fly(l, LR, 'letter', false);
+    } else if (l.state === 'falls') {
+      l.wait -= STEP;
+      if (l.wait > 0) return;
+      l.vy += 2.2 * GRAVITY * STEP;
+      l.y += l.vy * STEP;
+      l.turn *= 0.985;
+      if (l.y < home.y) return;
+      l.y = home.y;
+      n.nx = 0; n.ny = -1;
+      if (l.vy > 150) tell('letter', l, BLOCK / 2, l.vy);
+      l.vy *= -0.28;
+      if (l.vy > -60) l.state = 'home';
+    } else if (l.state === 'home') {
+      // A spring, soft from far away and firm nearby.
+      const [dx, dy] = [home.x - l.x, home.y - l.y];
+      const far = Math.hypot(dx, dy);
+      const k = far > 60 ? 70 : 240;
+      const drag = 1.55 * Math.sqrt(k);
+      l.vx += (dx * k - l.vx * drag) * STEP;
+      l.vy += (dy * k - l.vy * drag) * STEP;
+      const turn = Math.atan2(Math.sin(l.turn), Math.cos(l.turn));
+      l.turn = turn;
+      l.spin += (-turn * 190 - l.spin * 13) * STEP;
+      l.x += l.vx * STEP;
+      l.y += l.vy * STEP;
+      l.turn += l.spin * STEP;
+      if (far > 34 && l.age === 0) { l.state = 'free'; return; } // knocked off its place
+      l.age = far > 34 ? 1 : 0; // on its way back nothing knocks it off again
+    } else {
+      fly(l, LR, 'letter', true);
+      if (l.y + LR > BOARD.height - 1) { // on the floor it comes to rest on one of its sides
+        const flat = Math.round(l.turn / (Math.PI / 2)) * (Math.PI / 2);
+        l.spin += ((flat - l.turn) * 160 - l.spin * 10) * STEP;
+        l.vx *= 0.985;
       }
-      if (p.age > 8) p.size = 0;
-      if (p.size === 0 && p.scale < 0.04) this.takeAway(p);
+      if (l.age > AWAY) { l.state = 'home'; l.age = 1; }
     }
-  }
+    // Only what flies around bumps into the others. Those on their way home pass by.
+    if (l.state === 'free' || (held && held.letter === i)) letters.forEach((o, j) => {
+      if (j === i || o.state !== 'home' || o.age > 0) return;
+      const speed = bump(l, o, BLOCK * 0.95, 0.6, 0.2, n);
+      if (speed > 0) o.spin += n.nx * speed * 0.01;
+      tell('letter', l, BLOCK / 2, speed);
+    });
+  });
 
-  /** How long a ball has been lying in the basket. */
-  private inBasket(p: Piece) {
-    const at = p.body.getPosition();
-    const [x, y] = [at.x / M - HOME.basket.x, at.y / M - HOME.basket.y];
+  guests.forEach((g, i) => {
+    if (!g.there) return;
+    g.scale += (g.size - g.scale) * 0.12;
+    const mine = !!held && held.guest === i;
+    if (mine) follow(g, held!);
+    fly(g, R, 'ball', !mine);
+    for (const l of letters) {
+      if (l.state === 'falls') continue;
+      const block: Slab = { x: l.x, y: l.y, hw: BLOCK / 2, hh: BLOCK / 2, turn: l.turn, bounce: 0.4 };
+      const speed = meet(g, R, block, n);
+      if (!speed) continue;
+      l.vx -= n.nx * speed * 0.3;
+      l.vy -= n.ny * speed * 0.3;
+      l.spin += ((g.x - l.x) * -n.ny + (g.y - l.y) * n.nx) * speed * -0.0002;
+      tell('ball', g, R, speed);
+    }
+    for (let j = i + 1; j < guests.length; j++) if (guests[j].there) tell('ball', g, R, bump(g, guests[j], 2 * R, 0.5, 0.6, n));
+    limit(g);
+    if (mine) return;
+    const [x, y] = [g.x - HOME.basket.x, g.y - HOME.basket.y];
     const { halfWidth, top, bottom } = BASKET.inside;
-    p.caught = Math.abs(x) < halfWidth && y > top && y < bottom ? p.caught + STEP : Math.min(p.caught, 0);
-    return p.caught;
-  }
+    if (g.caught >= 0) g.caught = Math.abs(x) < halfWidth && y > top && y < bottom ? g.caught + STEP : 0;
+    if (g.caught > 0.25) { events.push({ type: 'score' }); g.size = 0; g.caught = -1; }
+    if (g.age > 8) g.size = 0;
+    if (g.size === 0 && g.scale < 0.04) g.there = false;
+  });
+}
 
-  private machine() {
-    this.clock += STEP;
-    if (this.state === 'ready') {
-      if (this.clock > REST && !this.calm) {
-        this.state = 'running';
-        this.clock = 0;
-        this.iron.body.setDynamic();
-        this.iron.body.setGravityScale(1);
-        this.iron.body.setAwake(true);
-      }
-      return;
-    }
-    if (this.state === 'running') {
-      const caught = this.inBasket(this.ball) > 0.25;
-      if (caught) this.events.push({ type: 'score', byHand: false });
-      if (!caught && this.clock < 6) return;
-      this.state = 'over';
-      this.clock = 0;
-      return;
-    }
-    if (this.clock > 0.9) this.ball.size = this.iron.size = 0;
-    if (this.clock > 1.4) this.makeReady();
+/** Moves everything on by some seconds and tells what happened. `lean` is how far the phone is tilted, `tilt` how the seesaw stands, in radians. */
+export function runToy(toy: Toy, seconds: number, lean: number, tilt: number): ToyEvent[] {
+  'worklet';
+  const events: ToyEvent[] = [];
+  toy.left = Math.min(toy.left + seconds, 0.05);
+  while (toy.left >= STEP) {
+    toy.left -= STEP;
+    step(toy, lean, tilt, events);
   }
+  return events;
+}
 
-  /** A letter that lies wrong hops back into place. One that went far away comes back from above. */
-  private mind(p: Piece) {
-    const i = this.letters.indexOf(p);
-    const home = letterHome(i, this.shelf);
-    const at = p.body.getPosition();
-    const turn = Math.atan2(Math.sin(p.body.getAngle()), Math.cos(p.body.getAngle()));
-    const aside = home.x - at.x / M;
-    if (Math.abs(aside) < 9 && Math.abs(at.y / M - home.y) < 6 && Math.abs(turn) < 0.2) p.age = 0;
-    if (p.age > 1 && Math.abs(aside) < BLOCK && Math.abs(at.y / M - home.y) < 16 && p.body.getLinearVelocity().length() < 0.1) {
-      const air = (2 * HOP) / GRAVITY;
-      p.body.setLinearVelocity(new Vec2((aside * M) / air, -HOP));
-      p.body.setAngularVelocity(-turn / air);
-      this.meets(p, false);
-      p.age = -air;
-    }
-    if (p.age > 0.05) this.meets(p, true);
-    if (p.age > 3.2) p.size = 0;
-    if (p.size || p.scale > 0.04) return;
-    // The place must be free first, or the blocks would pile up.
-    this.put(p, { x: home.x, y: this.above }, 0, false);
+/** A finger goes down: it takes the block under it, or brings a new ball. Gives back which ball, or -1 for a block. */
+export function grab(toy: Toy, at: Point): number {
+  'worklet';
+  let letter = -1;
+  let near = REACH;
+  toy.letters.forEach((l, i) => {
+    const far = Math.hypot(l.x - at.x, l.y - at.y);
+    if (far < near) { near = far; letter = i; }
+  });
+  let guest = -1;
+  if (letter >= 0) toy.letters[letter].state = 'free';
+  else {
+    guest = toy.next;
+    toy.next = (toy.next + 1) % GUESTS;
+    toy.guests[guest] = { x: at.x, y: at.y, vx: 0, vy: 0, turn: 0, spin: 0, age: 0, there: true, scale: 0.3, size: 1, caught: 0 };
   }
+  toy.held = { letter, guest, x: at.x, y: at.y };
+  return guest;
+}
 
-  /** Whether a letter bumps into the others. It does not while it hops, or it could never turn between them. */
-  private meets(p: Piece, others: boolean) {
-    const f = p.body.getFixtureList()!;
-    if ((f.getFilterMaskBits() === 0xffff) !== others) f.setFilterData({ groupIndex: 0, categoryBits: 2, maskBits: others ? 0xffff : 0xffff - 2 });
-  }
-
-  /** x, y, angle and size of every letter, then of every thrown ball, then of the machine's ball and bowling ball. Last the tilt. */
-  write(): number[] {
-    const out: number[] = [];
-    for (const p of this.pieces) {
-      const at = p.body.getPosition();
-      out.push(at.x / M, at.y / M, p.body.getAngle(), p.there ? p.scale : 0);
-    }
-    out.push((this.tipper.getAngle() * 180) / Math.PI);
-    return out;
-  }
+/** Lets go with the speed of the finger, in units a second. */
+export function letGo(toy: Toy, vx: number, vy: number) {
+  'worklet';
+  const { held } = toy;
+  if (!held) return;
+  const p = held.letter >= 0 ? toy.letters[held.letter] : toy.guests[held.guest];
+  p.vx = vx;
+  p.vy = vy;
+  limit(p);
+  if (held.letter >= 0) p.spin = p.vx * 0.008;
+  p.age = 0;
+  toy.held = null;
 }

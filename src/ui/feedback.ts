@@ -5,22 +5,30 @@ import { Platform } from 'react-native';
 
 import { useSettings } from './settings';
 
+/**
+ * Without this, the phone's audio is switched off after every sound and on again for the next one, and each player reports
+ * twice a second where it is. Both make the game stutter.
+ */
+const QUIET = { keepAudioSessionActive: true, updateInterval: 60_000 };
+
+const TAP_GAP = 70; // milliseconds between two taps of the motor, which takes the thread that draws
+
 /** Sound and touch feedback. Every sound has a matching haptic, so the game also works muted. */
 function useMakeFeedback() {
   const { sound, vibration } = useSettings();
   const allowed = useRef({ sound, vibration });
   useEffect(() => { allowed.current = { sound, vibration }; }, [sound, vibration]);
 
-  const bounce = useAudioPlayer(require('../../assets/sounds/bounce.wav'));
-  const wood = useAudioPlayer(require('../../assets/sounds/wood.wav'));
-  const clank = useAudioPlayer(require('../../assets/sounds/clank.wav'));
-  const tick = useAudioPlayer(require('../../assets/sounds/tick.wav'));
-  const click = useAudioPlayer(require('../../assets/sounds/click.wav'));
-  const whoosh = useAudioPlayer(require('../../assets/sounds/whoosh.wav'));
-  const smash = useAudioPlayer(require('../../assets/sounds/smash.wav'));
-  const star = useAudioPlayer(require('../../assets/sounds/star.wav'));
-  const miss = useAudioPlayer(require('../../assets/sounds/miss.wav'));
-  const win = useAudioPlayer(require('../../assets/sounds/win.wav'));
+  const bounce = useAudioPlayer(require('../../assets/sounds/bounce.wav'), QUIET);
+  const wood = useAudioPlayer(require('../../assets/sounds/wood.wav'), QUIET);
+  const clank = useAudioPlayer(require('../../assets/sounds/clank.wav'), QUIET);
+  const tick = useAudioPlayer(require('../../assets/sounds/tick.wav'), QUIET);
+  const click = useAudioPlayer(require('../../assets/sounds/click.wav'), QUIET);
+  const whoosh = useAudioPlayer(require('../../assets/sounds/whoosh.wav'), QUIET);
+  const smash = useAudioPlayer(require('../../assets/sounds/smash.wav'), QUIET);
+  const star = useAudioPlayer(require('../../assets/sounds/star.wav'), QUIET);
+  const miss = useAudioPlayer(require('../../assets/sounds/miss.wav'), QUIET);
+  const win = useAudioPlayer(require('../../assets/sounds/win.wav'), QUIET);
 
   useEffect(() => {
     // Respect the iPhone's silent switch and leave the player's own music running.
@@ -28,8 +36,12 @@ function useMakeFeedback() {
   }, []);
 
   return useMemo(() => {
+    let tapped = 0;
     const buzz = (f: () => Promise<void>) => {
-      if (allowed.current.vibration && Platform.OS !== 'web') f().catch(() => {});
+      const now = performance.now();
+      if (!allowed.current.vibration || Platform.OS === 'web' || now - tapped < TAP_GAP) return;
+      tapped = now;
+      f().catch(() => {});
     };
     const play = (p: typeof bounce, volume = 1) => {
       if (!allowed.current.sound) return;

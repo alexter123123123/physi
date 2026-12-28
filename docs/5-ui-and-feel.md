@@ -18,7 +18,7 @@
 6. **Show and hide with context.** ([Game controls][gc]) This is Apple's version of our "nothing without a purpose".
 7. **Buttons react visibly, audibly and by touch.** ([Game controls][gc])
 8. **Never by colour, sound or vibration alone.** ([Accessibility][a])
-9. **Honour Reduce Motion.** The opening demo, the machine on the home screen and the pulsing button hold still when it is on. No shaking, no slow motion, no opening circle. ([Accessibility][a])
+9. **Honour Reduce Motion.** The opening demo, the machine on the home screen and the pulsing button hold still when it is on. No opening circle. ([Accessibility][a])
 10. **Offer another way to drag.** Apple asks for an alternative to drag and drop ([Drag and drop][d]).
     *Not built yet.* The idea: tap a tool, then tap the board.
 
@@ -34,7 +34,7 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 | Home | The name in wooden blocks that fall into place, a small real machine that plays by itself (see below), and under the thumb: **Continue** with the next level's name, New game, Levels, Settings |
 | Chapters | One wide card for each chapter: picture, name, levels won, stars. Tap one to see its levels |
 | A chapter | Only that chapter's levels, each a small picture with its stars. The one to play next has a red frame |
-| Settings | Sound, vibration, ghost trail, and a switch that opens all levels for looking around (decide before release if it stays) |
+| Settings | Sound, vibration, ghost trail, a switch that opens all levels for looking around, and one that shows the speed (decide before release if the last two stay) |
 
 - A new player sees one big "Play" and no "New game", because there is nothing to start over.
 - New game asks first, and the big red button is the safe answer.
@@ -49,8 +49,8 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 ### The home screen is a toy
 
 - Touch an empty spot: a basketball appears under the finger. Let go to drop it, flick to throw it.
-- Touch a letter block and it can be picked up and thrown. It hops upright again, or comes back from above.
-- A ball thrown into the barrel gets the same light and bell as a win.
+- Touch a letter block and it can be picked up and thrown. It glides back to its place.
+- A ball thrown into the barrel gets the same sparks and bell as a win.
 - On an iPhone everything rolls to the side to which the phone is tilted.
 - The machine itself makes no sound; only what the player does is heard.
 
@@ -61,10 +61,8 @@ Going back by a swipe from the edge is off, because players drag tools there.
 
 ## The party after a win
 
-- The last moment runs in slow motion (about a quarter of real speed), the view moves in on the barrel and the lights go down around it.
-  A near miss gets the same treatment, so slow motion never gives away how it ends.
 - The ball lands first. The window comes 0.7 seconds later, so nobody misses the catch.
-- The stars slam in one by one, each with its bell, and confetti flies. More stars, more confetti. With all three, light rays turn behind the window.
+- The stars slam in one by one, each with its bell, and confetti flies. More stars, more confetti. With all three, light rays open behind the window.
 - "Next level" is the biggest button. "Replay" and "Levels" sit below it.
 - With a star missing, one short line says how many are left. With all three it is a cheer.
 - The last level of a chapter says so and names the next chapter.
@@ -80,13 +78,13 @@ Going back by a swipe from the edge is off, because players drag tools there.
 | Let go | Settles | Wood knock | Medium tap |
 | A level opens | A dark screen opens in a circle around the ball | | |
 | Fast ball | A streak behind it. **Fire** from about 6 metres a second: from then on it breaks glass | | |
-| Any hard landing | Ball flattens, dust from wood, sparks from iron, a small shake for heavy ones | | |
-| Glass breaks | Everything stops for a blink, chips fly, the board shakes | Crack and tinkle | Heavy tap |
+| Any hard landing | Ball flattens, dust from wood, sparks from iron | | |
+| Glass breaks | Chips fly | Crack and tinkle | Heavy tap |
 | Bounce | Mat bends and springs back | Rubber boing | Heavy tap |
 | Bowling ball lands | | Deep, heavy thud | Heavy tap |
-| Domino or marble knocks | | Tiny click, never more than about 20 a second | |
+| Domino or marble knocks | | Tiny click, never more than about 11 a second | |
 | Star | Grows, spins and flies to its place at the top | Brass bell | Sharp tap |
-| Catch | Barrel dips, light rays, a ring and brass sparks | Rising chime | Success |
+| Catch | Barrel dips, a ring and brass sparks | Rising chime | Success |
 | Party | Stars pop in one by one, confetti | A bell for each star | Sharp taps |
 | Miss | Ball returns, ghost trail stays | Soft thud | Soft tap |
 

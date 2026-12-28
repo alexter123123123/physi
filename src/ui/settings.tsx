@@ -2,14 +2,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 /** Each one is an on/off choice, remembered between launches. The key is where it is stored. */
-const KEYS = { sound: 'sound', vibration: 'vibration', ghost: 'ghost-trail', all: 'open-all' } as const;
+const KEYS = { sound: 'sound', vibration: 'vibration', ghost: 'ghost-trail', all: 'open-all', speed: 'show-speed' } as const;
 export type Setting = keyof typeof KEYS;
 type Settings = Record<Setting, boolean> & { toggle: (which: Setting) => void };
 
 const Context = createContext<Settings | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [on, setOn] = useState<Record<Setting, boolean>>({ sound: true, vibration: true, ghost: true, all: false });
+  const [on, setOn] = useState<Record<Setting, boolean>>({ sound: true, vibration: true, ghost: true, all: false, speed: false });
   useEffect(() => {
     for (const name of Object.keys(KEYS) as Setting[]) {
       AsyncStorage.getItem(KEYS[name]).then((saved) => {

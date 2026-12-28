@@ -48,6 +48,9 @@ On 28 December 2026 the player kept the theme and turned down all three new look
 steel balls now. (The code still says `marble`.) They also asked for [chapter 4](10-chapter-4.md) with tricky levels, and for a "wow" on the
 home screen and in the game. What came of that is in [Screens, touch and feel](5-ui-and-feel.md).
 
+The effects made the game lag on the player's phone. Smooth comes first: slow motion, freezing, shaking, zooming and the spotlight are gone,
+and the rest was rebuilt to cost next to nothing ([Tech](6-tech.md)).
+
 ## House rule: nothing without a purpose
 
 The first drawing showed a plank in the tray that level 1 never needed. It was rightly questioned. So:

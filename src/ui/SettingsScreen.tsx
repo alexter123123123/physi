@@ -11,6 +11,7 @@ const ROWS: { which: Setting; name: string; what: string }[] = [
   { which: 'vibration', name: 'Vibration', what: 'Small taps when things touch' },
   { which: 'ghost', name: 'Ghost trail', what: 'Shows the path of your last try' },
   { which: 'all', name: 'Open all levels', what: 'To look around. Your stars stay as they are' },
+  { which: 'speed', name: 'Show speed', what: 'Numbers that help to find out why a game stutters' },
 ];
 
 export function SettingsScreen({ onBack }: { onBack: () => void }) {

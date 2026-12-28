@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { makeMutable, useFrameCallback, withTiming, type SharedValue } from 'react-native-reanimated';
+import { makeMutable, useFrameCallback, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { BLOCK, RATE, type Recorder, type RowLayout } from '../game/recorder';
 import { flapAngle, HOT, rowOf, seesawAngle } from '../game/shapes';
 import { type Level, type Point } from '../game/types';
-import type { Effects } from './effects';
+import { TAIL, type Effects } from './effects';
 import { followView, type Camera } from './useCamera';
 
 export type Loose = { x: SharedValue<number>; y: SharedValue<number>; turn: SharedValue<number> };
@@ -23,21 +23,19 @@ type Deck = {
   wait: number;
   decided: number;
   end: number;
-  /** The rows of the last moment, shown in slow motion. Both are -1 while there is no such moment. */
-  slow: { from: number; to: number };
-  /** How fast time goes now: 1 is real time. */
-  pace: number;
-  /** Rows in which glass breaks. Everything stops there for a blink. */
-  stops: number[];
+  /** Seconds that have passed on the screen but have not been shown yet. */
+  owed: number;
 };
 
-const PACE = 0.27; // of real time, in the last moment
-const BLINK = 0.07; // seconds
-const TAIL = 14; // places behind the ball that are remembered
+/**
+ * A newer iPhone asks for 120 pictures a second. Now and then missing one of those looks worse than a steady 60, so a picture
+ * is only made when at least this many seconds have gone by.
+ */
+const STEADY = 0.012;
 
 const JUMP = 30; // units: nothing moves this far from one row to the next, except through a teleport
 
-/** Buttons and glass hardly ever change, so what shows them is only told when they do. */
+/** Most things stand still most of the time, so what shows them is only told when they move. */
 function change(to: SharedValue<number[]>, next: number[]) {
   'worklet';
   const now = to.value;
@@ -102,30 +100,14 @@ export function putSceneBack(level: Level, scene: Scene) {
   scene.broken.value = rest.broken;
 }
 
-/** The moment that decides a run: the ball drops into the basket, or only just misses it. */
-function lastMoment(run: Recorder) {
-  if (run.result === 'win') {
-    const caught = run.decided - 0.3 * RATE; // a ball counts once it has been inside for so long
-    return { from: caught - 0.17 * RATE, to: caught + 0.09 * RATE };
-  }
-  const { x, y } = run.level.basket;
-  let row = 0;
-  let best = 64;
-  for (let r = 40; r <= run.decided; r++) {
-    const far = Math.hypot(run.at(r, 0) - x, run.at(r, 1) - (y - 44));
-    if (far < best && run.at(r, 1) < y - 26) { best = far; row = r; }
-  }
-  return row ? { from: row - 0.11 * RATE, to: row + 0.11 * RATE } : { from: -1, to: -1 };
-}
-
 type Report = {
   /** Something happened in or before this row. */
   onRow: (run: number, row: number) => void;
   onEnd: (run: number) => void;
 };
 
-/** Plays recorded runs. All moving is done on the UI thread. `calm` leaves out the slow motion. */
-export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'hands'>, fx: Effects, calm: boolean, { onRow, onEnd }: Report) {
+/** Plays recorded runs. All moving is done on the UI thread. */
+export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'hands'>, fx: Effects, { onRow, onEnd }: Report) {
   const deck = useMemo(() => makeMutable<Deck | null>(null), []);
   const { y: view, hands, travel } = camera;
 
@@ -133,24 +115,18 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
     'worklet';
     const d = deck.value;
     if (!d || !d.blocks.length) return;
-    const seconds = Math.min((timeSincePreviousFrame ?? 0) / 1000, 0.05);
+    d.owed += (timeSincePreviousFrame ?? 0) / 1000;
+    if (d.owed < STEADY) return;
+    const seconds = Math.min(d.owed, 0.05);
+    d.owed = 0;
     if (d.wait > 0) {
       d.wait -= seconds;
       return;
     }
-    const { from, to } = d.slow;
-    const inside = from >= 0 && d.clock >= from && d.clock < to;
-    if (inside && fx.finale.value === 0) fx.finale.value = withTiming(1, { duration: 330 });
-    if (from >= 0 && d.clock >= to && d.clock - to < 4 && to < d.decided - 40) fx.finale.value = withTiming(0, { duration: 300 }); // it was a miss
-    d.pace += ((inside ? PACE : 1) - d.pace) * (1 - Math.exp(-seconds / 0.035));
     // Rows that are not worked out yet cannot be shown: time waits for them rather than jumping.
-    d.clock = Math.min(d.clock + seconds * d.pace * RATE, d.blocks.length * BLOCK - 1.001);
+    d.clock = Math.min(d.clock + seconds * RATE, d.blocks.length * BLOCK - 1.001);
     const at = Math.floor(d.clock);
     const t = d.clock - at;
-    if (d.stops.length && d.stops[0] <= at) {
-      d.stops.shift();
-      d.wait = BLINK;
-    }
     const { size, loose, tiles, beads, sunk, turned, pressed, standing, broken } = d.layout;
     const a = d.blocks[Math.floor(at / BLOCK)];
     const b = d.blocks[Math.floor((at + 1) / BLOCK)];
@@ -186,10 +162,10 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
       place(d.loose[n], loose + n * 3);
       d.loose[n].turn.value = mix(loose + n * 3 + 2);
     }
-    if (beads > tiles) scene.tiles.value = list(tiles, beads);
-    if (sunk > beads) scene.beads.value = list(beads, sunk);
-    if (turned > sunk) scene.sunk.value = list(sunk, turned);
-    if (pressed > turned) scene.turned.value = list(turned, pressed);
+    if (beads > tiles) change(scene.tiles, list(tiles, beads));
+    if (sunk > beads) change(scene.beads, list(beads, sunk));
+    if (turned > sunk) change(scene.sunk, list(sunk, turned));
+    if (pressed > turned) change(scene.turned, list(turned, pressed));
     if (standing > pressed) change(scene.pressed, list(pressed, standing));
     if (broken > standing) change(scene.standing, list(standing, broken));
     if (size > broken) change(scene.broken, list(broken, size));
@@ -220,23 +196,19 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
         const blocks = from.blocks.slice(sent);
         const fresh = from.events.slice(marked);
         const marks = fresh.map((e) => e.row);
-        const stops = calm ? [] : fresh.filter((e) => e.event.type === 'smash').map((e) => e.row);
-        const slow = calm || from.decided === Infinity ? { from: -1, to: -1 } : lastMoment(from);
         sent = from.blocks.length;
         marked = from.events.length;
         const decided = from.decided === Infinity ? 1e9 : from.decided;
         const end = decided + (from.result === 'win' ? 0.7 : 0.55) * RATE;
-        scheduleOnUI((n: number, more: Float32Array[], rows: number[], breaks: number[], when: number, stop: number, last: Deck['slow']) => {
+        scheduleOnUI((n: number, more: Float32Array[], rows: number[], when: number, stop: number) => {
           'worklet';
           const d = deck.value;
           if (!d || d.run !== n) return;
           for (const block of more) d.blocks.push(block);
           for (const row of rows) d.marks.push(row);
-          for (const row of breaks) d.stops.push(row);
-          if (last.from > d.clock) d.slow = last;
           d.decided = when;
           d.end = stop;
-        }, run, blocks, marks, stops, decided, end, slow);
+        }, run, blocks, marks, decided, end);
       },
       start(from: Recorder, loose: Loose[], wait: number) {
         run++;
@@ -245,7 +217,7 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
         const parts = loose.map(({ x, y, turn }) => ({ x, y, turn }));
         scheduleOnUI((n: number, layout: RowLayout, moving: Loose[], pause: number) => {
           'worklet';
-          deck.value = { run: n, blocks: [], layout, loose: moving, marks: [], mark: 0, clock: 0, wait: pause, decided: 1e9, end: 1e9, slow: { from: -1, to: -1 }, pace: 1, stops: [] };
+          deck.value = { run: n, blocks: [], layout, loose: moving, marks: [], mark: 0, clock: 0, wait: pause, decided: 1e9, end: 1e9, owed: 0 };
         }, run, from.layout, parts, wait);
         setActive(true);
         this.feed(from);
@@ -261,7 +233,7 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
       },
       isCurrent: (n: number) => n === run,
     };
-  }, [calm, deck, setActive]);
+  }, [deck, setActive]);
 
   useEffect(() => () => player.stop(), [player]);
   return player;

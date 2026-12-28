@@ -1,6 +1,6 @@
 /** Everything in the workshop, drawn in board units around its own centre. */
 import {
-  Circle, DashPathEffect, Group, LinearGradient, Oval, Path, Points, RadialGradient, Rect, RoundedRect, Shadow, Skia, rect, vec,
+  Circle, Group, LinearGradient, Oval, Path, RadialGradient, Rect, RoundedRect, Shadow, Skia, rect, vec,
 } from '@shopify/react-native-skia';
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
@@ -123,6 +123,8 @@ export const Dropper = memo(function Dropper({ x, y, top }: { x: number; y: numb
   );
 });
 
+export const BALL_SEAM = 'M-14.4 0H14.4M0 -14.4V14.4M-9.6 -11.2Q-1.5 0 -9.6 11.2M9.6 -11.2Q1.5 0 9.6 11.2';
+
 type BallProps = Record<'x' | 'y' | 'angle' | 'scale', SharedValue<number>> & {
   /** How flat the ball is, and which way it is pushed. */
   squash?: Record<'amount' | 'angle', SharedValue<number>>;
@@ -146,7 +148,7 @@ export function Ball({ x, y, angle, scale, squash }: BallProps) {
         <RadialGradient c={vec(-4, -6)} r={24} colors={C.basketball} />
       </Circle>
       <Group transform={spin}>
-        <Path path="M-14.4 0H14.4M0 -14.4V14.4M-9.6 -11.2Q-1.5 0 -9.6 11.2M9.6 -11.2Q1.5 0 9.6 11.2" style="stroke" strokeWidth={1.7} color="#4a2208" />
+        <Path path={BALL_SEAM} style="stroke" strokeWidth={1.7} color="#4a2208" />
       </Group>
       <Oval rect={rect(-9, -10, 8, 5)} color="rgba(255,255,255,0.5)" />
     </Group>
@@ -202,8 +204,8 @@ export function Plank() {
   );
 }
 
-const swirls = path('M-19 3Q-10 -3 -4 5T12 14M-15 12Q-8 9 -3 17M-6 -19Q-1 -12 -9 -7M13 -15Q20 -8 18 2');
-const FINGERS = [[2.5, -8.5, 2.9], [11, -5.5, 2.9], [4.6, 2.2, 3.3]] as const;
+export const swirls = path('M-19 3Q-10 -3 -4 5T12 14M-15 12Q-8 9 -3 17M-6 -19Q-1 -12 -9 -7M13 -15Q20 -8 18 2');
+export const FINGERS = [[2.5, -8.5, 2.9], [11, -5.5, 2.9], [4.6, 2.2, 3.3]] as const;
 
 /** Bowling ball around its own centre. The shine stays put while the swirls and finger holes turn. */
 export function Iron({ turn }: { turn: SharedValue<number> }) {
@@ -293,18 +295,6 @@ export function Fan({ spin, fixed = false }: { spin: SharedValue<number>; fixed?
   );
 }
 
-/** The fan's air, one line for each lane. A line ends where something solid stops the air. */
-export function Air({ reach, flow }: { reach: number[]; flow: SharedValue<number> }) {
-  const lines = path(reach.map((r, i) => `M${FAN.depth / 2 + 4} ${FAN.lanes[i]}H${FAN.depth / 2 + Math.max(5, r)}`).join(''));
-  const phase = useDerivedValue(() => -flow.value * 24);
-  return (
-    <Path path={lines} style="stroke" strokeWidth={2} strokeCap="round">
-      <LinearGradient start={vec(FAN.depth / 2, 0)} end={vec(FAN.depth / 2 + FAN.reach, 0)} colors={['rgba(47,111,150,0.8)', 'rgba(47,111,150,0.12)']} />
-      <DashPathEffect intervals={[13, 11]} phase={phase} />
-    </Path>
-  );
-}
-
 export const SeesawStand = ({ x, y }: SeesawSpot) => (
   <Group transform={[{ translateX: x }, { translateY: y }]}>
     <Path path={`M-5 -4H5L20 ${SEESAW.stand}H-20Z`}>
@@ -377,60 +367,6 @@ export function Flap({ x, y, length, turned, index }: FlapSpot & Turning) {
       <Hinge r={9} />
     </Group>
   );
-}
-
-/** All dominoes in one go. `tiles` holds x, y and angle of each, one after the other, and `sizes` its width and height. */
-export function Dominoes({ tiles, sizes }: { tiles: SharedValue<number[]>; sizes: number[] }) {
-  const shape = useDerivedValue(() => {
-    const p = Skia.PathBuilder.Make();
-    const all = tiles.value;
-    for (let i = 0; i < all.length; i += 3) {
-      const c = Math.cos(all[i + 2]);
-      const s = Math.sin(all[i + 2]);
-      const w = sizes[(i / 3) * 2];
-      const h = sizes[(i / 3) * 2 + 1];
-      const at = (x: number, y: number) => [all[i] + x * c - y * s, all[i + 1] + x * s + y * c] as const;
-      const [a, b, d, e] = [at(-w / 2, -h / 2), at(w / 2, -h / 2), at(w / 2, h / 2), at(-w / 2, h / 2)];
-      const [l, r] = [at(-w / 2, 0), at(w / 2, 0)];
-      p.moveTo(a[0], a[1]).lineTo(b[0], b[1]).lineTo(d[0], d[1]).lineTo(e[0], e[1]).close();
-      p.moveTo(l[0], l[1]).lineTo(r[0], r[1]);
-    }
-    return p.detach();
-  });
-  return (
-    <Group>
-      <Group transform={[{ translateX: 2 }, { translateY: 4 }]}><Path path={shape} color="rgba(43,36,19,0.2)" /></Group>
-      <Path path={shape} color="#fbf4e2" />
-      <Path path={shape} style="stroke" strokeWidth={1.6} strokeJoin="round" color="#4a3a28" />
-    </Group>
-  );
-}
-
-/** All small steel balls in one go: five layers of fat dots, so dozens of them cost almost nothing. */
-export function Marbles({ beads }: { beads: SharedValue<number[]> }) {
-  const r = MARBLE_RADIUS;
-  return (
-    <Group>
-      <Dots beads={beads} size={r * 2 + 2} dx={1.5} dy={3} color="rgba(43,36,19,0.22)" />
-      <Dots beads={beads} size={r * 2 + 0.2} color="#262e33" />
-      <Dots beads={beads} size={r * 2 - 2} color="#5d6a72" />
-      <Dots beads={beads} size={r * 1.42} dx={-1.1} dy={-1.3} color="#8f9ca4" />
-      <Dots beads={beads} size={r * 0.86} dx={-2} dy={-2.3} color="#c9d3d8" />
-      <Dots beads={beads} size={3.6} dx={-2.8} dy={-3.2} color="#ffffff" />
-    </Group>
-  );
-}
-
-type DotsProps = { beads: SharedValue<number[]>; size: number; color: string; dx?: number; dy?: number };
-
-function Dots({ beads, size, color, dx = 0, dy = 0 }: DotsProps) {
-  const points = useDerivedValue(() => {
-    const all = beads.value;
-    const out = [];
-    for (let i = 0; i < all.length; i += 3) out.push(vec(all[i] + dx, all[i + 1] + dy));
-    return out;
-  });
-  return <Points points={points} mode="points" style="stroke" strokeWidth={size} strokeCap="round" color={color} />;
 }
 
 const Pulley = ({ x, y }: { x: number; y: number }) => (

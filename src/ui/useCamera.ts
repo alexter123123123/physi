@@ -17,9 +17,9 @@ export function followView(y: SharedValue<number>, travel: number, focus: number
 
 /**
  * The view of a level that is taller than the screen. `y` is how far the board has slid up, in board units:
- * 0 shows the top and `travel` shows the floor. On a level that fits the screen everything here does nothing.
+ * 0 shows the top and `travel` shows the floor. `ready` is when the level can be seen. On a level that fits the screen everything here does nothing.
  */
-export function useCamera(level: Level, intro: boolean) {
+export function useCamera(level: Level, intro: boolean, ready: boolean) {
   const still = useReducedMotion();
   const camera = useMemo(() => {
     const travel = levelHeight(level) - BOARD.height;
@@ -40,7 +40,7 @@ export function useCamera(level: Level, intro: boolean) {
         if (!travel || calm) return;
         opening = true;
         here = null;
-        y.value = withSequence(withTiming(travel, { duration: 700 }), withTiming(0, { duration: 2200, easing: Easing.inOut(Easing.cubic) }));
+        y.value = withSequence(withTiming(travel, { duration: 1100 }), withTiming(0, { duration: 2200, easing: Easing.inOut(Easing.cubic) }));
       },
       /** A touch during the opening hurries it along instead of cutting it. */
       hurry() {
@@ -80,11 +80,12 @@ export function useCamera(level: Level, intro: boolean) {
   }, [level]);
 
   useEffect(() => {
+    if (!ready) return;
     camera.open(still || !intro);
     return () => cancelAnimation(camera.y);
     // Only when a level opens, never on a retry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [camera]);
+  }, [camera, ready]);
 
   return camera;
 }

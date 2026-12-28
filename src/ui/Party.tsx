@@ -2,7 +2,7 @@ import { Atlas, Canvas, useImage, useRectBuffer, useRSXformBuffer } from '@shopi
 import { memo, useEffect, useMemo, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
-  cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSpring, withTiming,
+  cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming,
 } from 'react-native-reanimated';
 
 import type { Level } from '../game/types';
@@ -99,18 +99,15 @@ function Rays({ on }: { on: boolean }) {
   const { width } = useWindowDimensions();
   const size = Math.min(1100, width * 2.1);
   const grow = useSharedValue(0);
-  const turn = useSharedValue(0);
   useEffect(() => {
     if (!on) return;
     grow.value = withDelay(FIRST_STAR + 2 * STAR_GAP + 120, withSpring(1, { mass: 1, damping: 13, stiffness: 120 }));
-    turn.value = withRepeat(withTiming(360, { duration: 26000, easing: Easing.linear }), -1);
     return () => {
       cancelAnimation(grow);
-      cancelAnimation(turn);
-      grow.value = turn.value = 0;
+      grow.value = 0;
     };
-  }, [grow, on, turn]);
-  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, grow.value), transform: [{ rotate: `${turn.value}deg` }, { scale: grow.value }] }));
+  }, [grow, on]);
+  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, grow.value), transform: [{ rotate: `${(1 - grow.value) * -40}deg` }, { scale: grow.value }] }));
   return (
     <View style={styles.middle} pointerEvents="none">
       <Animated.Image source={RAYS} style={[{ width: size, height: size }, style]} fadeDuration={0} />

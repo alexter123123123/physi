@@ -1,11 +1,11 @@
 import {
   Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Rect, RoundedRect, Skia, vec,
 } from '@shopify/react-native-skia';
-import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  cancelAnimation, Easing, FadeIn, FadeInUp, FadeOut, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
+  cancelAnimation, Easing, FadeInUp, FadeOut, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,15 +13,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { airLanes, BELT, canTurn, comesLoose, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import {
-  Air, Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, Trampoline, trampolineOutline,
+  Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, Trampoline, trampolineOutline,
 } from './art';
 import { Backdrop, Machine } from './Board';
-import { BoardStar, Burst, Comet, FlyingStar, HeaderStar, Iris, Puffs, SkyMarker, Spotlight, useStage, WinRays } from './effects';
+import { Air } from './crowds';
+import { BoardStar, Comet, FlyingStar, HeaderStar, Iris, Puffs, SkyMarker } from './effects';
 import { Belt, Ring, RingFlash } from './gadgets';
 import { useFeedback } from './feedback';
 import { HintSpot, Lamp, useHint } from './hint';
 import { HEADER, layoutFor, type Layout } from './layout';
 import { Party } from './Party';
+import { useSheet } from './sheet';
+import type { Sheet } from './sprites';
 import { C, FONT } from './theme';
 import { useSettings } from './settings';
 import { useCamera } from './useCamera';
@@ -56,7 +59,30 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
   );
 
   const feedback = useFeedback();
-  const camera = useCamera(level, !done);
+  // Everything heavy happens in the dark before the level opens: the backdrop is drawn, then the party is built.
+  const [drawn, setDrawn] = useState(false);
+  const [ready, setReady] = useState(false);
+  const onDrawn = useCallback(() => setDrawn(true), []);
+  useEffect(() => {
+    if (!drawn) {
+      const later = setTimeout(() => setDrawn(true), 1500);
+      return () => clearTimeout(later);
+    }
+    // It opens once the phone has nothing left to do, which is a few pictures in a row without a delay.
+    const from = performance.now();
+    let before = from;
+    let calm = 0;
+    let frame = requestAnimationFrame(function look() {
+      const now = performance.now();
+      calm = now - before < 30 ? calm + 1 : 0;
+      before = now;
+      if (calm >= 4 || now - from > 800) setReady(true);
+      else frame = requestAnimationFrame(look);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [drawn]);
+  const sheet = useSheet();
+  const camera = useCamera(level, !done, ready);
   const tall = camera.travel > 0;
   const run = useRun(level, camera, feedback);
   const { phase, reset } = run;
@@ -83,12 +109,9 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
   const free = phase === 'edit' && !held;
   useEffect(() => prepare(free ? placed : null), [free, placed, prepare]);
 
-  // The party is built while nothing else is going on, so it can start the moment it is needed.
-  const [partyReady, setPartyReady] = useState(false);
-  useEffect(() => {
-    const later = setTimeout(() => startTransition(() => setPartyReady(true)), 700);
-    return () => clearTimeout(later);
-  }, []);
+  const words = useSharedValue(0);
+  useEffect(() => { if (ready) words.value = withDelay(560, withTiming(1, { duration: 200 })); }, [ready, words]);
+  const wordsIn = useAnimatedStyle(() => ({ opacity: words.value }));
 
   useEffect(() => {
     if (won) onWon(level.id, got);
@@ -120,13 +143,14 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
   const starAt = (i: number) => BOARD.width - 84 + i * 30;
   const px = (x: number, y: number) => ({ left: L.originX + x * L.scale, top: L.originY + y * L.scale });
 
-  const stage = useStage(camera.y, run.fx, level.basket);
+  const cameraY = camera.y;
+  const stage = useDerivedValue(() => [{ translateY: -cameraY.value }]);
   const basketY = level.basket.y;
   const marker = useDerivedValue(() => withTiming(basketHidden(basketY, camera.y.value) ? 1 : 0, { duration: 180 }) as number);
 
   const sprite = (t: ToolState, on: boolean, fixed: boolean) => (
     <ToolSprite
-      key={t.id} tool={t} sag={run.sag} flow={flow} flash={run.flash} reach={reaches.tools[t.id]}
+      key={t.id} sheet={sheet} tool={t} sag={run.sag} flow={flow} flash={run.flash} reach={reaches.tools[t.id]}
       nail={phase === 'edit' && (on || held?.id === t.id)} view={fixed ? camera.y : undefined}
     />
   );
@@ -140,21 +164,20 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
           <Canvas style={styles.fill}>
             <Group transform={[{ translateX: L.originX }, { translateY: L.originY }, { scale: L.scale }]}>
               <Group transform={stage}>
-              <Backdrop level={level} area={area} scale={L.scale} claw={L.headerY + 24} />
-              <WinRays at={level.basket} progress={run.burst} />
+              <Backdrop level={level} area={area} scale={L.scale} claw={L.headerY + 24} onReady={onDrawn} />
               {ghostOn && run.trail && phase !== 'run' && <Trail dots={run.trail} />}
               {level.fans?.map((f, i) => (
                 <Group key={i} transform={[{ translateX: f.x }, { translateY: f.y }, { rotate: rad(f.angle) }]}>
-                  <Air reach={reaches.scene[i]} flow={flow} />
+                  <Air sheet={sheet} reach={reaches.scene[i]} flow={flow} />
                   <Fan spin={flow} fixed />
                 </Group>
               ))}
-              <Machine level={level} scene={run.scene} flow={flow} flash={run.flash} />
+              <Machine level={level} scene={run.scene} sheet={sheet} flow={flow} flash={run.flash} />
               {phase !== 'edit' && placed.map((p) => comesLoose(p.kind) && (
                 <Group key={p.id} transform={[{ translateX: p.x }, { translateY: p.y }]}>{p.kind === 'iron' ? <Nail /> : <Peg />}</Group>
               ))}
               {level.stars.map((s, i) => <BoardStar key={i} {...s} taken={run.taken[i]} />)}
-              <Comet fx={run.fx} ball={run.scene.ball} />
+              <Comet sheet={sheet} fx={run.fx} />
               <Ball {...run.scene.ball} squash={run.fx.squash} />
               <BasketFront {...level.basket} sag={run.dip} />
               {phase === 'edit' && level.solution.slice(0, hint.shown).map((p, i) => <HintSpot key={i} spot={p} kind={level.tools[i].kind} />)}
@@ -168,8 +191,7 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
                   </Group>
                 );
               })}
-              <Puffs fx={run.fx} />
-              <Burst at={level.basket} progress={run.burst} />
+              <Puffs sheet={sheet} fx={run.fx} basket={level.basket} burst={run.burst} />
               {run.stop && <StopMark at={run.stop} progress={run.mark} />}
               </Group>
               <Bench L={L} />
@@ -185,15 +207,14 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
               <PlayButton L={L} icon={phase} pressed={pressed} nudge={!!demo && phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
               {run.trail && !won && <GhostIcon {...L.ghost} on={ghostOn} />}
               {phase === 'run' && <SkyMarker ball={run.scene.ball} sky={tall ? L.sky : L.top} cameraY={camera.y} />}
-              <Spotlight L={L} cameraY={camera.y} finale={run.fx.finale} basket={level.basket} />
               {level.stars.map((s, i) => <FlyingStar key={i} {...s} taken={run.taken[i]} to={{ x: starAt(i), y: L.headerY }} cameraY={camera.y} />)}
-              <Iris L={L} at={first} />
+              <Iris L={L} at={first} ready={ready} />
             </Group>
           </Canvas>
         </View>
       </GestureDetector>
 
-      <Animated.View entering={FadeIn.delay(620).duration(200)} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, wordsIn]}>
       <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: 4, right: hint.offered ? 168 : 130 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Levels" onPress={onMenu} style={styles.menu}>
           {[0, 1, 2, 3].map((i) => <View key={i} style={styles.square} />)}
@@ -262,7 +283,7 @@ export function GameScreen({ level, done, onWon, onMenu, onNext }: Props) {
         onPress={onPlay}
         style={[styles.play, px(L.play.x - 46, L.play.y - 46), { width: 92 * L.scale, height: 92 * L.scale }]}
       />
-      {(partyReady || won) && <Party open={won} level={level} got={got} feedback={feedback} onNext={onNext} onAgain={run.reset} onMenu={onMenu} />}
+      {(drawn || won) && <Party open={won} level={level} got={got} feedback={feedback} onNext={onNext} onAgain={run.reset} onMenu={onMenu} />}
     </View>
   );
 }
@@ -343,10 +364,10 @@ function useFlow(on: boolean) {
 
 const LOOSE_BELT = { x: 0, y: 0, width: BELT.tool };
 
-type SpriteProps = { tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; reach?: number[]; nail: boolean; view?: SharedValue<number> };
+type SpriteProps = { sheet: Sheet; tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; reach?: number[]; nail: boolean; view?: SharedValue<number> };
 
 /** `view` is given for a tool drawn above the bench, which does not slide with the board: in the tray or in the hand. */
-function ToolSprite({ tool, sag, flow, flash, reach, nail, view }: SpriteProps) {
+function ToolSprite({ sheet, tool, sag, flow, flash, reach, nail, view }: SpriteProps) {
   const { kind } = tool;
   const loose = comesLoose(kind);
   const transform = useDerivedValue(() => [
@@ -359,14 +380,14 @@ function ToolSprite({ tool, sag, flow, flash, reach, nail, view }: SpriteProps) 
     <Group transform={transform}>
       {kind === 'trampoline' && <Trampoline sag={sag} />}
       {kind === 'plank' && <Plank />}
-      {kind === 'belt' && <Belt spot={LOOSE_BELT} flow={flow} />}
+      {kind === 'belt' && <Belt sheet={sheet} spot={LOOSE_BELT} flow={flow} />}
       {kind === 'ring' && <Ring />}
       {kind === 'ring' && <RingFlash flash={flash} />}
       {kind === 'iron' && nail && <Nail />}
       {kind === 'iron' && <Iron turn={tool.turn} />}
       {kind === 'balloon' && nail && <Peg />}
       {kind === 'balloon' && <Balloon />}
-      {kind === 'fan' && reach && <Air reach={reach} flow={flow} />}
+      {kind === 'fan' && reach && <Air sheet={sheet} reach={reach} flow={flow} />}
       {kind === 'fan' && <Fan spin={flow} />}
       <Path path={OUTLINES[kind]} color="#c8432b" opacity={useDerivedValue(() => tool.blocked.value * 0.7)} />
     </Group>
@@ -517,7 +538,7 @@ function GhostIcon({ x, y, on }: Point & { on: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: C.sheet },
+  fill: { flex: 1, backgroundColor: C.dark },
   header: { position: 'absolute', height: 52, justifyContent: 'center' },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
   title: { fontFamily: FONT, fontSize: 22, color: C.ink, flexShrink: 1 },

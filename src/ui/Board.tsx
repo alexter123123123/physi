@@ -1,5 +1,5 @@
 import { Group, Image, Path, Rect, Skia, useTexture } from '@shopify/react-native-skia';
-import { memo, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { PixelRatio } from 'react-native';
 import { useAnimatedReaction, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -7,9 +7,11 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { MARBLE_RADIUS, rowOf } from '../game/shapes';
 import type { Level } from '../game/types';
 import {
-  Balloon, BasketBack, BucketFront, Dominoes, Dropper, Flap, HoistBack, Iron, Lever, Marbles, Nail, Peg, Seesaw, SeesawStand, Shelf, SteelBall,
+  Balloon, BasketBack, BucketFront, Dropper, Flap, HoistBack, Iron, Lever, Nail, Peg, Seesaw, SeesawStand, Shelf, SteelBall,
 } from './art';
+import { Dominoes, Marbles } from './crowds';
 import { Belt, Button, Door, LiveWire, Pane, Ring, RingFlash, Wiring } from './gadgets';
+import type { Sheet as Sprites } from './sprites';
 import { C } from './theme';
 import type { Scene } from './usePlayer';
 
@@ -19,9 +21,9 @@ const LARGEST = 8000; // pixels: more than this does not fit in one picture on a
 
 /**
  * Draws something that never changes once, into a picture. After that a whole board costs as much as one image.
- * Until the picture is there, the real thing is shown.
+ * Nothing is shown until the picture is there: drawing the real thing first would do all the heavy work twice.
  */
-function Baked({ area, scale, id, children }: { area: Area; scale: number; id: string; children: ReactElement }) {
+function Baked({ area, scale, id, onReady, children }: { area: Area; scale: number; id: string; onReady?: () => void; children: ReactElement }) {
   const { left, top, right, bottom } = area;
   const w = right - left;
   const h = bottom - top;
@@ -33,14 +35,15 @@ function Baked({ area, scale, id, children }: { area: Area; scale: number; id: s
   );
   const [ready, setReady] = useState(false);
   useAnimatedReaction(() => picture.value !== null, (is, was) => { if (is && !was) scheduleOnRN(setReady, true); });
-  if (!ready) return children;
+  useEffect(() => { if (ready) onReady?.(); }, [onReady, ready]);
+  if (!ready) return null;
   return <Image image={picture} x={left} y={top} width={w} height={h} fit="fill" />;
 }
 
 /** Everything in a level that stands still, behind everything that moves. `claw` is how high the claw's rod starts. */
-export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper = true }: { level: Level; area: Area; scale: number; claw: number; paper?: boolean }) {
+export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper = true, onReady }: { level: Level; area: Area; scale: number; claw: number; paper?: boolean; onReady?: () => void }) {
   return (
-    <Baked area={area} scale={scale} id={level.name}>
+    <Baked area={area} scale={scale} id={level.name} onReady={onReady}>
       <Group>
         {paper && <Sheet {...area} />}
         {!level.resting && <Dropper x={level.ball.x} y={level.ball.y} top={claw} />}
@@ -58,15 +61,15 @@ export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper
   );
 });
 
-type MachineProps = { level: Level; scene: Scene; /** Turns the belts. */ flow?: SharedValue<number>; /** Lights the teleports. */ flash?: SharedValue<number> };
+type MachineProps = { level: Level; scene: Scene; sheet: Sprites; /** Turns the belts. */ flow?: SharedValue<number>; /** Lights the teleports. */ flash?: SharedValue<number> };
 
 /** The parts of the scene that can move, except the ball. */
-export const Machine = memo(function Machine({ level, scene, flow, flash }: MachineProps) {
-  const sizes = useMemo(() => (level.dominoes ?? []).flatMap((d) => rowOf(d).flatMap((t) => [t.width, t.height])), [level]);
+export const Machine = memo(function Machine({ level, scene, sheet, flow, flash }: MachineProps) {
+  const heights = useMemo(() => (level.dominoes ?? []).flatMap((d) => rowOf(d).map((t) => t.height)), [level]);
   return (
     <>
       {level.buttons?.map((_, i) => <LiveWire key={i} level={level} index={i} pressed={scene.pressed} />)}
-      {flow && level.belts?.map((b, i) => <Belt key={i} spot={b} flow={flow} pressed={scene.pressed} />)}
+      {flow && level.belts?.map((b, i) => <Belt key={i} sheet={sheet} spot={b} flow={flow} pressed={scene.pressed} />)}
       {level.buttons?.map((b, i) => <Button key={i} level={level} spot={b} index={i} pressed={scene.pressed} />)}
       {level.doors?.map((d, i) => <Door key={i} spot={d} index={i} standing={scene.standing} />)}
       {level.panes?.map((p, i) => <Pane key={i} spot={p} index={i} broken={scene.broken} />)}
@@ -75,10 +78,10 @@ export const Machine = memo(function Machine({ level, scene, flow, flash }: Mach
       {level.hoists?.map((h, i) => <HoistBack key={i} hoist={h} sunk={scene.sunk} index={i} />)}
       {level.levers?.map((l, i) => <Lever key={i} {...l} turned={scene.turned} index={i} />)}
       {level.flaps?.map((f, i) => <Flap key={i} {...f} turned={scene.turned} index={(level.levers?.length ?? 0) + i} />)}
-      {level.dominoes && <Dominoes tiles={scene.tiles} sizes={sizes} />}
+      {level.dominoes && <Dominoes sheet={sheet} tiles={scene.tiles} heights={heights} />}
       {scene.irons.map((iron, i) => <ScenePart key={i} {...iron}>{level.irons![i].small ? <SteelBall /> : <Iron turn={iron.turn} />}</ScenePart>)}
       {scene.balloons.map((b, i) => <ScenePart key={i} {...b}><Balloon /></ScenePart>)}
-      {level.marbles && <Marbles beads={scene.beads} />}
+      {level.marbles && <Marbles sheet={sheet} beads={scene.beads} count={level.marbles.length} />}
       {level.hoists?.map((h, i) => <BucketFront key={i} hoist={h} sunk={scene.sunk} index={i} />)}
     </>
   );

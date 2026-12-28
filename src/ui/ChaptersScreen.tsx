@@ -1,6 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CHAPTERS, type Chapter } from '../levels';
@@ -27,9 +26,7 @@ export function ChaptersScreen({ best, onOpen, onBack }: Props) {
       <StatusBar style="dark" />
       <TopBar title="Chapters" onBack={onBack} />
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: bottom + EDGE }]}>
-        {CHAPTERS.map((c, i) => (
-          <Animated.View key={c.number} entering={FadeInDown.delay(i * 70).duration(280)}><Card chapter={c} best={best} width={card} onOpen={onOpen} /></Animated.View>
-        ))}
+        {CHAPTERS.map((c) => <Card key={c.number} chapter={c} best={best} width={card} onOpen={onOpen} />)}
       </ScrollView>
     </View>
   );

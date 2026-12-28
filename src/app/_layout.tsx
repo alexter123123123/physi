@@ -5,7 +5,9 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { FeedbackProvider } from '../ui/feedback';
-import { SettingsProvider } from '../ui/settings';
+import { SettingsProvider, useSettings } from '../ui/settings';
+import { SheetProvider } from '../ui/sheet';
+import { Speed } from '../ui/Speed';
 import { C } from '../ui/theme';
 import { ProgressContext, useSavedProgress } from '../ui/useProgress';
 
@@ -18,10 +20,13 @@ export default function Layout() {
       <ProgressContext value={saved}>
         <SettingsProvider>
           <FeedbackProvider>
-            <Stack screenOptions={{ headerShown: false, contentStyle: styles.root }}>
-              {/* A swipe from the edge would leave the level while a tool is being dragged there. */}
-              <Stack.Screen name="level/[number]" options={{ gestureEnabled: false, animation: 'fade' }} />
-            </Stack>
+            <SheetProvider>
+              <Stack screenOptions={{ headerShown: false, contentStyle: styles.root }}>
+                {/* A swipe from the edge would leave the level while a tool is being dragged there. */}
+                <Stack.Screen name="level/[number]" options={{ gestureEnabled: false, animation: 'fade', contentStyle: styles.dark }} />
+              </Stack>
+              <SpeedIfWanted />
+            </SheetProvider>
           </FeedbackProvider>
         </SettingsProvider>
       </ProgressContext>
@@ -29,4 +34,6 @@ export default function Layout() {
   );
 }
 
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: C.sheet } });
+const SpeedIfWanted = () => useSettings().speed && <Speed />;
+
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: C.sheet }, dark: { flex: 1, backgroundColor: C.dark } });

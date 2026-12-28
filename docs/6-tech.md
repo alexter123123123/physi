@@ -20,13 +20,25 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 - **Never blend across a teleport.** `usePlayer` blends two rows, and halfway through a teleport there is no ball. When something moves
   more than 30 units from one row to the next, the new place is shown at once.
 - **Draw still things once.** `Backdrop` turns paper, shelves and hooks into one picture. Only `Machine` is drawn again in each frame.
+- **Stamp, do not draw.** Everything that comes in numbers or changes shape in every frame (dominoes, marbles, belts, air, fire, dust,
+  the letters and balls at home) is drawn once, at the start, onto one sheet: `src/ui/sheet.tsx`. `Sprites` then only places copies.
+  New paths in every frame made an iPhone stutter.
+- **Things at rest cost nothing.** `usePlayer` tells a drawing only about parts that moved. Every shared value that changes runs all the
+  functions that depend on it, on the thread that draws.
+- **A steady 60 pictures a second.** Newer iPhones ask for 120. Missing one now and then looks worse than an even 60, so `usePlayer`
+  leaves out every other one.
+- **Time never slows down or stops.** Slow motion, a freeze when glass breaks, a shaking board and a zoom were all tried for a day. On a
+  phone they looked like lag.
+- **Heavy work happens in the dark.** A level opens behind a dark cover. The backdrop and the party are made first, and the circle opens
+  when the phone has been quiet for a few frames.
+- **Sound stays switched on.** `keepAudioSessionActive` in `src/ui/feedback.ts`: without it the iPhone's audio goes off after every sound
+  and on again for the next. Vibration is limited, because it is started on the thread that draws.
+- **Settings has "Show speed"**: pictures a second, the longest wait for one, and how long the game's logic was busy, on a real phone.
 - **No blur in anything that moves.** A blurred shadow is the most expensive thing here. Moving parts use `RoundShade` and `BarShade`.
-- **Build the party before it is needed.** It is made just after a level opens and kept hidden. All confetti is one `Atlas`.
-- **Effects follow the clock of the run**, not real time, so dust and sparks slow down together with the ball. They live in
-  `src/ui/effects.tsx`: a few paths each, no blur, no extra picture. `usePlayer` fills in where the ball was and how hot it is.
-- **Slow motion needs a finished recording.** The end is known in advance, so `lastMoment` can say when to slow down.
-- **The home screen is the one thing that is not recorded**, because the player takes part. `src/game/toy.ts` is a small world of about
-  15 bodies that runs on the JavaScript side, and only while the page is shown.
+- **Build the party before it is needed.** It is made while a level is still dark and kept hidden. All confetti is one `Atlas`.
+- **Effects follow the clock of the run.** They live in `src/ui/effects.tsx`. `usePlayer` fills in where the ball was and how hot it is.
+- **At home, only the machine is recorded.** What the player throws cannot be. `src/game/toy.ts` is a tiny physics of its own, round things
+  and boards only, small enough for the thread that draws. It runs only while the page is shown.
 - **Star and phase changes must not redraw the screen** through React. They are shared values.
 - **Menus use plain images.** Each `Canvas` costs memory, so a page has one at most.
 - **Phones round a little differently**, and marbles make small differences grow. Each marble level has a test that nudges them.

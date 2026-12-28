@@ -13,7 +13,7 @@ import type { ToolState } from './useTools';
 export type Phase = 'edit' | 'run' | 'won';
 
 const DOT_EVERY = RATE / 24; // rows between trail dots, so wider gaps mean a faster ball
-const TICK_GAP = 45; // milliseconds between the small sounds of dominoes and marbles
+const TICK_GAP = 90; // milliseconds between the small sounds of dominoes and marbles
 
 /** Milliseconds a frame spent on working out a run: while the player looks at the board, and while the run is shown. */
 const BUDGET = { waiting: 5, running: 9 };
@@ -73,14 +73,12 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
       feedback.smash();
       const pane = level.panes![e.index];
       show.puff('glass', { ...pane, nx: 0, ny: -1 }, 1.25, born);
-      show.shake(6);
     } else if (e.type === 'tick') {
       if (e.speed < 0.35 || now - heard.current.tick < TICK_GAP) return;
       heard.current.tick = now;
       feedback.tick(Math.min(0.6, e.speed / 4));
     } else if (e.type === 'clank' || e.surface === 'iron') {
       if (e.speed > 1) show.puff('spark', e.hit, Math.min(1.3, 0.5 + e.speed / 8), born);
-      if (e.speed > 2.6) show.shake(Math.min(5, e.speed));
       if (e.speed > 0.4) feedback.clank(Math.min(0.8, e.speed / 5));
     } else if (e.surface === 'mat') {
       sag.value = withSequence(
@@ -96,7 +94,6 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
       feedback.knock(Math.min(0.7, e.speed / 6));
       show.squash(e.hit, e.speed * 0.8);
       if (e.speed > 1.2) show.puff('dust', e.hit, Math.min(1.25, 0.35 + e.speed / 6), born);
-      if (e.speed > 6) show.shake(3);
     }
   }, [burst, camera, chain, dip, feedback, flash, level, sag, show, taken]);
 
@@ -111,7 +108,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback) {
     }
   }, [onEvent]);
   const onEnd = useCallback((run: number) => { if (current.current(run)) ended.current(); }, []);
-  const player = usePlayer(scene, camera, fx, show.still, useMemo(() => ({ onRow, onEnd }), [onEnd, onRow]));
+  const player = usePlayer(scene, camera, fx, useMemo(() => ({ onRow, onEnd }), [onEnd, onRow]));
 
   /** Works on the current setup a little in every frame, until it is finished. */
   const workOn = useCallback(() => {

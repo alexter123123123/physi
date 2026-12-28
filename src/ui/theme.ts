@@ -2,6 +2,7 @@ export const C = {
   sheet: '#e9e4d4',
   gridMinor: 'rgba(111,147,168,0.28)',
   gridMajor: 'rgba(77,122,148,0.38)',
+  dark: '#2b1b0e',
   ink: '#17324a',
   cream: '#f3e3c4',
   walnut: ['#8a5a3a', '#6b4128', '#43261a'],

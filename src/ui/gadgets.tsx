@@ -6,6 +6,8 @@ import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import { BELT, BUTTON, GLASS_THICKNESS, RING, SHELF_THICKNESS } from '../game/shapes';
 import type { Belt as BeltSpot, Button as ButtonSpot, Door as DoorSpot, Level, Point, Wood } from '../game/types';
 import { BarShade, Metal, path } from './art';
+import { Ridges } from './crowds';
+import type { Sheet } from './sprites';
 import { C } from './theme';
 
 const rad = (deg = 0) => (deg * Math.PI) / 180;
@@ -100,30 +102,24 @@ export function Door({ spot, index, standing }: { spot: DoorSpot; index: number;
   );
 }
 
-const RIDGES = 4; // passes of a ridge in one round of `flow`, which makes the belt look as fast as it is
 const ARROWS = 'M-4 -5L3 0L-4 5';
 
 /** A belt that never stops. `flow` goes from 0 to 1 over and over. `turned` says how far its button is down. */
-export function Belt({ spot, flow, pressed }: { spot: BeltSpot; flow: SharedValue<number>; pressed?: Many }) {
+export function Belt({ sheet, spot, flow, pressed }: { sheet: Sheet; spot: BeltSpot; flow: SharedValue<number>; pressed?: Many }) {
   const { width: w, left = false, button } = spot;
   const h = BELT.thickness;
-  const r = h / 2 - 2;
-  const { round, gap, arrows } = useMemo(() => {
-    const x = w / 2 - h / 2;
-    const around = path(`M${-x} ${-r}H${x}A${r} ${r} 0 0 1 ${x} ${r}H${-x}A${r} ${r} 0 0 1 ${-x} ${-r}Z`);
-    const length = 4 * x + 2 * Math.PI * r;
+  const arrows = useMemo(() => {
     const n = Math.max(2, Math.floor((w - 70) / 34));
-    return { round: around, gap: length / Math.round(length / 23), arrows: Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * 30) };
-  }, [h, r, w]);
-  const way = useDerivedValue(() => ((button !== undefined && pressed && pressed.value[button] > 0.5) === left ? 1 : -1));
-  const phase = useDerivedValue(() => -way.value * flow.value * RIDGES * gap);
+    return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * 30);
+  }, [w]);
+  const way = useDerivedValue<number>(() => ((button !== undefined && pressed && pressed.value[button] > 0.5) === left ? 1 : -1));
   const face = useDerivedValue(() => [{ scaleX: way.value }]);
   return (
     <Group transform={at(spot)}>
       <BarShade x={-w / 2} y={-h / 2} w={w} h={h} r={h / 2} />
       <RoundedRect x={-w / 2} y={-h / 2} width={w} height={h} r={h / 2} color="#2f2927" />
       <RoundedRect x={-w / 2 + 5} y={-h / 2 + 5} width={w - 10} height={h - 10} r={h / 2 - 5} color="#6a5b53" />
-      <Path path={round} style="stroke" strokeWidth={4} color="#a3958a"><DashPathEffect intervals={[4, gap - 4]} phase={phase} /></Path>
+      <Ridges sheet={sheet} width={w} flow={flow} way={way} />
       {[-1, 1].map((k) => (
         <Group key={k} transform={[{ translateX: k * (w / 2 - h / 2) }]}>
           <Circle r={6.5}><LinearGradient start={vec(0, -7)} end={vec(0, 7)} colors={C.forged} /></Circle>
