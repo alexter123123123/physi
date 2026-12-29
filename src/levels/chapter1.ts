@@ -1,23 +1,9 @@
-import { SHELF_THICKNESS, seat } from '../game/shapes';
-import type { LevelPlan, Seesaw, Wood } from '../game/types';
-
-/** A sloping plank whose top ends level with a shelf at height `top`. */
-function slope(x0: number, x1: number, top: number, drop: number): Wood {
-  const run = x1 - x0;
-  return {
-    x: (x0 + x1) / 2,
-    y: Math.round(top - drop / 2 + SHELF_THICKNESS / 2),
-    width: Math.round(Math.hypot(run, drop)) + 6,
-    angle: Math.round((Math.atan2(drop, run) * 180) / Math.PI),
-  };
-}
-
-const relay: Seesaw = { x: 110, y: 470, side: 'left' };
+import type { LevelPlan } from '../game/types';
 
 /**
- * Chapter 1: the first machines. Each one looks bigger than it is: one good move sets it off.
- * Every level has its own `idea`: something no earlier level showed. "The same, but further" does not count.
- * See docs/7-chapter-1.md for how these were chosen.
+ * Chapter 1: first machines. Each one looks bigger than it is: one good move sets it off.
+ * New here: the trampoline, the plank, the button with its board, wind, glass, buckets that lift gates.
+ * How hard each level is meant to be, and why they stand in this order: docs/14-difficulty.md.
  */
 export const chapter1: readonly LevelPlan[] = [
   {
@@ -25,7 +11,7 @@ export const chapter1: readonly LevelPlan[] = [
     name: 'Wake-Up Call',
     clue: 'The bowling ball does all the work. Where does it have to land?',
     idea: 'One good bounce into the first bucket sets everything off.',
-    ball: { x: 246, y: 327 },
+    ball: { x: 243, y: 322.6 },
     resting: true,
     basket: { x: 190, y: 490 },
     irons: [{ x: 45, y: 50 }],
@@ -52,6 +38,62 @@ export const chapter1: readonly LevelPlan[] = [
     demo: { x: 60, y: 420, angle: -20 },
     solution: [{ x: 40, y: 280, angle: 15 }],
     bait: [{ x: 40, y: 300, angle: 0 }],
+  },
+  {
+    id: 25,
+    name: 'Doorbell',
+    idea: 'A button opens a door somewhere else.',
+    ball: { x: 110, y: 50 },
+    basket: { x: 330, y: 490 },
+    buttons: [{ x: 386, y: 260, angle: -90 }],
+    doors: [{ x: 327, y: 430, width: 114, button: 0, color: 'red' }],
+    wood: [{ x: 330, y: 532, width: 104 }, { x: 264, y: 395, width: 12, height: 90 }],
+    stars: [{ x: 148, y: 225 }, { x: 333, y: 211 }, { x: 343, y: 381 }],
+    tools: [{ kind: 'trampoline' }],
+    solution: [{ x: 130, y: 290, angle: 25 }],
+    bait: [{ x: 110, y: 350, angle: 20 }],
+  },
+  {
+    id: 54,
+    name: 'Deep End',
+    clue: 'Look at what the ball is lying on, and where the pipe goes.',
+    idea: 'A gate that shoots up can shoot the ball up with it.',
+    ball: { x: 250, y: 380 },
+    resting: true,
+    basket: { x: 335, y: 490 },
+    irons: [{ x: 40, y: 40 }],
+    hoists: [{ bucket: { x: 140, y: 270 }, gate: { x: 250, y: 439 }, travel: 215, pump: 536 }],
+    wood: [
+      { x: 335, y: 532, width: 104 },
+      { x: 228, y: 305, width: 12, height: 390 },
+      { x: 272, y: 365, width: 12, height: 270 },
+      { x: 203, y: 211, width: 80, height: 12, angle: 118 },
+      { x: 384, y: 280, width: 12, height: 320 },
+    ],
+    stars: [{ x: 250, y: 200 }, { x: 356, y: 310 }, { x: 342, y: 132 }],
+    tools: [{ kind: 'trampoline' }, { kind: 'plank' }],
+    solution: [{ x: 40, y: 210, angle: 15 }, { x: 230, y: 30, angle: -50 }],
+    bait: [{ x: 40, y: 220, angle: 20 }, { x: 250, y: 60, angle: 30 }],
+  },
+  {
+    id: 36,
+    name: 'No Entry',
+    idea: 'A board cannot appear where something already lies.',
+    ball: { x: 40, y: 130 },
+    basket: { x: 310, y: 490 },
+    buttons: [{ x: 218, y: 308, angle: 20 }],
+    doors: [{ x: 246, y: 424, width: 232, height: 12, button: 0, color: 'green' }],
+    wood: [
+      { x: 310, y: 532, width: 104 },
+      { x: 62, y: 185, width: 123, height: 12, angle: 19 },
+      { x: 135, y: 452, width: 70 },
+      { x: 106, y: 422, width: 12, height: 44 },
+      { x: 214, y: 318, width: 70, height: 12, angle: 20 },
+    ],
+    stars: [{ x: 200, y: 274 }, { x: 296, y: 369 }, { x: 318, y: 437 }],
+    tools: [{ kind: 'iron' }],
+    solution: [{ x: 150, y: 360, angle: 0 }],
+    bait: [{ x: 300, y: 300, angle: 0 }],
   },
   {
     id: 47,
@@ -85,27 +127,7 @@ export const chapter1: readonly LevelPlan[] = [
     fans: [{ x: 130, y: 170, angle: 0 }],
     stars: [{ x: 290, y: 170 }, { x: 290, y: 300 }, { x: 200, y: 300 }],
     tools: [{ kind: 'plank' }, { kind: 'trampoline' }],
-    solution: [{ x: 190, y: 170, angle: -90 }, { x: 280, y: 440, angle: -10 }],
+    solution: [{ x: 200, y: 170, angle: -85 }, { x: 270, y: 460, angle: -5 }],
     bait: [{ x: 60, y: 300, angle: 0 }, { x: 290, y: 380, angle: -15 }],
-  },
-  {
-    id: 12,
-    name: 'Chain Reaction',
-    idea: 'You can steer the helper: one thing sets off the next.',
-    ball: seat(relay),
-    resting: true,
-    basket: { x: 325, y: 490 },
-    wood: [
-      slope(8, 80, 110, 54),
-      { x: 92, y: 118, width: 35 },
-      { x: 139, y: 267, width: 12, height: 66 },
-      { x: 201, y: 267, width: 12, height: 66 },
-      { x: 325, y: 532, width: 118 },
-    ],
-    seesaw: relay,
-    irons: [{ x: 28, y: 36 }],
-    stars: [{ x: 115, y: 345 }, { x: 265, y: 345 }, { x: 305, y: 410 }],
-    tools: [{ kind: 'plank' }, { kind: 'trampoline' }],
-    solution: [{ x: 240, y: 120, angle: -60 }, { x: 240, y: 420, angle: -5 }],
   },
 ];

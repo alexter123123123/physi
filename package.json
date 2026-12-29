@@ -38,6 +38,7 @@
     "ios": "expo start --ios",
     "web": "setup-skia-web public && expo start --web",
     "check-level": "tsx scripts/check-level.ts",
+    "measure-levels": "tsx scripts/measure-levels.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/**/*.test.ts"
   },

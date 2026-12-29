@@ -1,5 +1,8 @@
 # Chapter 2: chain reactions
 
+> Written before the levels were put into seven chapters by difficulty. Level numbers here are the old ones; the number in brackets, where
+> there is one, never changes. Which level is where now: [Difficulty](14-difficulty.md).
+
 The machine is already built, but one to three links are missing. The first levels show one new thing on one screen. From Sieve on
 the board can be taller than the screen and slides with one thumb. **Status: all eleven levels (9 to 19) are built and tested by
 computer. We only have a player's opinion on Top Shelf.**

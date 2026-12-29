@@ -1,7 +1,7 @@
 import { Vec2, type Body, type Polygon } from 'planck';
 
 import { BASKET, BUCKET, facing, RING } from './shapes';
-import type { Copier, Hoist, Spot } from './types';
+import type { Copier, Hoist, Pool, Spot } from './types';
 
 const M = 1 / 100; // board units -> metres
 
@@ -21,7 +21,7 @@ export const WATER = {
   sticky: 9,
   /** Units a second. Nothing falls faster, so nothing falls through a board. */
   fastest: 700,
-  /** The weight of water against a basketball, which floats high, and against iron, which sinks. */
+  /** The weight of water against a basketball, which floats high, and against steel, which sinks. */
   light: 4, heavy: 1.35,
   /** Drops that leave a tap in a second, and how fast. */
   pour: 120, spout: 420,
@@ -29,6 +29,8 @@ export const WATER = {
   weight: 0.0062,
   /** Seconds before a drop that was doubled can be doubled again. */
   again: 0.25,
+  /** Units a second. Slower than this it is standing water, which does not cross anything. */
+  wakes: 60,
 };
 
 const COLUMNS = 40;
@@ -107,6 +109,28 @@ export class Water {
       if (!inside && this.x[i] > -60 && this.x[i] < 450 && this.y[i] > -160) continue;
       this.remove(i);
     }
+  }
+
+  /** Fills a tub, and lets the water come to rest around the balls that lie in it. */
+  fill({ x, y, width, drops }: Pool, gravity: number, rounds: { x: number; y: number; r: number }[]) {
+    const gap = 6.4;
+    const wide = Math.max(1, Math.floor((width - 2 * WATER.skin) / gap));
+    const from = this.count;
+    for (let i = 0; i < drops; i++) {
+      const row = Math.floor(i / wide);
+      this.add(x + ((i % wide) - (wide - 1) / 2 + (row % 2 ? 0.25 : -0.25)) * gap, y - WATER.skin - 2 - row * gap * 0.92, 0, 0);
+    }
+    for (let k = 0; k < 150; k++) {
+      this.flow(1 / 120, gravity, []);
+      for (const ball of rounds) for (let i = from; i < this.count; i++) {
+        const dx = this.x[i] - ball.x;
+        const dy = this.y[i] - ball.y;
+        const d = Math.hypot(dx, dy) || 0.01;
+        if (d < ball.r + WATER.skin) { this.x[i] = ball.x + (dx / d) * (ball.r + WATER.skin); this.y[i] = ball.y + (dy / d) * (ball.r + WATER.skin); }
+      }
+      for (let i = from; i < this.count; i++) { this.vx[i] *= 0.9; this.vy[i] *= 0.9; }
+    }
+    for (let i = from; i < this.count; i++) this.vx[i] = this.vy[i] = 0;
   }
 
   /** One round. `gravity` in m/s², and `rounds` are the balls that float or sink in it. */
@@ -226,7 +250,8 @@ export class Water {
     // What floats goes where the water goes, also when only its underside is wet.
     const along = 6 * area * Math.max(share, Math.min(0.4, share * 3));
     const waves = 9 * area * Math.min(1, share * 2.5) * dense;
-    const lift = body.getMass() < 1.5 * area ? WATER.light : WATER.heavy;
+    const solid = body.getMass() / area;
+    const lift = solid < 1.3 ? WATER.light : Math.min(WATER.heavy, solid * 0.75);
     body.applyForceToCenter(new Vec2(((sx / c) * M - v.x) * along, ((sy / c) * M * 0.4 - v.y) * drag - v.y * waves - lift * gravity * area * share * dense * calm), true);
     body.setAngularVelocity(body.getAngularVelocity() * (1 - 2 * share * dt));
   }
@@ -295,6 +320,7 @@ export class Water {
         const was = side - (this.vx[i] * n.x + this.vy[i] * n.y) * dt;
         const along = dy * n.x - dx * n.y;
         if (side > 0 === was > 0 || Math.abs(along) > c.width / 2 - 8 || this.wait[i] > now) continue;
+        if (Math.abs(this.vx[i]) + Math.abs(this.vy[i]) < WATER.wakes) continue;
         this.wait[i] = now + WATER.again;
         this.add(this.x[i] - n.y * 5, this.y[i] + n.x * 5, this.vx[i], this.vy[i]);
         this.wait[this.count - 1] = now + WATER.again;

@@ -1,5 +1,8 @@
 # Chapter 1: falling, bouncing, weight and wind
 
+> Written before the levels were put into seven chapters by difficulty. Level numbers here are the old ones; the number in brackets, where
+> there is one, never changes. Which level is where now: [Difficulty](14-difficulty.md).
+
 Eight levels, five objects. Read this before changing a level or planning chapter 2.
 
 ## The levels now

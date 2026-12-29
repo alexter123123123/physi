@@ -30,6 +30,8 @@ to put it. New is not the same as surprising. So a level now also needs:
 Look for shortcuts with random setups anywhere on the board, and see which links of the machine each win went through. In the first
 draft of Wake-Up Call every single win skipped half of the machine, and it still looked right.
 
+How hard a level should be, and where it goes, comes first: [Difficulty](14-difficulty.md).
+
 ## Checklist for every level
 
 - [ ] The idea fits in one sentence, and no earlier level showed it

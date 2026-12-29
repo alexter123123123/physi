@@ -278,7 +278,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
             numberOfLines={1}
             adjustsFontSizeToFit
             maxFontSizeMultiplier={1.2}
-            style={[styles.slotLabel, px(s.x, s.y + s.h), { width: s.w * L.scale, marginTop: -24 * L.scale, fontSize: (tools.length > 2 ? 12.5 : 14) * L.scale, opacity: away ? 0 : 1 }]}
+            style={[styles.slotLabel, px(s.x, s.y + s.h), { width: s.w * L.scale, marginTop: -24 * L.scale, fontSize: L.label * L.scale, opacity: away ? 0 : 1 }]}
           >
             {NAMES[t.kind]}
           </Text>

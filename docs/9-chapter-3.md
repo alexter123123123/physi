@@ -1,5 +1,8 @@
 # Chapter 3: switches and teleports
 
+> Written before the levels were put into seven chapters by difficulty. Level numbers here are the old ones; the number in brackets, where
+> there is one, never changes. Which level is where now: [Difficulty](14-difficulty.md).
+
 Chapter 1 is about one ball. Chapter 2 is about one thing setting off the next. In chapter 3 **the board itself changes while the
 machine runs**: a push here opens something over there. **Status: all eleven levels (20 to 30) are built and tested by computer.
 No player has tried them yet.**

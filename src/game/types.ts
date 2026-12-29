@@ -49,6 +49,9 @@ export type Basket = Point & { upside?: true };
 /** Pours this many drops of water. */
 export type Tap = Point & { drops: number };
 
+/** Water that is there from the start. It fills a tub of this width from (x, y), the middle of its floor. */
+export type Pool = Point & { width: number; drops: number };
+
 /** A plate that is always hot. Popcorn above it pops, also through the bottom of a pot. */
 export type Stove = Spot & { width: number };
 
@@ -97,6 +100,7 @@ export type LevelPlan = {
   /** Light wooden crates, already settled. */
   crates?: Point[];
   taps?: Tap[];
+  pools?: Pool[];
   /** Funnels. What goes in at the narrow end, at the bottom at 0 degrees, comes out bigger. The other way round it gets smaller. */
   sizers?: Spot[];
   /** Popcorn that has not popped yet, already settled. */

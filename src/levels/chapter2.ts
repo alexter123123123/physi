@@ -1,47 +1,40 @@
-import type { LevelPlan } from '../game/types';
+import { SHELF_THICKNESS } from '../game/shapes';
+import type { LevelPlan, Seesaw, Wood } from '../game/types';
+
+/** A sloping plank whose top ends level with a shelf at height `top`. */
+function slope(x0: number, x1: number, top: number, drop: number): Wood {
+  const run = x1 - x0;
+  return {
+    x: (x0 + x1) / 2,
+    y: Math.round(top - drop / 2 + SHELF_THICKNESS / 2),
+    width: Math.round(Math.hypot(run, drop)) + 6,
+    angle: Math.round((Math.atan2(drop, run) * 180) / Math.PI),
+  };
+}
+
+const relay: Seesaw = { x: 110, y: 470, side: 'left' };
 
 /**
  * Chapter 2: chain reactions. The machine is already built, but some links are missing.
+ * New here: dominoes, balloons, the seesaw, boards that appear.
  * What makes these fair: messy things (marbles) only ever count by their total weight, and every link after the
- * player's last one always works. Marble spots were settled by the physics itself, so they lie still until a gate
- * lifts. See docs/8-chapter-2.md.
+ * player's last one always works. Marble spots were settled by the physics itself, so they lie still until a gate lifts.
  */
 export const chapter2: readonly LevelPlan[] = [
   {
-    id: 25,
-    name: 'Doorbell',
-    idea: 'A button opens a door somewhere else.',
-    ball: { x: 110, y: 50 },
-    basket: { x: 330, y: 490 },
-    buttons: [{ x: 386, y: 260, angle: -90 }],
-    doors: [{ x: 327, y: 430, width: 114, button: 0, color: 'red' }],
-    wood: [{ x: 330, y: 532, width: 104 }, { x: 264, y: 395, width: 12, height: 90 }],
-    stars: [{ x: 148, y: 225 }, { x: 333, y: 211 }, { x: 343, y: 381 }],
-    tools: [{ kind: 'trampoline' }],
-    solution: [{ x: 130, y: 290, angle: 25 }],
-    bait: [{ x: 110, y: 350, angle: 20 }],
-  },
-  {
-    id: 54,
-    name: 'Deep End',
-    clue: 'Look at what the ball is lying on, and where the pipe goes.',
-    idea: 'A gate that shoots up can shoot the ball up with it.',
-    ball: { x: 250, y: 380 },
-    resting: true,
+    id: 42,
+    name: 'Locked Lid',
+    idea: 'One tool can do two jobs in one run.',
+    ball: { x: 80, y: 50 },
     basket: { x: 335, y: 490 },
-    irons: [{ x: 40, y: 40 }],
-    hoists: [{ bucket: { x: 140, y: 270 }, gate: { x: 250, y: 439 }, travel: 215, pump: 536 }],
-    wood: [
-      { x: 335, y: 532, width: 104 },
-      { x: 228, y: 305, width: 12, height: 390 },
-      { x: 272, y: 365, width: 12, height: 270 },
-      { x: 203, y: 211, width: 80, height: 12, angle: 118 },
-      { x: 384, y: 280, width: 12, height: 320 },
-    ],
-    stars: [{ x: 250, y: 200 }, { x: 356, y: 310 }, { x: 342, y: 132 }],
-    tools: [{ kind: 'trampoline' }, { kind: 'plank' }],
-    solution: [{ x: 40, y: 210, angle: 15 }, { x: 230, y: 30, angle: -50 }],
-    bait: [{ x: 40, y: 220, angle: 20 }, { x: 250, y: 60, angle: 30 }],
+    irons: [{ x: 130, y: 260 }],
+    buttons: [{ x: 240, y: 500, angle: 0 }],
+    doors: [{ x: 335, y: 432, width: 104, button: 0, color: 'red' }],
+    wood: [{ x: 335, y: 532, width: 104 }, { x: 240, y: 512, width: 70 }],
+    stars: [{ x: 124, y: 216 }, { x: 277, y: 232 }, { x: 334, y: 400 }],
+    tools: [{ kind: 'trampoline' }],
+    solution: [{ x: 90, y: 350, angle: 10 }],
+    bait: [{ x: 80, y: 420, angle: 10 }],
   },
   {
     id: 52,
@@ -90,6 +83,46 @@ export const chapter2: readonly LevelPlan[] = [
     tools: [{ kind: 'balloon' }, { kind: 'fan' }],
     solution: [{ x: 110, y: 400, angle: 0 }, { x: 40, y: 290, angle: 0 }],
     bait: [{ x: 220, y: 400, angle: 0 }, { x: 100, y: 60, angle: 0 }],
+  },
+  {
+    id: 33,
+    name: 'Road Works',
+    idea: 'A road can build itself in front of the ball.',
+    height: 900,
+    ball: { x: 60, y: 50 },
+    basket: { x: 270, y: 840 },
+    buttons: [{ x: 386, y: 195, angle: -90 }, { x: 4, y: 360, angle: 90 }, { x: 386, y: 480, angle: -90 }, { x: 4, y: 660, angle: 90 }],
+    doors: [
+      { x: 286, y: 293, width: 195, height: 12, angle: -10, button: 0, color: 'green' },
+      { x: 110, y: 443, width: 203, height: 12, angle: 10, button: 1, color: 'green' },
+      { x: 231, y: 629, width: 307, height: 12, angle: -10, button: 2, color: 'green' },
+      { x: 105, y: 737, width: 193, height: 12, angle: 10, button: 3, color: 'green' },
+    ],
+    wood: [{ x: 270, y: 882, width: 104 }, { x: 155, y: 121, width: 276, height: 12, angle: 12 }, { x: 384, y: 561, width: 12, height: 102 }],
+    stars: [{ x: 31, y: 350 }, { x: 359, y: 504 }, { x: 65, y: 708 }],
+    tools: [{ kind: 'plank' }, { kind: 'trampoline' }],
+    solution: [{ x: 130, y: 350, angle: -5 }, { x: 260, y: 520, angle: 20 }],
+  },
+  {
+    id: 12,
+    name: 'Chain Reaction',
+    idea: 'You can steer the helper: one thing sets off the next.',
+    ball: { x: 41.4, y: 472.1 },
+    resting: true,
+    basket: { x: 325, y: 490 },
+    wood: [
+      slope(8, 80, 110, 54),
+      { x: 92, y: 118, width: 35 },
+      { x: 139, y: 267, width: 12, height: 66 },
+      { x: 201, y: 267, width: 12, height: 66 },
+      { x: 325, y: 532, width: 118 },
+      { x: 372, y: 400, width: 12, height: 260 }, // a ball that flies too far still drops in
+    ],
+    seesaw: relay,
+    irons: [{ x: 28, y: 36 }],
+    stars: [{ x: 115, y: 345 }, { x: 265, y: 345 }, { x: 305, y: 410 }],
+    tools: [{ kind: 'plank' }, { kind: 'trampoline' }],
+    solution: [{ x: 240, y: 120, angle: -60 }, { x: 240, y: 410, angle: 0 }],
   },
   {
     id: 24,

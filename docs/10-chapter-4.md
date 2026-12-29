@@ -1,5 +1,8 @@
 # Chapter 4: outside the box
 
+> Written before the levels were put into seven chapters by difficulty. Level numbers here are the old ones; the number in brackets, where
+> there is one, never changes. Which level is where now: [Difficulty](14-difficulty.md).
+
 The player asked for levels that are tricky, not easy, and that each need **one creative solution outside the box**.
 **Status: all ten levels (31 to 40) are built and played through by computer. No player has tried them yet.**
 

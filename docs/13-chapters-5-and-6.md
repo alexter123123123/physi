@@ -1,5 +1,8 @@
 # Chapters 5 and 6: wild forces
 
+> Written before the levels were put into seven chapters by difficulty. Level numbers here are the old ones; the number in brackets, where
+> there is one, never changes. Which level is where now: [Difficulty](14-difficulty.md).
+
 The player loved all eight objects from [the ideas](12-chapter-5-ideas.md) and asked for three things:
 
 1. **Introduce them gradually**, over two chapters.
@@ -63,6 +66,8 @@ the ring that makes things bigger needs no partner. Turning it is the puzzle, as
 - **Water.** `src/game/water.ts` looks at each pair of drops once and keeps everything in flat rows of numbers. Only dense, slow water carries a
   ball: with lift in spray and in falling water, the ball hung in the stream. The barrel leaks; a full one lets nothing in. All drops are one
   picture of soft stamps, made sharp by one colour filter (`src/ui/Flood.tsx`): one extra layer and no blur.
+- **Standing water.** `pools` in a level: a lake that is there from the start and has settled before the first picture. Steel sinks in water and raises
+  it, copies too, and a lake falls up when the world turns over.
 - **Frost button.** Stops every drop where it is, in the air too, and makes one solid outline around them.
 - **Hot plate.** Grains (`corn`) above it pop, grow and push each other up. At most 46 grains and popcorn together, whatever the times two line does.
 - **Funnel.** Three sizes for a ball, one step at a time. A basketball or a marble that has grown breaks glass.

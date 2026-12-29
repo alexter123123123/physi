@@ -40,8 +40,8 @@ export function ChaptersScreen({ best, at, onOpen, onPlay, onBack }: Props) {
   );
 }
 
-const COLUMNS = 6;
-const SPACE = 7;
+const COLUMNS = Math.max(...CHAPTERS.map((c) => c.levels.length)); // a chapter is one row
+const SPACE = 5;
 
 function Card({ chapter, best, width, onOpen, onPlay }: Opens & { chapter: Chapter; best: Best; width: number }) {
   const { number, name, levels } = chapter;
@@ -84,7 +84,7 @@ function Chip({ level: { number, name, stars: all }, size, stars, open, next, on
   const label = !open ? `Level ${number}, locked` : `Play level ${number}, ${name}. ${stars === undefined ? 'Not won yet' : `${stars} of ${all.length} stars`}`;
   return (
     <Pressable
-      disabled={!open} onPress={() => onPlay(number)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !open, selected: next }}
+      disabled={!open} onPress={() => onPlay(number)} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !open, selected: next }}
       style={({ pressed }) => [styles.chip, { width: size }, stars !== undefined && styles.won, next && styles.next, !open && styles.shut, pressed && styles.down]}
     >
       <Text style={[styles.number, next && styles.light, !open && styles.dim]} maxFontSizeMultiplier={1.1}>{number}</Text>

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { LEVELS } from '../levels';
 import { Recorder } from './recorder';
+import { Sim } from './sim';
 import type { Level, Placed } from './types';
 
 const play = (level: Level, placed: Placed[] = []) => {
@@ -44,4 +45,36 @@ test('the same water runs the same way twice', () => {
   const [one, two] = [answer(level), answer(level)];
   assert.equal(one.decided, two.decided);
   assert.deepEqual(one.blocks.at(-1), two.blocks.at(-1));
+});
+
+/** A tub with a lake that is there from the start. */
+const lake: Level = {
+  id: 0, number: 0, name: 'Lake', clue: '', idea: '', ball: { x: 40, y: 200 }, basket: { x: 341, y: 490 }, pools: [{ x: 200, y: 394, width: 188, drops: 260 }],
+  wood: [{ x: 200, y: 400, width: 212, height: 12 }, { x: 100, y: 330, width: 12, height: 150 }, { x: 300, y: 330, width: 12, height: 150 }], stars: [], tools: [], solution: [],
+};
+
+test('a lake stands still until something falls in, and does not cross a times two line', () => {
+  const sim = new Sim({ ...lake, copiers: [{ x: 200, y: 370, width: 100, angle: 0 }] }, []);
+  const n = sim.drops!.count;
+  const from = [...sim.drops!.y.slice(0, n)];
+  while (sim.time < 1) sim.step();
+  assert.equal(n, 260);
+  assert.equal(sim.drops!.count, n);
+  const moved = from.reduce((m, y, i) => m + Math.abs(sim.drops!.y[i] - y), 0) / n;
+  assert.ok(moved < 3, `the drops moved ${moved} on average`);
+});
+
+test('steel sinks and lifts the water, and so do steel balls that the times two line made', () => {
+  const surface = (sim: Sim) => [...sim.drops!.y.slice(0, sim.drops!.count)].sort((a, b) => a - b)[12];
+  const run = (level: Level) => {
+    const sim = new Sim(level, []);
+    while (sim.time < 2.4 && sim.result === 'running') sim.step();
+    return sim;
+  };
+  const marbles = [150, 175, 200, 225, 250].map((x) => ({ x, y: 260 }));
+  const still = surface(run(lake));
+  const one = run({ ...lake, marbles });
+  const two = run({ ...lake, marbles, copiers: [{ x: 200, y: 290, width: 180, angle: 0 }] });
+  assert.ok(surface(one) < still - 1, `${surface(one)} after ${still}`);
+  for (const m of [...one.marbles, ...two.marbles, ...two.copies]) if (m.x > 110 && m.x < 290) assert.ok(m.y > 350, `steel at ${m.x}, ${m.y}`);
 });

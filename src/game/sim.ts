@@ -11,7 +11,7 @@ import { BOARD, levelHeight, type Belt, type Button, type Copier, type Flap, typ
  * The run always advances in fixed steps, so the same setup always gives the same result.
  * Machines with many parts use longer steps: at 240 a second an iPhone cannot keep up with them (see docs/6-tech.md).
  */
-export const stepsPerSecond = (level: Level) => (level.taps || level.corn || level.marbles || level.dominoes || level.crates || level.copiers || level.tools.some((t) => t.kind === 'copier') ? 120 : 240);
+export const stepsPerSecond = (level: Level) => (level.taps || level.pools || level.corn || level.marbles || level.dominoes || level.crates || level.copiers || level.tools.some((t) => t.kind === 'copier') ? 120 : 240);
 const M = 1 / 100; // board units -> metres
 const GRAVITY = 9.8;
 const MAX_SECONDS = 12;
@@ -79,6 +79,20 @@ function spotOf(meeting: ReturnType<Contact['getWorldManifold']>, body: Body): H
   return { x: at.x / M, y: at.y / M, nx: (p.x - at.x) / far, ny: (p.y - at.y) / far };
 }
 
+const pools = new WeakMap<Level, Float64Array>();
+
+/** Where the drops are that are in the scene from the start, x and y of each one after the other. Worked out once for each level. */
+export function standingWater(level: Level): Float64Array {
+  let still = pools.get(level);
+  if (!still) {
+    const { count, x, y } = level.pools ? new Sim(level, [], true).drops! : { count: 0, x: [], y: [] };
+    still = new Float64Array(count * 2);
+    for (let i = 0; i < count; i++) { still[i * 2] = x[i]; still[i * 2 + 1] = y[i]; }
+    pools.set(level, still);
+  }
+  return still;
+}
+
 export class Sim {
   readonly stars: boolean[];
   result: 'running' | 'win' | 'miss' = 'running';
@@ -140,7 +154,8 @@ export class Sim {
   private warps = 0;
   private matHits = { x: 0, count: 0 };
 
-  constructor(private level: Level, placed: readonly Placed[]) {
+  /** `settle` is only for `standingWater`: it lets the pools come to rest, which takes a while. */
+  constructor(private level: Level, placed: readonly Placed[], settle = false) {
     this.dt = 1 / stepsPerSecond(level);
     this.floor = levelHeight(level);
     this.stars = level.stars.map(() => false);
@@ -222,10 +237,15 @@ export class Sim {
     for (const { x, y } of level.corn ?? []) this.corn.push({ body: this.kernel(x, y, 0), warm: 0, stage: 0 });
 
     this.taps = level.taps ?? [];
-    if (this.taps.length) {
+    if (this.taps.length || level.pools) {
       const solids: Body[] = [];
       for (let b = this.world.getBodyList(); b; b = b.getNext()) if (!b.isDynamic() || this.buckets.some((q) => q.body === b)) solids.push(b);
-      this.water = new Water(this.taps.reduce((n, t) => n + t.drops, 0) * (this.copiers.length ? 2 : 1), this.floor, solids);
+      this.water = new Water([...this.taps, ...(level.pools ?? [])].reduce((n, t) => n + t.drops, 0) * (this.copiers.length ? 2 : 1), this.floor, solids);
+      if (settle) for (const p of level.pools ?? []) this.water.fill(p, GRAVITY, this.pieces.filter(({ body }) => body.getFixtureList()!.getShape().getType() === 'circle').map(({ body }) => ({ ...this.where(body), r: this.radius(body) })));
+      else {
+        const still = standingWater(level);
+        for (let i = 0; i < still.length; i += 2) this.water.add(still[i], still[i + 1], 0, 0);
+      }
       this.poured = this.taps.map(() => 0);
     }
 
@@ -285,7 +305,7 @@ export class Sim {
     return this.made.map(({ kind, body }) => ({ kind, ...this.where(body), size: SIZER.by ** (this.grown.get(body) ?? 0) }));
   }
 
-  /** Where every drop of water is. Null in a level without taps. */
+  /** Where every drop of water is. Null in a level without. */
   get drops() {
     return this.water;
   }
@@ -531,7 +551,7 @@ export class Sim {
       if (due === t.drops && this.poured[i] < due) this.events.push({ type: 'dry' });
       for (; this.poured[i] < due; this.poured[i]++) water.add(t.x + ((this.poured[i] % 2) - 0.5) * 9, t.y + 24, 0, this.up ? 0 : WATER.spout);
     });
-    const rounds = [...this.balls.map((body) => ({ body, r: this.radius(body) })), ...this.irons.map(({ body }) => ({ body, r: this.radius(body) })), ...this.made.filter((m) => m.kind !== 'ball').map(({ body }) => ({ body, r: this.radius(body) }))];
+    const rounds = [...this.balls.map((body) => ({ body, r: this.radius(body) })), ...[...this.irons, ...this.made.filter((m) => m.kind !== 'ball')].map(({ body }) => ({ body, r: this.radius(body) })), ...this.beads.map((body) => ({ body, r: this.radius(body) }))];
     water.flow(this.dt, this.up ? -GRAVITY : GRAVITY, rounds);
     if (this.rings.length > 1) water.warp(this.rings);
     if (this.copiers.length) water.double(this.copiers, this.time, this.dt);

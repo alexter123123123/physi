@@ -21,7 +21,7 @@ export const canCopy = (level: Level) => !!level.copiers || level.tools.some((t)
 export const canGrow = (level: Level) => !!level.sizers || level.tools.some((t) => t.kind === 'sizer');
 /** The most grains and the most drops of water there can be. */
 export const mostCorn = (level: Level) => (level.corn ? (canCopy(level) ? CORNS : level.corn.length) : 0);
-export const mostDrops = (level: Level) => (level.taps ?? []).reduce((n, t) => n + t.drops, 0) * (canCopy(level) ? 2 : 1);
+export const mostDrops = (level: Level) => [...(level.taps ?? []), ...(level.pools ?? [])].reduce((n, t) => n + t.drops, 0) * (canCopy(level) ? 2 : 1);
 
 /** Numbers for each twin (kind, x, y, angle, size) and for each grain (x, y, angle, radius). */
 export const TWIN = 5;
@@ -43,7 +43,7 @@ export function rowLayout(level: Level, looseCount: number) {
   const corn = sizes + (canGrow(level) ? 1 + looseCount : 0);
   const drops = corn + mostCorn(level) * GRAIN;
   // How many drops there are, for how many seconds they have been ice, then x and y of each.
-  const wet = level.taps ? 2 + 2 * mostDrops(level) : 0;
+  const wet = level.taps || level.pools ? 2 + 2 * mostDrops(level) : 0;
   return { loose, tiles, beads, sunk, turned, pressed, standing, broken, twins, sizes, corn, drops, size: drops + wet };
 }
 

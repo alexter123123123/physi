@@ -1,0 +1,203 @@
+# Difficulty: the plan above all levels
+
+After 36 levels the player saw no growth in difficulty, within chapters or between them, missed really hard levels with the new objects, and asked for
+boards of 2 and 3 screens, more unexpected combinations, and a system instead of random jumps.
+
+They were right. Measured, the six chapters were 9, 10, 12, 10, 12 and 12 bits on average: flat from the third on. The level that took most tries was
+number 4.
+This page is the system since then. **Every new level is built to it, and `src/levels/curve.test.ts` refuses one that breaks it.**
+
+## How hard is a level?
+
+For each tool, with the others where the answer has them, try random places and angles all over the board. If one in 8 wins, finding that place takes
+3 yes or no questions: 3 bits. A level is the sum of its tools. Fewer than 8 bits is easy, 8 to 12 takes some tries, over 15 is hard, 20 is a nut to crack.
+
+```bash
+npm run measure-levels          # the levels that changed; add "-- all" for every level
+```
+
+It writes `src/levels/curve.json`. Two measurements of one level differ by up to 1 bit.
+
+**How far to trust it.** On average it is right, for one level it can be far off. In the player's notes on 35 levels they needed 0.6 minutes
+up to the first win below 8 bits, 1.2 minutes from 8 to 12, and 2.0 minutes above 12. But bits and minutes level by level only go together loosely (0.3, where 1
+is perfect). Hot Pursuit measures 22 and took 2 tries. The ruler counts places. It cannot see that a gap in the scene shows where the tool goes, or
+that "build on the ceiling" is one hard thought and few bits. So it keeps the plan in shape, and the player's notes from debug mode decide:
+**after each round, compare the two, and move the levels where they disagree.**
+
+## Hard for the head, easy for the hands
+
+Bits can also come from a place that must be hit exactly. That is not difficulty, it is annoyance. So a hard level gets its bits from **more thoughts that
+depend on each other**, and each tool still wins on at least 3 of its 4 neighbour places, and when everything starts a hair off.
+
+What makes a level harder, from good to bad:
+
+1. One more thought that depends on the last: the first tool only makes sense once you see what the second one needs
+2. An object doing something other than its usual job: a balloon that sinks, a tub that holds water on the ceiling
+3. An obvious first try that gets far, and fails at the end
+4. More links between the start and the ball
+5. ~~Less room around the answer~~
+6. ~~A button or a way that is hard to see~~
+
+## The shape of a chapter
+
+| | Job | How hard |
+| --- | --- | --- |
+| 1 | Show off: easy, quick, a new object makes something great happen | Well under the last chapter's peak |
+| 2, 3 | Meet the other new object, and then a twist: it does something you did not expect | Climbs |
+| 4 | Breathe out, or a big board that looks harder than it is | A step down |
+| 5 | Mix: new objects with old ones they never met | Climbs |
+| last | The nut: everything from this chapter, on a big board from chapter 5 on | The new peak |
+
+- **A chapter starts easier than the last one ended, and ends harder.** Up, a step down, further up. A line that only climbs makes players think they are
+  getting worse ([Puzzledorf][p]), and a flat one is what we had. King plans its levels in the same waves ([King][k]), and
+  the same shape repeats in a level, a chapter and the whole game ([fractal curves][f]).
+- **Peaks climb** from chapter to chapter: 12, 14, 17, 18, 20, 20, 24 bits now.
+- **On average chapters climb too, but slower**: chapters 4 to 6 are about level, because each starts easy again with new objects. The next levels for them
+  should be hard ones.
+- **No jumps.** No level is more than 6 bits above the hardest one before it.
+
+## The life of an object
+
+Nintendo shows an object in a safe place, develops it, turns it around, and ends with everything it can do ([Super Mario 3D World][m], [Suzy Cube][s]).
+Ours do that over chapters. Before this plan frost was used in 1 level, and popcorn, the hot plate, the funnel and the magnet in 2 each, then never again.
+
+1. **Meet**: alone, with things the player knows. At most 3 new objects in a chapter, and never in its last two levels.
+2. **Twist**: the same object does something unexpected.
+3. **Come back** in a later level, next to something it never met.
+4. **Master**: one of the thoughts in a hard level.
+
+So every object is in at least 3 levels. Still open: **frost (1 level) and the flap (1 level)**. The next chapter has to bring them back.
+
+**Every level from chapter 4 on brings two objects together that never met before.** The test counts the pairs. Hot Pursuit is older than this rule.
+
+## Size
+
+A big board is not a hard one: the first ones are there to breathe out. Every chapter from the second on has one, two screens tall. Three screens come
+in the last levels of chapters 5 and 7. On a tall board the thing to do first is at the top, where the view starts, and each screen has its own link.
+
+## The seven chapters
+
+<!-- curve -->
+Measured. "Meets" is what the player sees for the first time.
+
+**1. First machines**: 3 at the start, 12.2 at the peak, 6.8 on average
+
+| | Name | Bits | Screens | Tools | Meets |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Wake-Up Call (46) | 3 | 1 | 1 | bowling ball, steel balls, bucket, trampoline |
+| 2 | Doorbell (25) | 7.1 | 1 | 1 | button |
+| 3 | Deep End (54) | 7.3 | 1 | 2 | plank |
+| 4 | No Entry (36) | 3.2 | 1 | 1 |  |
+| 5 | China Shop (47) | 8.2 | 1 | 1 | glass |
+| 6 | Crosswind (10) | 12.2 | 1 | 2 | fan |
+
+**2. Chain reactions**: 6.6 at the start, 14.3 at the peak, 10.4 on average
+
+| | Name | Bits | Screens | Tools | Meets |
+| --- | --- | --- | --- | --- | --- |
+| 7 | Locked Lid (42) | 6.6 | 1 | 1 |  |
+| 8 | Mind the Gap (52) | 8.5 | 1 | 1 | dominoes |
+| 9 | Fresh Air (51) | 10.3 | 1 | 2 | balloon |
+| 10 | Road Works (33) | 10.7 | 1.6 | 2 |  |
+| 11 | Chain Reaction (12) | 12.2 | 1 | 2 | seesaw |
+| 12 | The Big One (24) | 14.3 | 2.1 | 3 |  |
+
+**3. Belts and teleports**: 3.9 at the start, 16.6 at the peak, 10.9 on average
+
+| | Name | Bits | Screens | Tools | Meets |
+| --- | --- | --- | --- | --- | --- |
+| 13 | Big Jump (34) | 3.9 | 1 | 1 | teleport, belt |
+| 14 | Thin Ice (41) | 6 | 1 | 1 |  |
+| 15 | Tug of War (48) | 10.9 | 1 | 2 |  |
+| 16 | Long Way Home (57) | 14.6 | 1.9 | 2 |  |
+| 17 | After You (49) | 13.5 | 1 | 2 |  |
+| 18 | Master Class (45) | 16.6 | 2 | 3 | flap |
+
+**4. Magnets and doubles**: 10.7 at the start, 17.7 at the peak, 14.1 on average
+
+| | Name | Bits | Screens | Tools | Meets |
+| --- | --- | --- | --- | --- | --- |
+| 19 | Too Light (61) | 10.7 | 1 | 2 | times two |
+| 20 | Big Brother (59) | 13.1 | 1 | 2 | magnet |
+| 21 | Last Straw (77) | 16.4 | 1 | 3 |  |
+| 22 | Clockwork (50) | 12.6 | 2 | 2 |  |
+| 23 | Double Shift (60) | 17.7 | 1 | 3 |  |
+
+**5. Upside down**: 9.3 at the start, 19.8 at the peak, 13.3 on average
+
+| | Name | Bits | Screens | Tools | Meets |
+| --- | --- | --- | --- | --- | --- |
+| 24 | New Rules (62) | 9.3 | 1 | 2 | gravity |
+| 25 | Short Fuse (64) | 10.6 | 1 | 2 | crates, dynamite |
+| 26 | There and Back (63) | 11.5 | 1 | 2 |  |
+| 27 | Hang On (65) | 13.5 | 1 | 2 |  |
+| 28 | Round Trip (75) | 19.8 | 1 | 3 |  |
+| 29 | Better Half (66) | 9.5 | 1.8 | 2 |  |
+| 30 | Upstairs (76) | 19.2 | 2.9 | 3 |  |
+
+**6. Water and frost**: 6.2 at the start, 19.9 at the peak, 12.4 on average
+
+| | Name | Bits | Screens | Tools | Meets |
+| --- | --- | --- | --- | --- | --- |
+| 31 | Cold Feet (71) | 6.2 | 1 | 1 | frost, water |
+| 32 | Half Full (67) | 10.8 | 1 | 2 |  |
+| 33 | Fair Share (70) | 10.8 | 1 | 2 |  |
+| 34 | Bath Time (80) | 14.1 | 1.5 | 2 |  |
+| 35 | Leaky Ceiling (81) | 12.9 | 1.6 | 3 |  |
+| 36 | Moving Day (82) | 19.9 | 2 | 4 |  |
+
+**7. Heat and size**: 9.1 at the start, 23.6 at the peak, 16.9 on average
+
+| | Name | Bits | Screens | Tools | Meets |
+| --- | --- | --- | --- | --- | --- |
+| 37 | Second Helping (72) | 9.1 | 1 | 2 | popcorn, hot plate |
+| 38 | Fitting Room (68) | 11.9 | 1 | 2 | funnel |
+| 39 | Movie Night (69) | 14.8 | 1 | 2 |  |
+| 40 | Small Beginnings (74) | 19.4 | 1.8 | 3 |  |
+| 41 | Going Up (83) | 17.4 | 2 | 3 |  |
+| 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
+| 43 | The Whole Works (84) | 23.6 | 2.9 | 4 |  |
+<!-- /curve -->
+
+Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
+Hot Pursuit measures 22, and took 2 tries: watch it in the next round.
+Chain Reaction measures 12, and took them 39, because it was fussy (see below).
+
+Not used any more: Wrong Side (53), a second level about belts.
+
+## The new levels
+
+| | Name | The thought |
+| --- | --- | --- |
+| 21 | Last Straw (77) | A magnet *under* the bucket. The first real use of "it pulls through wood" |
+| 28 | Round Trip (75) | A balloon sinks when the world is upside down, so one balloon presses both buttons |
+| 30 | Upstairs (76) | A bowling ball falls down three screens to turn the world over. Then crates fall *up* three screens |
+| 34 | Bath Time (80) | Steel thrown in the tub raises the water: the ball floats out |
+| 35 | Leaky Ceiling (81) | A tub upside down holds water, and a ball floats *below* it |
+| 36 | Moving Day (82) | A lake falls up through a teleport and rains into a bucket. The first with 4 tools |
+| 41 | Going Up (83) | A balloon that went through the funnel is strong enough for a bowling ball |
+| 43 | The Whole Works (84) | Popcorn, steel, a marble that grows, glass, dominoes, gravity, a lake on the ceiling |
+
+## Before a new level goes in
+
+- [ ] Its row in the table exists first: chapter, place, bits, objects, pair
+- [ ] The checklist in [level design](4-level-design.md)
+- [ ] The whole board was searched with each tool left out, and no shortcut found
+- [ ] The answer wins 40 of 40 when everything starts a hair off
+- [ ] `npm run measure-levels`, then `npm test`: the curve still climbs
+- [ ] The player's notes come back, and the table is corrected: what they found hard counts more than bits
+
+## What building these taught
+
+- **Nothing may start on a slope.** A heap of steel that waits on a slanted board looks wrong, and it is. It needs a gate, and something has to open it.
+- **Let things settle first, and write down where they lie.** Then nothing twitches when the drop starts.
+- **A ball coming to rest on calm water is luck.** Let the water fall into a bucket, or carry the ball over an edge.
+- **Water finds each way out.** The ball in Leaky Ceiling only floats because its shaft fills on one side.
+- **Many tries can mean a level is fussy, not hard.** Chain Reaction took the player 39 tries, and its answer won on none of its neighbour places.
+  A board behind the barrel now gives it about four times the room, with the same thought.
+
+[p]: https://www.gamedeveloper.com/game-platforms/reflections-on-difficulty-pacing-in-i-puzzledorf-i-
+[k]: https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/
+[f]: https://www.gamedeveloper.com/design/doing-difficulty-right-fractal-curves
+[m]: https://www.engadget.com/2015/03/17/super-mario-3d-world-design/
+[s]: https://www.gamedeveloper.com/design/lessons-from-suzy-cube-level-design-breakdown

@@ -13,7 +13,7 @@ export function layoutFor(width: number, height: number, insets: { top: number; 
   const originY = height - benchHeight - BOARD.height * scale; // the bench top is the board's floor
   const u = (px: number) => px / scale;
   const mid = BOARD.height + BENCH / 2 + 4;
-  const three = toolCount > 2;
+  const slot = toolCount > 3 ? { x: 12, step: 66, w: 62, scale: 0.5, label: 10.5 } : toolCount > 2 ? { x: 14, step: 84, w: 78, scale: 0.62, label: 12.5 } : { x: 24, step: 112, w: 104, scale: 0.82, label: 14 };
   const headerY = -u(originY) + u(insets.top + HEADER / 2);
   return {
     scale,
@@ -27,8 +27,10 @@ export function layoutFor(width: number, height: number, insets: { top: number; 
     play: { x: BOARD.width - 68, y: mid, r: 43 },
     /** Top of the open board, just under the header. Tall levels slide beneath the header. */
     sky: headerY + u(HEADER / 2),
-    slots: Array.from({ length: toolCount }, (_, i) => (three ? { x: 14 + i * 84, y: mid - 43, w: 78, h: 86 } : { x: 24 + i * 112, y: mid - 43, w: 104, h: 86 })),
-    trayScale: three ? 0.62 : 0.82,
+    slots: Array.from({ length: toolCount }, (_, i) => ({ x: slot.x + i * slot.step, y: mid - 43, w: slot.w, h: 86 })),
+    trayScale: slot.scale,
+    /** Size of the name under a tool. */
+    label: slot.label,
     /** Sits under the stars, over the board. Levels keep that corner free. */
     ghost: { x: BOARD.width - 40, y: headerY + 52 },
   };

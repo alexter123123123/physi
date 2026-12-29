@@ -15,7 +15,8 @@ Read these before adding a tool, a level or a screen.
 11. [Playtesting](11-playtesting.md): what makes players want one more level, what debug mode notes, and how a level is judged
 12. [Ideas for chapter 5](12-chapter-5-ideas.md): eight new objects to choose from, and what their physics tests showed
 13. [Chapters 5 and 6](13-chapters-5-and-6.md): magnets, times two, gravity, dynamite, water, frost, popcorn and the funnel
-14. [Sources](sources.md): everything these are based on
+14. [Difficulty](14-difficulty.md): **the plan above all levels.** How hard each one is, how that is measured, and the rules a new level has to fit
+15. [Sources](sources.md): everything these are based on
 
 These are notes in our own words. The original articles and slides belong to their authors and this
 repository is public, so they are linked rather than copied. To keep a private copy on your own computer:

@@ -3,6 +3,7 @@ import { makeMutable, useFrameCallback, withTiming, type SharedValue } from 'rea
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { BLOCK, canCopy, GRAIN, mostDrops, RATE, TWIN, type Recorder, type RowLayout } from '../game/recorder';
+import { standingWater } from '../game/sim';
 import { CORN, flapAngle, HOT, rowOf, seesawAngle } from '../game/shapes';
 import { type Level, type Point } from '../game/types';
 import { TAIL, type Effects } from './effects';
@@ -57,6 +58,15 @@ const atRest = (level: Level) => ({
   turned: [...(level.levers ?? []).map((l) => l.rest), ...(level.flaps ?? []).map(flapAngle)].map((deg) => (deg * Math.PI) / 180),
 });
 
+/** The water that is there before the drop. */
+function filled(level: Level) {
+  const row = new Float32Array(2 + 2 * mostDrops(level));
+  const still = standingWater(level);
+  row[0] = still.length / 2;
+  row.set(still, 2);
+  return row;
+}
+
 /** Everything on the board that moves by itself. */
 export function makeScene(level: Level) {
   const rest = atRest(level);
@@ -80,8 +90,8 @@ export function makeScene(level: Level) {
     corn: level.corn ? makeMutable(rest.corn) : null,
     /** What the times two lines have made: kind, x, y, angle and size of each. Null in a level where that cannot happen. */
     twins: canCopy(level) ? makeMutable<number[]>([]) : null,
-    /** The water, moved in place: how many drops, for how long they have been ice, then x and y of each. `beat` says that it has changed. Null without taps. */
-    water: level.taps ? { most: mostDrops(level), row: makeMutable(new Float32Array(2 + 2 * mostDrops(level))), beat: makeMutable(0), ice: makeMutable(0) } : null,
+    /** The water, moved in place: how many drops, for how long they have been ice, then x and y of each. `beat` says that it has changed. Null in a level without. */
+    water: level.taps || level.pools ? { most: mostDrops(level), row: makeMutable(filled(level)), beat: makeMutable(0), ice: makeMutable(0) } : null,
     /** 1 for a box of dynamite that has gone off. */
     gone: (level.bombs ?? []).map(() => makeMutable(0)),
   };
@@ -112,9 +122,13 @@ export function putSceneBack(level: Level, scene: Scene) {
   if (scene.twins) scene.twins.value = [];
   if (scene.water) {
     const { row, beat, ice } = scene.water;
+    const still = [...standingWater(level)];
     scheduleOnUI(() => {
       'worklet';
-      row.value[0] = 0;
+      const to = row.value;
+      to[0] = still.length / 2;
+      to[1] = 0;
+      for (let i = 0; i < still.length; i++) to[2 + i] = still[i];
       ice.value = 0;
       beat.value++;
     });

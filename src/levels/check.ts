@@ -13,7 +13,7 @@ export const legal = (level: Level, placed: Placed[]) =>
     return canPlace(level, placed, p) && at.x === p.x && at.y === p.y;
   });
 
-/** What every level from chapter 2 on has to pass. */
+/** What every level has to pass. */
 export function check(level: Level) {
   test(`${level.number}. ${level.name}`, async (t) => {
     const answer = put(level, level.solution);
@@ -30,6 +30,15 @@ export function check(level: Level) {
     await t.test('it misses with any tool left out', () => {
       assert.equal(simulate(level, []).result, 'miss');
       answer.forEach((_, i) => assert.equal(simulate(level, answer.filter((_, j) => j !== i)).result, 'miss'));
+    });
+
+    // A star that comes for free tells the player nothing.
+    await t.test('the ball does not get all stars by itself', () => assert.ok(simulate(level, []).stars < 3));
+
+    if (level.demo) await t.test('the demo shows the move without giving the answer', () => {
+      const shown = put(level, [level.demo!]);
+      assert.ok(legal(level, shown));
+      assert.equal(simulate(level, shown).result, 'miss');
     });
 
     if (level.bait) await t.test('the obvious first try misses', () => {
@@ -50,7 +59,8 @@ export function check(level: Level) {
     // Otherwise the view would run to the ball at once, and a miss would not know which link broke.
     const { ball } = level;
     const riding = level.belts?.some((b) => Math.abs(b.x - ball.x) < b.width / 2 && b.y > ball.y && b.y - ball.y < 40);
-    if (level.resting && !riding) await t.test('the ball lies still until the chain reaches it', () => {
+    const floating = level.pools?.some((p) => Math.abs(p.x - ball.x) < p.width / 2 && p.y > ball.y);
+    if (level.resting && !riding && !floating) await t.test('the ball lies still until the chain reaches it', () => {
       const sim = new Sim(level, answer);
       while (sim.time < 0.35) sim.step();
       assert.ok(Math.hypot(sim.ball.x - level.ball.x, sim.ball.y - level.ball.y) < 1.5);
@@ -59,7 +69,7 @@ export function check(level: Level) {
     if (level.marbles) await t.test('the marbles lie still until something lets them go', () => {
       const sim = new Sim(level, []);
       const from = sim.marbles;
-      while (sim.result === 'running' && sim.sunk.every((s) => s < 1)) sim.step();
+      while (sim.result === 'running' && sim.sunk.every((s) => s < 1) && sim.pressed.every((p) => !p)) sim.step();
       sim.marbles.forEach((m, i) => assert.ok(Math.hypot(m.x - from[i].x, m.y - from[i].y) < 2));
     });
 
@@ -80,10 +90,10 @@ export function check(level: Level) {
     });
 
     // And for hundreds of drops, and for popcorn.
-    if (level.taps || level.corn) await t.test('it still wins when the water or the grains start slightly differently', () => {
+    if (level.taps || level.pools || level.corn) await t.test('it still wins when the water or the grains start slightly differently', () => {
       for (let i = 1; i <= 8; i++) {
         const off = Math.sin(i * 7) * 0.05;
-        const nudged = { ...level, taps: level.taps?.map((p) => ({ ...p, x: p.x + off })), corn: level.corn?.map((p, j) => ({ x: p.x + Math.sin(i * 7 + j) * 0.05, y: p.y })) };
+        const nudged = { ...level, taps: level.taps?.map((p) => ({ ...p, x: p.x + off })), pools: level.pools?.map((p) => ({ ...p, x: p.x + off })), corn: level.corn?.map((p, j) => ({ x: p.x + Math.sin(i * 7 + j) * 0.05, y: p.y })) };
         assert.equal(simulate(nudged, answer).result, 'win', `nudge ${i}`);
       }
     });

@@ -16,6 +16,8 @@ Read in full or in large part for these playbooks:
 - **Chain reactions:** [review complaints about Crazy Machines 3][30]; [how the OK Go machine was built][31];
   [Joseph Herscher's method][32]; [a player's walkthrough of the original][33]; [the making of Peggle][34];
   [why domino rows settle to one speed][35]
+- **Difficulty curves:** the articles are linked in [Difficulty](14-difficulty.md). Also: [the entropy of a puzzle][39], the idea behind our bits, and
+  [predicting how hard a level is][40]
 - **Playtesting:** the studies and articles are linked in [Playtesting](11-playtesting.md)
 - **Tall boards:** Itay Keren, [Scroll Back][36]; [a review of Amazing Alex][37] that dislikes the view jumping; camera code in a
   [fan-made port of Cut the Rope][38], which may differ from the original
@@ -63,3 +65,5 @@ Worth watching. We found this talk but could not read it as text, so nothing her
 [36]: https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers
 [37]: https://www.gameinformer.com/games/amazing_alex/b/ios/archive/2012/07/27/a-lot-of-complicated-work-for-little-payoff.aspx
 [38]: https://github.com/yell0wsuit/cuttherope-h5dx/blob/main/src/gameScene/sceneUpdate/camera.ts
+[39]: https://webdocs.cs.ualberta.ca/~nathanst/papers/shen24information.pdf
+[40]: https://arxiv.org/abs/2107.03305
