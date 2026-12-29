@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Level } from '../game/types';
+import { label } from '../levels';
 import { FUN, HARD, MORE, REASONS, WORDS, type Say } from '../playtest/types';
 import { useFeedback } from './feedback';
 import { Button } from './MenuParts';
@@ -49,7 +50,7 @@ export function AskAfterWin({ level, to, onDone }: Props) {
     <KeyboardAvoidingView style={styles.dim} behavior={Platform.OS === 'ios' ? 'padding' : undefined} accessibilityViewIsModal>
       <ScrollView contentContainerStyle={[styles.middle, { paddingTop: top + 8, paddingBottom: bottom + 8 }]} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={styles.card}>
-          <Text style={styles.title} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{level.number}. {level.name}</Text>
+          <Text style={styles.title} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{label(level)}. {level.name}</Text>
           <Row name="How was it?" list={FUN} value={say.fun} onPick={(fun) => pick({ fun })} />
           <Row name="How hard?" list={HARD} value={say.hard} onPick={(hard) => pick({ hard })} />
           <Row name="More levels like this?" list={MORE} value={say.more} onPick={(more) => pick({ more })} />

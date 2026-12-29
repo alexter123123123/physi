@@ -76,6 +76,21 @@ in 2: Going Up uses it as a door that opens one way.
 A big board is not a hard one: the first ones are there to breathe out. Every chapter from the second on has one, two screens tall. Three screens come
 in the last levels of chapters 5 and 7. On a tall board the thing to do first is at the top, where the view starts, and each screen has its own link.
 
+## Chapter X
+
+It stands apart from the plan. The player asked for it after 43 levels: one level at a time, super difficult, 2 or 3 screens, 5 to 10 minutes, tools combined in
+ways nobody expects.
+
+- **It is always last.** It has a letter, so new chapters can go before it, and its levels are X1, X2 and so on. `mark: 'X'` in `src/levels/index.ts` does that.
+- **Harder than the whole game before it**, at least two screens, at least four tools, and nothing new: everything in it was met before. The test checks this.
+- **One idea carries the whole board**, and it pays off in stages, so the player sees how far they got.
+- **It is not finished until the player has played it.** The next one waits for their notes.
+
+**X1. So Close (85).** The barrel hangs right next to the ball, upside down. So the ball has to fall *up*, and the button that turns the world over is three screens
+down. The player builds a way down, it works, the world turns, and the ball comes back through the same three rooms and meets every tool from its other side.
+Each tool has to be right twice: the plank is a bridge and then a roof that leads to the barrel, the funnel makes the ball small for the narrow gap and big again
+for the barrel, the belt carries it right on top and left below, the trampoline throws it over the wall and must not stand in the way back.
+
 ## The seven chapters
 
 <!-- curve -->
@@ -158,6 +173,12 @@ Measured. "Meets" is what the player sees for the first time.
 | 41 | Going Up (83) | 18.3 | 2 | 3 |  |
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
+
+**X. The impossible ones**: 31.6 at the start, 31.6 at the peak, 31.6 on average
+
+| | Name | Bits | Screens | Tools | Meets |
+| --- | --- | --- | --- | --- | --- |
+| X1 | So Close (85) | 31.6 | 3 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
@@ -203,6 +224,15 @@ Not used any more: Wrong Side (53), a second level about belts.
 - **A few small pegs close a hole without a wall.** Water and balls pass, a plank or a bowling ball does not.
 - **Many tries can mean a level is fussy, not hard.** Chain Reaction took the player 39 tries, and its answer won on none of its neighbour places.
   A board behind the barrel now gives it about four times the room, with the same thought.
+
+- **A tool can do another tool's job if both only push the ball aside.** In the first draft of So Close the funnel also did what the plank was for, and a plank did what
+  the belt was for. Moving things around did not help. What helped was giving every room a job that only one tool can do: a bridge over a gap, a throw over a wall, a change of size.
+- **A slow ball makes a gap safe.** A fast one jumps it. Slow, it falls so far on the way over that only a bridge helps, and the bridge has room to be a little off.
+- **Two walls that overlap let only a throw through.** A wall from above that ends lower than the one from below begins: a ball that falls or rolls cannot get by, whatever deflects it.
+- **A cheat often arrives in another state.** With the funnel in the plank's place the ball came to the neck small and moving left. In the real answer it is still big there. A small
+  pocket in the wall catches the one and never touches the other.
+- **Search longer than feels needed.** One minute found nothing in this level, four minutes found six holes. Big levels get 240 seconds, after every change.
+- **Close the dominoes in.** Any tool that fits next to a row can push it over before the drop.
 
 [p]: https://www.gamedeveloper.com/game-platforms/reflections-on-difficulty-pacing-in-i-puzzledorf-i-
 [k]: https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/

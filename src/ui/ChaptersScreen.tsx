@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensio
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Level } from '../game/types';
-import { CHAPTERS, LEVELS, type Chapter } from '../levels';
+import { CHAPTERS, label, LEVELS, range, type Chapter } from '../levels';
 import { isOpen, tally, upNext, type Best } from '../levels/progress';
 import { StarCount, Stars, TopBar } from './MenuParts';
 import { CHAPTER_PICTURES } from './pictures';
@@ -47,25 +47,24 @@ function Card({ chapter, best, width, onOpen, onPlay }: Opens & { chapter: Chapt
   const { number, name, levels } = chapter;
   const { opened } = useSettings();
   const { won, stars, of, open } = tally(best, chapter, opened);
-  const range = `Levels ${levels[0].number} to ${levels[levels.length - 1].number}`;
-  const label = `Chapter ${number}, ${name}. ${range}. ${open ? `${won} of ${levels.length} won, ${stars} of ${of} stars` : `Locked. Finish chapter ${number - 1} first`}`;
+  const spoken = `Chapter ${label(chapter)}, ${name}. ${range(chapter)}. ${open ? `${won} of ${levels.length} won, ${stars} of ${of} stars` : `Locked. Finish chapter ${label(CHAPTERS[number - 2])} first`}`;
   const next = LEVELS[upNext(best)];
   const chip = Math.floor((width - 6 - 24 - SPACE * (COLUMNS - 1)) / COLUMNS);
   return (
     <View style={[styles.card, { width }]}>
       <Pressable
-        disabled={!open} onPress={() => onOpen(number)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !open }}
+        disabled={!open} onPress={() => onOpen(number)} accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ disabled: !open }}
         style={({ pressed }) => [styles.head, pressed && styles.down]}
       >
         <View style={styles.window}>
-          <Image source={CHAPTER_PICTURES[number]} style={[styles.picture, !open && styles.faint]} resizeMode="cover" fadeDuration={0} />
+          <Image source={CHAPTER_PICTURES[label(chapter)]} style={[styles.picture, !open && styles.faint]} resizeMode="cover" fadeDuration={0} />
           {!open && <View style={styles.middle}><Image source={LOCK} style={styles.lock} fadeDuration={0} /></View>}
         </View>
         <View style={styles.text}>
-          <Text style={styles.chapter} maxFontSizeMultiplier={1.2}>Chapter {number}</Text>
+          <Text style={styles.chapter} maxFontSizeMultiplier={1.2}>Chapter {label(chapter)}</Text>
           <Text style={styles.name} numberOfLines={2} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{name}</Text>
           <View style={styles.row}>
-            <Text style={styles.count} maxFontSizeMultiplier={1.2}>{range}</Text>
+            <Text style={styles.count} maxFontSizeMultiplier={1.2}>{range(chapter)}</Text>
             {open && <StarCount won={stars} of={of} />}
           </View>
         </View>
@@ -80,14 +79,16 @@ function Card({ chapter, best, width, onOpen, onPlay }: Opens & { chapter: Chapt
 type ChipProps = Pick<Opens, 'onPlay'> & { level: Level; size: number; stars?: number; open: boolean; next: boolean };
 
 /** A level as a number. The one to play next is red. */
-function Chip({ level: { number, name, stars: all }, size, stars, open, next, onPlay }: ChipProps) {
-  const label = !open ? `Level ${number}, locked` : `Play level ${number}, ${name}. ${stars === undefined ? 'Not won yet' : `${stars} of ${all.length} stars`}`;
+function Chip({ level, size, stars, open, next, onPlay }: ChipProps) {
+  const { number, name, stars: all } = level;
+  const mark = label(level);
+  const spoken = !open ? `Level ${mark}, locked` : `Play level ${mark}, ${name}. ${stars === undefined ? 'Not won yet' : `${stars} of ${all.length} stars`}`;
   return (
     <Pressable
-      disabled={!open} onPress={() => onPlay(number)} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !open, selected: next }}
+      disabled={!open} onPress={() => onPlay(number)} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ disabled: !open, selected: next }}
       style={({ pressed }) => [styles.chip, { width: size }, stars !== undefined && styles.won, next && styles.next, !open && styles.shut, pressed && styles.down]}
     >
-      <Text style={[styles.number, next && styles.light, !open && styles.dim]} maxFontSizeMultiplier={1.1}>{number}</Text>
+      <Text style={[styles.number, next && styles.light, !open && styles.dim]} maxFontSizeMultiplier={1.1}>{mark}</Text>
       {open && <Stars won={stars ?? 0} of={all.length} size={Math.min(12, Math.floor((size - 12) / 3))} />}
     </Pressable>
   );

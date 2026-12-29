@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Try } from '../playtest/types';
 import { airLanes, BELT, canTurn, COPIER, comesLoose, STOVE, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
+import { label } from '../levels';
 import {
   Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, Trampoline, trampolineOutline,
 } from './art';
@@ -258,7 +259,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
           {[0, 1, 2, 3].map((i) => <View key={i} style={styles.square} />)}
         </Pressable>
         <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
-          {level.number ? `${level.number}. ` : ''}{level.name}
+          {level.number ? `${label(level)}. ` : ''}{level.name}
         </Text>
       </View>
       <View

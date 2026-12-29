@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { canPlace, GRID, snapInside, TURN } from '../game/placement';
 import { Sim, simulate } from '../game/sim';
 import type { Level, Placed, Spot } from '../game/types';
+import { label } from '.';
 
 export const put = (level: Level, spots: readonly Spot[]): Placed[] => spots.map((s, i) => ({ ...s, id: `t${i}`, kind: level.tools[i].kind }));
 /** Whether a finger could put the tools there: nothing overlaps, and no tool is further out than it can be dragged. */
@@ -15,7 +16,7 @@ export const legal = (level: Level, placed: Placed[]) =>
 
 /** What every level has to pass. */
 export function check(level: Level) {
-  test(`${level.number}. ${level.name}`, async (t) => {
+  test(`${label(level)}. ${level.name}`, async (t) => {
     const answer = put(level, level.solution);
 
     await t.test('the answer uses every tool, can be placed, and wins 3 stars every time', () => {

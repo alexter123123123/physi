@@ -1,7 +1,7 @@
 /** Turns the notes of debug mode into a table and a first opinion for every level: npx tsx scripts/playtest-report.ts notes.json */
 import { readFileSync } from 'node:fs';
 
-import { LEVELS } from '../src/levels';
+import { label, LEVELS } from '../src/levels';
 import { deeds, summarize, time, words, type Summary } from '../src/playtest/summary';
 import type { Notes } from '../src/playtest/types';
 
@@ -49,7 +49,7 @@ for (const file of process.argv.slice(2)) {
   const notes: Notes = JSON.parse(readFileSync(file, 'utf8'));
   const all = LEVELS.flatMap((l) => summarize(l, notes) ?? []);
   console.log(`# ${file}: ${all.length} of ${LEVELS.length} levels opened\n\n| Level | Liked | Opinion | Did | Said | Signs |\n| --- | --- | --- | --- | --- | --- |`);
-  for (const s of all) console.log(`| ${s.level.number}. ${s.level.name} | ${liked(s)?.toFixed(2) ?? ''} | ${opinion(s)} | ${deeds(s)} | ${words(s)} | ${signs(s).join(', ')} |`);
+  for (const s of all) console.log(`| ${label(s.level)}. ${s.level.name} | ${liked(s)?.toFixed(2) ?? ''} | ${opinion(s)} | ${deeds(s)} | ${words(s)} | ${signs(s).join(', ')} |`);
 
   // One sitting ends when nothing is opened for 20 minutes. The level it ended on is where the pull was too weak.
   console.log('\n## Sittings\n');
@@ -59,7 +59,7 @@ for (const file of process.argv.slice(2)) {
     if (next && next.from - (v.from + v.seconds * 1000) < 20 * 60_000) return;
     const part = notes.visits.slice(begin, i + 1);
     const level = LEVELS.find((l) => l.id === v.level);
-    console.log(`- ${time(part.reduce((n, p) => n + p.seconds, 0))} of play, ${new Set(part.map((p) => p.level)).size} levels, ended at ${level ? `${level.number}. ${level.name}` : 'a level that is gone'}`);
+    console.log(`- ${time(part.reduce((n, p) => n + p.seconds, 0))} of play, ${new Set(part.map((p) => p.level)).size} levels, ended at ${level ? `${label(level)}. ${level.name}` : 'a level that is gone'}`);
     begin = i + 1;
   });
 }

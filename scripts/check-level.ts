@@ -11,7 +11,7 @@ import { canPlace, snapInside } from '../src/game/placement';
 import { canTurn } from '../src/game/shapes';
 import { simulate } from '../src/game/sim';
 import { BOARD, levelHeight, type Level, type Placed, type Spot } from '../src/game/types';
-import { LEVELS } from '../src/levels';
+import { label, LEVELS } from '../src/levels';
 
 const put = (level: Level, spots: readonly Spot[]): Placed[] => spots.map((s, i) => ({ ...s, id: `t${i}`, kind: level.tools[i].kind }));
 const steps = (lo: number, hi: number, by: number) => Array.from({ length: Math.floor((hi - lo) / by) + 1 }, (_, i) => lo + i * by);
@@ -21,7 +21,7 @@ function measure(level: Level, map: boolean, only?: number) {
   const nothing = simulate(level, []).result;
   const best = simulate(level, base);
   const bait = level.bait ? simulate(level, put(level, level.bait)).result : '-';
-  if (!only) console.log(`${level.number}. ${level.name}: solution ${best.result} ${best.stars}/3 in ${best.time.toFixed(1)}s, empty ${nothing}, bait ${bait}`);
+  if (!only) console.log(`${label(level)}. ${level.name}: solution ${best.result} ${best.stars}/3 in ${best.time.toFixed(1)}s, empty ${nothing}, bait ${bait}`);
 
   level.tools.forEach(({ kind }, i) => {
     if (only !== undefined && only !== i) return;

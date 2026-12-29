@@ -4,6 +4,7 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Level } from '../game/types';
+import { label } from '../levels';
 import { HomeToy } from './HomeToy';
 import { Button } from './MenuParts';
 import { C, FONT } from './theme';
@@ -32,7 +33,7 @@ export function HomeScreen({ next, fresh, onPlay, onLevels, onSettings, onNewGam
       <HomeToy width={width} height={height - bench} safeTop={insets.top} />
       <View style={[styles.bench, { height: bench, paddingBottom: foot }]}>
         <View style={[styles.buttons, inner]}>
-          <Button look="main" label={fresh ? 'Play' : 'Continue'} detail={fresh ? undefined : `${next.number}. ${next.name}`} onPress={onPlay} />
+          <Button look="main" label={fresh ? 'Play' : 'Continue'} detail={fresh ? undefined : `${label(next)}. ${next.name}`} onPress={onPlay} />
           <View style={styles.row}>
             {!fresh && <View style={styles.each}><Button label="New game" onPress={() => setAsking(true)} /></View>}
             <View style={styles.each}><Button label="Levels" onPress={onLevels} /></View>

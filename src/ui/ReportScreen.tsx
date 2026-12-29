@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Level } from '../game/types';
-import { CHAPTERS, LEVELS } from '../levels';
+import { CHAPTERS, label, LEVELS } from '../levels';
 import { asText, deeds, summarize, words } from '../playtest/summary';
 import { AskAfterWin } from './Ask';
 import { Button, TopBar } from './MenuParts';
@@ -40,14 +40,14 @@ export function ReportScreen({ onBack }: { onBack: () => void }) {
         )}
         {CHAPTERS.map((chapter) => chapter.levels.some((l) => known.has(l)) && (
           <View key={chapter.number} style={styles.chapter}>
-            <Text style={styles.over} accessibilityRole="header" maxFontSizeMultiplier={1.3}>{chapter.number}. {chapter.name}</Text>
+            <Text style={styles.over} accessibilityRole="header" maxFontSizeMultiplier={1.3}>{label(chapter)}. {chapter.name}</Text>
             {chapter.levels.map((level) => {
               const s = known.get(level);
               if (!s) return null;
               const said = words(s);
               return (
                 <Pressable key={level.id} accessibilityRole="button" onPress={() => setOpen(level)} style={({ pressed }) => [styles.level, pressed && styles.down]}>
-                  <Text style={styles.name} maxFontSizeMultiplier={1.3}>{level.number}. {level.name}</Text>
+                  <Text style={styles.name} maxFontSizeMultiplier={1.3}>{label(level)}. {level.name}</Text>
                   <Text style={styles.text} maxFontSizeMultiplier={1.3}>{deeds(s)}</Text>
                   {!!said && <Text style={styles.said} maxFontSizeMultiplier={1.3}>{said}</Text>}
                 </Pressable>

@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { canTurn } from '../src/game/shapes';
 import { simulate } from '../src/game/sim';
 import { BOARD, levelHeight, type Spot } from '../src/game/types';
-import { LEVELS } from '../src/levels';
+import { label, LEVELS } from '../src/levels';
 import { legal, put } from '../src/levels/check';
 import { fingerprint, type Curve } from '../src/levels/curve';
 
@@ -72,6 +72,6 @@ if (second) {
       return [l.id, now ? { bits: Math.round(now.reduce((n, s) => n + Math.log2(1 / s), 0) * 10) / 10, of: fingerprint(l) } : old[l.id]];
     }));
     writeFileSync(file, `{\n${LEVELS.map((l) => `  "${l.id}": ${JSON.stringify(curve[l.id])}`).join(',\n')}\n}\n`);
-    for (const l of LEVELS) console.log(`${l.number}. ${l.name}: ${curve[l.id].bits}`);
+    for (const l of LEVELS) console.log(`${label(l)}. ${l.name}: ${curve[l.id].bits}`);
   });
 }

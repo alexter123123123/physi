@@ -1,4 +1,5 @@
 import type { Level } from '../game/types';
+import { label } from '../levels';
 import { apart, ideas } from './ideas';
 import { FUN, HARD, MORE, type Notes, type Put, type Say } from './types';
 
@@ -100,6 +101,6 @@ export function words({ say, why }: Pick<Summary, 'say' | 'why'>): string {
 export function asText(levels: readonly Level[], notes: Notes): string {
   return levels.flatMap((level) => {
     const s = summarize(level, notes);
-    return s ? [`${level.number}. ${level.name}: ${[deeds(s), words(s)].filter(Boolean).join(' | ')}`] : [];
+    return s ? [`${label(level)}. ${level.name}: ${[deeds(s), words(s)].filter(Boolean).join(' | ')}`] : [];
   }).join('\n');
 }

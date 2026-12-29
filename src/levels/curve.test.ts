@@ -14,7 +14,11 @@ const NOISE = 1;
 /** Levels from before the rule about new pairs. Do not add to this list. */
 const OLD = ['Hot Pursuit'];
 
-const bits = CHAPTERS.map((c) => c.levels.map((l) => curve[l.id]?.bits ?? NaN));
+/** Chapters that count towards the plan, and the one that stands apart after them. */
+const COUNTED = CHAPTERS.filter((c) => !c.mark);
+const APART = CHAPTERS.filter((c) => c.mark);
+
+const bits = COUNTED.map((c) => c.levels.map((l) => curve[l.id]?.bits ?? NaN));
 const peaks = bits.map((b) => Math.max(...b));
 const average = (list: number[]) => list.reduce((n, b) => n + b, 0) / list.length;
 
@@ -48,7 +52,7 @@ test('no level is much harder than everything before it', () => {
 
 test('new objects come a few at a time, never in the last level of a chapter, and come back later', () => {
   const met = new Map<string, number>();
-  CHAPTERS.forEach((c, i) => {
+  COUNTED.forEach((c, i) => {
     let fresh = 0;
     c.levels.forEach((l, k) => {
       for (const o of objects(l)) {
@@ -77,4 +81,15 @@ test('from chapter 4 on, every level brings two things together that never met b
 test('every chapter from the second on has a board taller than the screen, and two are three screens tall', () => {
   CHAPTERS.slice(1).forEach((c) => assert.ok(c.levels.some((l) => levelHeight(l) > BOARD.height * 1.4), c.name));
   assert.ok(LEVELS.filter((l) => levelHeight(l) > BOARD.height * 2.7).length >= 2);
+});
+
+test('chapter X comes last, and every level in it is bigger and harder than the rest of the game', () => {
+  assert.deepEqual(CHAPTERS, [...COUNTED, ...APART]);
+  const known = new Set(COUNTED.flatMap((c) => c.levels.flatMap((l) => [...objects(l)])));
+  for (const l of APART.flatMap((c) => c.levels)) {
+    assert.ok(curve[l.id].bits > Math.max(...peaks), `${l.name} is not harder than the rest of the game`);
+    assert.ok(levelHeight(l) >= BOARD.height * 2, `${l.name} is not large`);
+    assert.ok(l.tools.length >= 4, `${l.name} needs more tools`);
+    assert.ok([...objects(l)].every((o) => known.has(o)), `${l.name} shows something new`);
+  }
 });

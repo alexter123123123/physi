@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { Level } from '../game/types';
-import { CHAPTERS } from '../levels';
+import { CHAPTERS, label } from '../levels';
 import type { Feedback } from './feedback';
 import { C, FONT } from './theme';
 
@@ -61,7 +61,7 @@ export const Party = memo(function Party({ open, level, got, feedback, onNext, o
             {level.stars.map((_, i) => <BigStar key={i} index={i} won={open && i < got} raised={i === 1} still={still} />)}
           </View>
           <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2} accessibilityRole="header">
-            {last ? `Chapter ${chapter.number} complete!` : 'Congratulations!'}
+            {last ? `Chapter ${label(chapter)} complete!` : 'Congratulations!'}
           </Text>
           <Text style={styles.count} maxFontSizeMultiplier={1.2}>{got} of {total} stars</Text>
           <Text style={styles.line} maxFontSizeMultiplier={1.2}>

@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensio
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Level } from '../game/types';
-import { LEVELS, type Chapter } from '../levels';
+import { label, LEVELS, range, type Chapter } from '../levels';
 import { isOpen, tally, upNext, type Best } from '../levels/progress';
 import { StarCount, Stars, TopBar } from './MenuParts';
 import { PICTURES } from './pictures';
@@ -30,7 +30,7 @@ export function ChapterScreen({ chapter, best, onOpen, onBack }: Props) {
   return (
     <View style={styles.fill}>
       <StatusBar style="dark" />
-      <TopBar over={`Chapter ${chapter.number}, levels ${chapter.levels[0].number} to ${chapter.levels[chapter.levels.length - 1].number}`} title={chapter.name} onBack={onBack}><StarCount won={stars} of={of} /></TopBar>
+      <TopBar over={`Chapter ${label(chapter)}, ${range(chapter).replace('L', 'l')}`} title={chapter.name} onBack={onBack}><StarCount won={stars} of={of} /></TopBar>
       <ScrollView contentContainerStyle={[styles.grid, { paddingBottom: bottom + EDGE }]}>
         {chapter.levels.map((level) => (
           <Tile key={level.id} level={level} width={tile} stars={best[level.id]} open={isOpen(best, LEVELS.indexOf(level), opened)} next={level === next} onOpen={onOpen} />
@@ -52,15 +52,16 @@ type TileProps = {
 
 const Tile = memo(function Tile({ level, width, stars, open, next, onOpen }: TileProps) {
   const { id, number, name } = level;
-  const label = !open ? `Level ${number}, locked` : `Level ${number}, ${name}. ${stars === undefined ? 'Not won yet' : `${stars} of ${level.stars.length} stars`}`;
+  const mark = label(level);
+  const spoken = !open ? `Level ${mark}, locked` : `Level ${mark}, ${name}. ${stars === undefined ? 'Not won yet' : `${stars} of ${level.stars.length} stars`}`;
   return (
     <Pressable
-      disabled={!open} onPress={() => onOpen(number)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !open, selected: next }}
+      disabled={!open} onPress={() => onOpen(number)} accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ disabled: !open, selected: next }}
       style={({ pressed }) => [{ width }, pressed && styles.down]}
     >
       <View style={[styles.card, { width, height: width * RATIO }, !open && styles.shut, next && styles.next]}>
         {open ? <Image source={PICTURES[id]} style={styles.picture} fadeDuration={0} /> : <Image source={LOCK} style={styles.lock} fadeDuration={0} />}
-        <View style={[styles.tag, next && styles.red]}><Text style={styles.number} maxFontSizeMultiplier={1.1}>{number}</Text></View>
+        <View style={[styles.tag, next && styles.red]}><Text style={styles.number} maxFontSizeMultiplier={1.1}>{mark}</Text></View>
       </View>
       <View style={styles.label}>
         <Text style={[styles.level, !open && styles.dim]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{open ? name : 'Locked'}</Text>

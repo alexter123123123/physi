@@ -122,8 +122,8 @@ export type LevelPlan = {
   bait?: Spot[];
 };
 
-/** A level as it is played. `number` is its place in the whole game. */
-export type Level = LevelPlan & { number: number };
+/** A level as it is played. `number` is its place in the whole game, `mark` what the player sees instead of it in a chapter that is not counted. */
+export type Level = LevelPlan & { number: number; mark?: string };
 
 export type Surface = 'mat' | 'wood' | 'basket' | 'bench' | 'iron' | 'belt' | 'glass';
 
