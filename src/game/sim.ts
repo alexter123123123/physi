@@ -966,7 +966,8 @@ export class Sim {
 
   private flap(f: Flap) {
     const { x, y, length, drop } = f;
-    const [lo, hi] = length > 0 ? [flapAngle(f) - 1, drop] : [-drop, flapAngle(f) + 1];
+    const top = f.swings ? 0 : flapAngle(f);
+    const [lo, hi] = length > 0 ? [top - 1, drop] : [-drop, top + 1];
     return this.hinged({ x, y }, flapAngle(f), lo, hi, 0.005, [box(Math.abs(length), FLAP_THICKNESS, length / 2)]);
   }
 

@@ -63,13 +63,13 @@ export const chapter4: readonly LevelPlan[] = [
     hoists: [{ bucket: { x: 100, y: 190 }, gate: { x: 292, y: 256 }, travel: 80, pulleys: 30 }],
     wood: [
       { x: 215, y: 532, width: 104 }, { x: 190, y: 93, width: 90, height: 12, angle: -19 }, { x: 253, y: 275, width: 60, height: 12, angle: 15 },
-      { x: 172, y: 230, width: 12, height: 180 }, { x: 92, y: 326, width: 172, height: 12 }, { x: 6, y: 230, width: 12, height: 200 },
+      { x: 152, y: 240, width: 12, height: 160 }, { x: 100, y: 326, width: 116, height: 12 }, { x: 48, y: 230, width: 12, height: 180 },
       { x: 280, y: 470, width: 12, height: 120 }, { x: 384, y: 300, width: 12, height: 200 },
     ],
     stars: [{ x: 320, y: 310 }, { x: 285, y: 350 }, { x: 250, y: 430 }],
     tools: [{ kind: 'magnet' }, { kind: 'copier' }, { kind: 'plank' }],
     solution: [{ x: 130, y: 400, angle: -20 }, { x: 100, y: 130, angle: 30 }, { x: 330, y: 350, angle: -40 }],
-    bait: [{ x: 100, y: 20, angle: 180 }, { x: 100, y: 140, angle: 0 }, { x: 330, y: 350, angle: -40 }],
+    bait: [{ x: 100, y: 20, angle: 180 }, { x: 100, y: 130, angle: 0 }, { x: 330, y: 350, angle: -40 }],
   },
   {
     id: 50,

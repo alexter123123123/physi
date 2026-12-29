@@ -25,8 +25,9 @@ export type Lever = Point & { rest: number; tip: number };
 /**
  * A shelf hinged at (x, y) that reaches `length` to the right, or to the left when negative. Its free end starts `lift` degrees high.
  * Unless something holds it up, it drops at once, as far as `drop` degrees below level.
+ * With `swings` it can be pushed up to level again: hanging in front of a hole it is a door that opens one way.
  */
-export type Flap = Point & { length: number; drop: number; lift?: number };
+export type Flap = Point & { length: number; drop: number; lift?: number; swings?: true };
 
 /**
  * A bucket on a rope over two pulleys. When something heavy lands in it, it sinks and lifts the gate as far.

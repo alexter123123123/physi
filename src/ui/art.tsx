@@ -59,8 +59,9 @@ export const Screw = ({ x }: { x: number }) => (
   </Group>
 );
 
-/** Fixed wood: a shelf, a slope, or a wall when it is taller than it is wide. */
+/** Fixed wood: a shelf, a slope, a wall when it is taller than it is wide, or a single bolt when it is tiny. */
 export const Shelf = memo(function Shelf({ x, y, width, height = SHELF_THICKNESS, angle = 0 }: WoodPiece) {
+  if (width <= 10 && height <= 10) return <Group transform={[{ translateX: x }, { translateY: y }]}><Hinge r={7} /></Group>;
   const wall = height > width;
   const w = wall ? height : width;
   const h = wall ? width : height;

@@ -37,7 +37,7 @@ How hard a level should be, and where it goes, comes first: [Difficulty](14-diff
 - [ ] The idea fits in one sentence, and no earlier level showed it
 - [ ] The previous level's answer does not work here
 - [ ] Every object has a job
-- [ ] Every win goes through the whole machine: no shortcuts
+- [ ] Every win goes through the whole machine: `npm run find-shortcuts -- <id>` finds nothing
 - [ ] Doing nothing misses
 - [ ] The checker finds a winning area, not a single lucky spot
 - [ ] The stars are on or near the way to the basket

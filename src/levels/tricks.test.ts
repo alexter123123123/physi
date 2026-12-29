@@ -285,7 +285,7 @@ test('Bath Time: without the steel the water never gets the ball out', () => {
 test('Leaky Ceiling: the ball floats below the water, and one stream is not enough', () => {
   const level = named('Leaky Ceiling');
   assert.ok(events(level).all.includes('flip'));
-  const without = events(level, [level.solution[0], level.solution[1], { x: 60, y: 780, angle: 90 }]);
+  const without = events({ ...level, copiers: undefined, tools: level.tools.slice(0, 2) }, level.solution.slice(0, 2));
   assert.equal(without.sim.result, 'miss');
 });
 
@@ -317,3 +317,20 @@ test('The Works: every link in its order', () => {
   const links = ['corn', 'press 0', 'size up', 'smash 0', 'press 1', 'flip', 'win'].map((e) => all.indexOf(e));
   assert.ok(links.every((at, i) => at >= 0 && at > (links[i - 1] ?? -1)), `${links}`);
 });
+
+/** Ways a player won these levels without the tools that matter. */
+const holes: [string, [number, Spot][]][] = [
+  ['Last Straw', [[2, { x: 320, y: 340, angle: 110 }], [0, { x: 40, y: 270, angle: 80 }]]],
+  ['Leaky Ceiling', [[0, { x: 80, y: 240, angle: 35 }], [1, { x: 150, y: 420, angle: -15 }]]],
+  ['Moving Day', [[1, { x: 90, y: 140, angle: 0 }], [2, { x: 260, y: 950, angle: -50 }]]],
+  ['Going Up', [[1, { x: 170, y: 300, angle: 20 }], [2, { x: 310, y: 970, angle: -50 }]]],
+];
+for (const [name, uses] of holes) {
+  test(`${name}: the way around the machine stays closed`, () => {
+    const level = named(name);
+    const part = { ...level, tools: uses.map(([tool]) => level.tools[tool]) };
+    const placed = put(part, uses.map(([, spot]) => spot));
+    if (!legal(part, placed)) return; // nothing fits there any more
+    assert.equal(simulate(part, placed).result, 'miss');
+  });
+}

@@ -66,7 +66,8 @@ Ours do that over chapters. Before this plan frost was used in 1 level, and popc
 3. **Come back** in a later level, next to something it never met.
 4. **Master**: one of the thoughts in a hard level.
 
-So every object is in at least 3 levels. Still open: **frost (1 level) and the flap (1 level)**. The next chapter has to bring them back.
+So every object is in at least 3 levels. Still open: **frost (1 level)**. The next chapter has to bring it back. The flap is
+in 2: Going Up uses it as a door that opens one way.
 
 **Every level from chapter 4 on brings two objects together that never met before.** The test counts the pairs. Hot Pursuit is older than this rule.
 
@@ -113,13 +114,13 @@ Measured. "Meets" is what the player sees for the first time.
 | 17 | After You (49) | 13.5 | 1 | 2 |  |
 | 18 | Master Class (45) | 16.6 | 2 | 3 | flap |
 
-**4. Magnets and doubles**: 10.7 at the start, 17.7 at the peak, 14.1 on average
+**4. Magnets and doubles**: 10.7 at the start, 17.7 at the peak, 14.2 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
 | 19 | Too Light (61) | 10.7 | 1 | 2 | times two |
 | 20 | Big Brother (59) | 13.1 | 1 | 2 | magnet |
-| 21 | Last Straw (77) | 16.4 | 1 | 3 |  |
+| 21 | Last Straw (77) | 16.7 | 1 | 3 |  |
 | 22 | Clockwork (50) | 12.6 | 2 | 2 |  |
 | 23 | Double Shift (60) | 17.7 | 1 | 3 |  |
 
@@ -135,7 +136,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 29 | Better Half (66) | 9.5 | 1.8 | 2 |  |
 | 30 | Upstairs (76) | 19.2 | 2.9 | 3 |  |
 
-**6. Water and frost**: 6.2 at the start, 19.9 at the peak, 12.4 on average
+**6. Water and frost**: 6.2 at the start, 19.3 at the peak, 12.6 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -143,10 +144,10 @@ Measured. "Meets" is what the player sees for the first time.
 | 32 | Half Full (67) | 10.8 | 1 | 2 |  |
 | 33 | Fair Share (70) | 10.8 | 1 | 2 |  |
 | 34 | Bath Time (80) | 14.1 | 1.5 | 2 |  |
-| 35 | Leaky Ceiling (81) | 12.9 | 1.6 | 3 |  |
-| 36 | Moving Day (82) | 19.9 | 2 | 4 |  |
+| 35 | Leaky Ceiling (81) | 14.5 | 1.6 | 3 |  |
+| 36 | Moving Day (82) | 19.3 | 2 | 4 |  |
 
-**7. Heat and size**: 9.1 at the start, 23.6 at the peak, 16.9 on average
+**7. Heat and size**: 9.1 at the start, 23.6 at the peak, 17.0 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -154,7 +155,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 38 | Fitting Room (68) | 11.9 | 1 | 2 | funnel |
 | 39 | Movie Night (69) | 14.8 | 1 | 2 |  |
 | 40 | Small Beginnings (74) | 19.4 | 1.8 | 3 |  |
-| 41 | Going Up (83) | 17.4 | 2 | 3 |  |
+| 41 | Going Up (83) | 18.3 | 2 | 3 |  |
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 <!-- /curve -->
@@ -182,7 +183,7 @@ Not used any more: Wrong Side (53), a second level about belts.
 
 - [ ] Its row in the table exists first: chapter, place, bits, objects, pair
 - [ ] The checklist in [level design](4-level-design.md)
-- [ ] The whole board was searched with each tool left out, and no shortcut found
+- [ ] `npm run find-shortcuts -- <id>` finds no win without all tools, again after **every** change to the level
 - [ ] The answer wins 40 of 40 when everything starts a hair off
 - [ ] `npm run measure-levels`, then `npm test`: the curve still climbs
 - [ ] The player's notes come back, and the table is corrected: what they found hard counts more than bits
@@ -192,7 +193,12 @@ Not used any more: Wrong Side (53), a second level about belts.
 - **Nothing may start on a slope.** A heap of steel that waits on a slanted board looks wrong, and it is. It needs a gate, and something has to open it.
 - **Let things settle first, and write down where they lie.** Then nothing twitches when the drop starts.
 - **A ball coming to rest on calm water is luck.** Let the water fall into a bucket, or carry the ball over an edge.
-- **Water finds each way out.** The ball in Leaky Ceiling only floats because its shaft fills on one side.
+- **Water finds each way out.** The ball in Leaky Ceiling only floats because the tub around it is closed on one side.
+- **Random places do not find what a player finds.** Four of the eight new levels could be won without the tools that mattered: a plank under the tub,
+  a teleport for the bowling ball in place of the water, a plank across the shaft. The old search left out one tool and tried random places. A player
+  looks at what moves and puts something in its way, so `find-shortcuts` does the same, with any number of tools left out. It found all of them within 30 seconds.
+- **The heavy thing must not come near the end.** In those levels the bowling ball could skip the middle. Give it its own lane, and let only the result of the machine leave it.
+- **A few small pegs close a hole without a wall.** Water and balls pass, a plank or a bowling ball does not.
 - **Many tries can mean a level is fussy, not hard.** Chain Reaction took the player 39 tries, and its answer won on none of its neighbour places.
   A board behind the barrel now gives it about four times the room, with the same thought.
 
