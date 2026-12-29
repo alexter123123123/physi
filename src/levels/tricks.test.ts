@@ -320,13 +320,23 @@ test('The Works: every link in its order', () => {
 
 /** Ways a player won these levels without the tools that matter. */
 const holes: [string, [number, Spot][]][] = [
+  ['Crosswind', [[1, { x: 350, y: 330, angle: -135 }]]],
+  ['Crosswind', [[0, { x: 300, y: 240, angle: 145 }]]],
+  ['Road Works', [[0, { x: 360, y: 100, angle: -60 }]]],
+  ['Road Works', [[1, { x: 60, y: 510, angle: 45 }]]],
+  ['Road Works', [[0, { x: 340, y: 130, angle: -120 }]]],
+  ['Tug of War', [[1, { x: 10, y: 420, angle: 140 }]]],
+  ['Long Way Home', [[1, { x: 50, y: 360, angle: 10 }]]],
+  ['Long Way Home', [[1, { x: 20, y: 290, angle: 20 }]]],
+  ['Double Shift', [[2, { x: 230, y: 430, angle: 170 }], [1, { x: 90, y: 130, angle: -75 }]]],
+  ['Double Shift', [[1, { x: 110, y: 140, angle: 135 }], [0, { x: 230, y: 430, angle: -195 }]]],
   ['Last Straw', [[2, { x: 320, y: 340, angle: 110 }], [0, { x: 40, y: 270, angle: 80 }]]],
   ['Leaky Ceiling', [[0, { x: 80, y: 240, angle: 35 }], [1, { x: 150, y: 420, angle: -15 }]]],
   ['Moving Day', [[1, { x: 90, y: 140, angle: 0 }], [2, { x: 260, y: 950, angle: -50 }]]],
   ['Going Up', [[1, { x: 170, y: 300, angle: 20 }], [2, { x: 310, y: 970, angle: -50 }]]],
 ];
 for (const [name, uses] of holes) {
-  test(`${name}: the way around the machine stays closed`, () => {
+  test(`${name}: the way around the machine stays closed, ${JSON.stringify(uses)}`, () => {
     const level = named(name);
     const part = { ...level, tools: uses.map(([tool]) => level.tools[tool]) };
     const placed = put(part, uses.map(([, spot]) => spot));

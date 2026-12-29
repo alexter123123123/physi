@@ -98,7 +98,7 @@ export const chapter2: readonly LevelPlan[] = [
       { x: 231, y: 629, width: 307, height: 12, angle: -10, button: 2, color: 'green' },
       { x: 105, y: 737, width: 193, height: 12, angle: 10, button: 3, color: 'green' },
     ],
-    wood: [{ x: 270, y: 882, width: 104 }, { x: 155, y: 121, width: 276, height: 12, angle: 12 }, { x: 384, y: 561, width: 12, height: 102 }],
+    wood: [{ x: 270, y: 882, width: 104 }, { x: 155, y: 121, width: 276, height: 12, angle: 12 }, { x: 384, y: 561, width: 12, height: 102 }, { x: 306, y: 700, width: 170, height: 12, angle: 6 }, { x: 100, y: 492, width: 204, height: 12, angle: -8 }, { x: 292, y: 334, width: 196, height: 12, angle: 8 }],
     stars: [{ x: 31, y: 350 }, { x: 359, y: 504 }, { x: 65, y: 708 }],
     tools: [{ kind: 'plank' }, { kind: 'trampoline' }],
     solution: [{ x: 130, y: 350, angle: -5 }, { x: 260, y: 520, angle: 20 }],

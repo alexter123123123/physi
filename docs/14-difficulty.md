@@ -81,7 +81,7 @@ in the last levels of chapters 5 and 7. On a tall board the thing to do first is
 <!-- curve -->
 Measured. "Meets" is what the player sees for the first time.
 
-**1. First machines**: 3 at the start, 12.2 at the peak, 6.8 on average
+**1. First machines**: 3 at the start, 12.6 at the peak, 6.9 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -90,16 +90,16 @@ Measured. "Meets" is what the player sees for the first time.
 | 3 | Deep End (54) | 7.3 | 1 | 2 | plank |
 | 4 | No Entry (36) | 3.2 | 1 | 1 |  |
 | 5 | China Shop (47) | 8.2 | 1 | 1 | glass |
-| 6 | Crosswind (10) | 12.2 | 1 | 2 | fan |
+| 6 | Crosswind (10) | 12.6 | 1 | 2 | fan |
 
-**2. Chain reactions**: 6.6 at the start, 14.3 at the peak, 10.4 on average
+**2. Chain reactions**: 6.6 at the start, 14.3 at the peak, 10.9 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
 | 7 | Locked Lid (42) | 6.6 | 1 | 1 |  |
 | 8 | Mind the Gap (52) | 8.5 | 1 | 1 | dominoes |
 | 9 | Fresh Air (51) | 10.3 | 1 | 2 | balloon |
-| 10 | Road Works (33) | 10.7 | 1.6 | 2 |  |
+| 10 | Road Works (33) | 13.6 | 1.6 | 2 |  |
 | 11 | Chain Reaction (12) | 12.2 | 1 | 2 | seesaw |
 | 12 | The Big One (24) | 14.3 | 2.1 | 3 |  |
 
@@ -109,12 +109,12 @@ Measured. "Meets" is what the player sees for the first time.
 | --- | --- | --- | --- | --- | --- |
 | 13 | Big Jump (34) | 3.9 | 1 | 1 | teleport, belt |
 | 14 | Thin Ice (41) | 6 | 1 | 1 |  |
-| 15 | Tug of War (48) | 10.9 | 1 | 2 |  |
-| 16 | Long Way Home (57) | 14.6 | 1.9 | 2 |  |
+| 15 | Tug of War (48) | 10.8 | 1 | 2 |  |
+| 16 | Long Way Home (57) | 14.8 | 1.9 | 2 |  |
 | 17 | After You (49) | 13.5 | 1 | 2 |  |
 | 18 | Master Class (45) | 16.6 | 2 | 3 | flap |
 
-**4. Magnets and doubles**: 10.7 at the start, 17.7 at the peak, 14.2 on average
+**4. Magnets and doubles**: 10.7 at the start, 18.3 at the peak, 14.3 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -122,7 +122,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 20 | Big Brother (59) | 13.1 | 1 | 2 | magnet |
 | 21 | Last Straw (77) | 16.7 | 1 | 3 |  |
 | 22 | Clockwork (50) | 12.6 | 2 | 2 |  |
-| 23 | Double Shift (60) | 17.7 | 1 | 3 |  |
+| 23 | Double Shift (60) | 18.3 | 1 | 3 |  |
 
 **5. Upside down**: 9.3 at the start, 19.8 at the peak, 13.3 on average
 
@@ -197,6 +197,8 @@ Not used any more: Wrong Side (53), a second level about belts.
 - **Random places do not find what a player finds.** Four of the eight new levels could be won without the tools that mattered: a plank under the tub,
   a teleport for the bowling ball in place of the water, a plank across the shaft. The old search left out one tool and tried random places. A player
   looks at what moves and puts something in its way, so `find-shortcuts` does the same, with any number of tools left out. It found all of them within 30 seconds.
+- **Old levels leak too.** Crosswind, Road Works, Tug of War, Long Way Home and Double Shift were passed by every test and still had 86 to 387 ways around in ten seconds. A hole that is only just closed opens
+  again when something moves by 5: close it with wood that stands in the way, then try the level with the parts moved a little.
 - **The heavy thing must not come near the end.** In those levels the bowling ball could skip the middle. Give it its own lane, and let only the result of the machine leave it.
 - **A few small pegs close a hole without a wall.** Water and balls pass, a plank or a bowling ball does not.
 - **Many tries can mean a level is fussy, not hard.** Chain Reaction took the player 39 tries, and its answer won on none of its neighbour places.
