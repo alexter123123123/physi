@@ -312,8 +312,8 @@ test('Going Up: only the balloon that grew brings the bowling ball up', () => {
   assert.ok(top([{ ...level.solution[0], angle: 180 }, level.solution[1], level.solution[2]]).sunk < 1);
 });
 
-test('The Whole Works: every link in its order', () => {
-  const { all } = events(named('The Whole Works'));
+test('The Works: every link in its order', () => {
+  const { all } = events(named('The Works'));
   const links = ['corn', 'press 0', 'size up', 'smash 0', 'press 1', 'flip', 'win'].map((e) => all.indexOf(e));
   assert.ok(links.every((at, i) => at >= 0 && at > (links[i - 1] ?? -1)), `${links}`);
 });

@@ -156,7 +156,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 40 | Small Beginnings (74) | 19.4 | 1.8 | 3 |  |
 | 41 | Going Up (83) | 17.4 | 2 | 3 |  |
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
-| 43 | The Whole Works (84) | 23.6 | 2.9 | 4 |  |
+| 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
@@ -176,7 +176,7 @@ Not used any more: Wrong Side (53), a second level about belts.
 | 35 | Leaky Ceiling (81) | A tub upside down holds water, and a ball floats *below* it |
 | 36 | Moving Day (82) | A lake falls up through a teleport and rains into a bucket. The first with 4 tools |
 | 41 | Going Up (83) | A balloon that went through the funnel is strong enough for a bowling ball |
-| 43 | The Whole Works (84) | Popcorn, steel, a marble that grows, glass, dominoes, gravity, a lake on the ceiling |
+| 43 | The Works (84) | Popcorn, steel, a marble that grows, glass, dominoes, gravity, a lake on the ceiling |
 
 ## Before a new level goes in
 

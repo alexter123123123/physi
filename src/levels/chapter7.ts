@@ -183,7 +183,7 @@ export const chapter7: readonly LevelPlan[] = [
   },
   {
     id: 84,
-    name: 'The Whole Works',
+    name: 'The Works',
     clue: 'Start at the top. What does each thing need to set off the next one?',
     idea: 'One pot of popcorn starts a chain through three screens, up to a lake on the ceiling.',
     height: 1600,
