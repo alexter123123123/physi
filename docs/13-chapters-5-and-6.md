@@ -52,10 +52,10 @@ the ring that makes things bigger needs no partner. Turning it is the puzzle, as
 | --- | --- | --- | --- | --- |
 | 30 | Half Full (67) | Water | times two, plank | The line makes more of anything, water too |
 | 31 | Fitting Room (68) | The funnel | glass, bowling ball, button | The same tool twice, once each way round |
-| 32 | Movie Night (69) | Popcorn | bowling ball, button, plank | One hot plate between two pots heats both |
+| 32 | Movie Night (69) | Popcorn | bowling ball, button, plank | Tilted, or from the side, one hot plate reaches both pots |
 | 33 | Fair Share (70) | Water as a weight | bucket and gate, planks | A board under the tap splits the stream in two |
 | 34 | Cold Feet (71) | Frost | button, plank | A stream that freezes in mid-air is a slide |
-| 35 | Second Helping (72) | Popcorn that presses | teleports, times two, button, plank | Grains that fall for ever |
+| 35 | Second Helping (72) | Popcorn that presses | teleports, times two, button, plank | Do not send the grains to the pot, send them back up |
 | 36 | Small Beginnings (74) | A chain of all of it | funnel, times two, marble, glass, dynamite, water, plank | A small thing breaks the way for a big one |
 
 ## How they work
@@ -67,7 +67,12 @@ the ring that makes things bigger needs no partner. Turning it is the puzzle, as
 - **Hot plate.** Grains (`corn`) above it pop, grow and push each other up. At most 46 grains and popcorn together, whatever the times two line does.
 - **Funnel.** Three sizes for a ball, one step at a time. A basketball or a marble that has grown breaks glass.
 
-All seven are worked out in 0.1 to 2.6 seconds in the iPhone's engine on a computer, for 3 to 10 seconds of play.
+All seven are worked out in 0.1 to 5.1 seconds in the iPhone's engine on a computer, for 3 to 10 seconds of play. The two with popcorn are the slowest,
+and even they never fall behind when nothing was worked out ahead.
+
+- **Buttons.** A grain is too light to press one, popcorn is not.
+- **The end of a lost run.** Water never lies quite still, and grains can go round for ever. So a run with either is over 5 seconds after the last
+  thing that was new: a ball in a place where it had not been, a pop, a copy, a button.
 
 ## What building it taught
 
@@ -78,3 +83,24 @@ All seven are worked out in 0.1 to 2.6 seconds in the iPhone's engine on a compu
 - **Each change needs the shortcut search again.** Ten more drops in Half Full, and the splash threw the ball across without the plank. A board above
   the gap stops balls that fly and lets balls that roll pass.
 - **Time it in the iPhone's engine, not only in the browser.** A function that the browser has can be missing there.
+
+## What the player said about chapter 6
+
+**Wow:** Half Full ("Aha!", "Surprising") and Cold Feet ("so cool"). Fun: the other five, nothing lower, no hint used. Every run they watched to
+the end came out the same here as on the iPhone, at full speed.
+
+What changed after that:
+
+- **Movie Night** was too easy ("but idea is amazing"): the gap between the pots gave the place of the plate away. Now the pots stand on a post, so a
+  plate that lies flat reaches one of them only. Turning it is the thought.
+- **Second Helping** was too easy: one hole, one ring to put under it. Now the fixed teleport is below and leans, and the tempting place, over the
+  hot pot, gives ten grains and no more. The pot is split in two, or a teleport inside it does the work of a full pot.
+- **Half Full and Cold Feet**: the player won with setups that won only 16 and 30 times out of 60 when all started a hair off. A good idea has to win
+  clearly. Half Full went from 18 to 60 winning setups in 100 around the answer, Cold Feet from 19 to 37.
+- **Lost runs** could go on for 25 seconds. The player stopped 12 of 32 runs by hand.
+
+What that taught:
+
+- **Film the good ideas that lose.** In Half Full the board that was there against a shortcut wedged the ball in a quarter of all good setups.
+- **No gap between a wall and the edge of the barrel.** The ball gets stuck on both. Put the wall right above the edge.
+- **Try each tool flat, all over the board.** In one version of Second Helping a teleport that lay flat won in 57 of 81 places.

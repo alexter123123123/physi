@@ -16,6 +16,9 @@ const M = 1 / 100; // board units -> metres
 const GRAVITY = 9.8;
 const MAX_SECONDS = 12;
 const MAX_SECONDS_CHAIN = 25;
+/** Water never lies quite still, and grains can go round for ever. A run with either is over after this long without anything new. */
+const NOTHING_NEW = 5;
+const NEWS: ReadonlySet<SimEvent['type']> = new Set(['star', 'dry', 'freeze', 'corn', 'size', 'copy', 'boom', 'smash', 'press', 'flip']);
 const STAR_REACH = BALL_RADIUS + 9;
 
 /** Air: speed at the fan in m/s, and how firmly it takes hold of a ball. */
@@ -91,7 +94,7 @@ export class Sim {
   private beads: Body[] = [];
   private buckets: { body: Body; joint: PrismaticJoint; gate: Body; gateY: number }[] = [];
   /** Everything that can move, with where it began. Used to see how far the chain has got. */
-  private pieces: { body: Body; x: number; y: number; angle: number; moved: boolean; at?: { x: number; y: number } }[] = [];
+  private pieces: { body: Body; x: number; y: number; angle: number; moved: boolean; at?: { x: number; y: number }; been: { x: number; y: number }[] }[] = [];
   private buttons: { body: Body; cap: Fixture; pressed: number; flip: boolean; cold: boolean }[] = [];
   private magnets: Spot[];
   private copiers: Copier[];
@@ -119,7 +122,7 @@ export class Sim {
   /** On which side of each funnel a thing was, and how much bigger or smaller than at the start it is: -1, 0 or 1. */
   private passed = new Map<Body, number[]>();
   private grown = new Map<Body, number>();
-  private corn: { body: Body; warm: number; stage: number }[] = [];
+  private corn: { body: Body; warm: number; stage: number; hot?: boolean }[] = [];
   private lead: Body | null = null;
   private readonly dt: number;
   private readonly floor: number;
@@ -132,6 +135,8 @@ export class Sim {
   private stillFor = 0;
   /** Only with belts: the last time anything got somewhere. A ball can turn against a wall forever. */
   private last = 0;
+  /** Only with water or grains: the last time something new happened. */
+  private news = 0;
   private warps = 0;
   private matHits = { x: 0, count: 0 };
 
@@ -205,7 +210,7 @@ export class Sim {
 
     for (const body of [...this.irons.map((q) => q.body), ...this.tiles, ...this.buckets.map((q) => q.body), ...(this.tipper ? [this.tipper] : []), ...this.boards, ...this.beads, this.body]) {
       const p = body.getPosition();
-      this.pieces.push({ body, x: p.x, y: p.y, angle: body.getAngle(), moved: false });
+      this.pieces.push({ body, x: p.x, y: p.y, angle: body.getAngle(), moved: false, been: [] });
     }
 
     this.sizers = [...(level.sizers ?? []), ...placed.filter((p) => p.kind === 'sizer')];
@@ -352,7 +357,11 @@ export class Sim {
       const at = p.body.getPosition();
       if (p.at && Math.hypot(at.x - p.at.x, at.y - p.at.y) < (this.water || this.corn.length ? 0.25 : 0.06)) continue;
       p.at = { x: at.x, y: at.y };
-      if (Math.abs(at.x - 1.95) < 2.2) this.last = this.time;
+      if (Math.abs(at.x - 1.95) >= 2.2) continue;
+      this.last = this.time;
+      if (p.been.some((q) => Math.hypot(at.x - q.x, at.y - q.y) < 0.25)) continue; // a ball that drifts to and fro in a tub
+      p.been.push(p.at);
+      this.news = this.time;
     }
     if (this.corn.some((c) => c.body.getLinearVelocity().length() > 0.4 && Math.abs(c.body.getPosition().x - 1.95) < 2.2)) this.last = this.time;
     let inside = false;
@@ -373,12 +382,14 @@ export class Sim {
       if (x < -BALL_RADIUS || x > BOARD.width + BALL_RADIUS || (this.up && y < -80)) this.lose(ball);
     }
 
+    if (this.taps.some((t, i) => this.poured[i] < t.drops) && !this.water!.ice || this.events.some((e) => NEWS.has(e.type))) this.news = this.time;
+
     if (this.result === 'running') {
       this.inBasketFor = inside ? this.inBasketFor + this.dt : 0;
       this.stillFor = this.allStill() ? this.stillFor + this.dt : 0;
 
       if (this.inBasketFor > 0.3) this.finish('win');
-      else if (this.stillFor > 0.5 || ((this.belts.size || (this.water && this.calm) || this.corn.length) && !this.cooking && this.time - this.last > 1.2) || this.warps > 24 || this.time > (this.water || this.corn.length || this.tiles.length || this.beads.length || this.doors.length || this.made.length ? MAX_SECONDS_CHAIN : MAX_SECONDS)) {
+      else if (this.stillFor > 0.5 || ((this.belts.size || (this.water && this.calm) || this.corn.length) && !this.cooking && this.time - this.last > 1.2) || ((this.water || this.corn.length) && !this.cooking && this.time - this.news > NOTHING_NEW) || this.warps > 24 || this.time > (this.water || this.corn.length || this.tiles.length || this.beads.length || this.doors.length || this.made.length ? MAX_SECONDS_CHAIN : MAX_SECONDS)) {
         this.finish('miss');
       }
     }
@@ -543,9 +554,9 @@ export class Sim {
     this.events.push({ type: 'freeze' });
   }
 
-  /** Whether any popcorn is still going to pop. */
+  /** Whether any popcorn is still going to pop. A grain that has left the heat half warm is not. */
   private get cooking() {
-    return this.corn.some((c) => c.stage < POP.steps && c.warm > 0);
+    return this.corn.some((c) => c.stage < POP.steps && (c.stage > 0 || c.hot));
   }
 
   /** Popcorn above a hot plate gets warm, and pops after a while. Each has a time of its own, which looks random and is not. */
@@ -554,11 +565,15 @@ export class Sim {
       if (c.stage === POP.steps) continue;
       if (!c.stage) {
         const { x, y } = this.where(c.body);
+        c.hot = false;
         for (const s of this.stoves) {
           const n = facing(s);
           const above = (x - s.x) * n.x + (y - s.y) * n.y;
           const aside = (y - s.y) * n.x - (x - s.x) * n.y;
-          if (above > 0 && above < STOVE.reach && Math.abs(aside) < s.width / 2 + 6) c.warm += this.dt;
+          if (above > 0 && above < STOVE.reach && Math.abs(aside) < s.width / 2 + 6) {
+            c.warm += this.dt;
+            c.hot = true;
+          }
         }
         if (c.warm < POP.first + POP.spread * ((i * 0.618034) % 1)) continue;
         this.events.push({ type: 'corn', x, y });
@@ -666,7 +681,7 @@ export class Sim {
         this.made.push({ kind, body: twin });
         if (kind === 'ball') this.balls.push(twin);
         else if (kind !== 'balloon') this.steel.push(twin);
-        this.pieces.push({ body: twin, x: x * M, y: y * M, angle: 0, moved: true });
+        this.pieces.push({ body: twin, x: x * M, y: y * M, angle: 0, moved: true, been: [] });
         this.events.push({ type: 'copy', x, y });
         break;
       }
@@ -793,6 +808,8 @@ export class Sim {
     const b = c.getFixtureB();
     for (const [i, q] of this.buttons.entries()) {
       if (q.pressed || (a !== q.cap && b !== q.cap)) continue;
+      const by = (a === q.cap ? b : a).getBody();
+      if (this.corn.some((g) => g.body === by && !g.stage)) continue; // a grain weighs next to nothing, popcorn has some size
       q.pressed = this.dt;
       this.events.push({ type: 'press', index: i });
     }
