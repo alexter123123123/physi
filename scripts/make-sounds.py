@@ -40,6 +40,27 @@ def pop(t):  # a twin: a small bubble that goes up
 def flip(t):  # gravity turns over: a deep slide up with a slow wobble
     e = math.sin(math.pi * min(1, t / .7)) ** 1.5
     return e * (math.sin(2 * math.pi * (90 * t + 260 * t * t)) * (1 + .4 * math.sin(2 * math.pi * 9 * t)) + .3 * math.sin(2 * math.pi * (180 * t + 520 * t * t)))
+def corn(t):  # a grain that pops: a dry little puff
+    return random.uniform(-1, 1) * math.exp(-t * 130) + .9 * math.sin(2 * math.pi * (900 * t - 3600 * t * t)) * math.exp(-t * 75)
+def grow(t):  # through the funnel, bigger: a soft voice that gets deep
+    e = math.sin(math.pi * min(1, t / .32)) ** 1.2
+    return e * (math.sin(2 * math.pi * (620 * t - 760 * t * t)) + .35 * math.sin(2 * math.pi * (1240 * t - 1520 * t * t)))
+def shrink(t):  # the other way: it gets high
+    e = math.sin(math.pi * min(1, t / .26)) ** 1.2
+    return e * (math.sin(2 * math.pi * (330 * t + 1500 * t * t)) + .3 * math.sin(2 * math.pi * (660 * t + 3000 * t * t)))
+CRACKS = [(dice.uniform(0, .42) ** 1.2, dice.uniform(2600, 5200), dice.uniform(.15, .6)) for _ in range(22)]
+def freeze(t):  # water turns to ice: a cold chord with fine cracks in it
+    chord = sum(a * math.sin(2 * math.pi * f * t) for f, a in [(1175, .5), (1760, .35), (2637, .2)]) * min(1, t / .03) * math.exp(-t * 5)
+    return chord + sum(a * tone(t - at, f, 90) for at, f, a in CRACKS if t > at)
+DROPS = [(dice.uniform(0, 1.45), dice.uniform(420, 1100), dice.uniform(.1, .4)) for _ in range(46)]
+wet = [0.0, 0.0]
+def pour(t):  # running water, to be repeated: soft noise with bubbles
+    wet[0] += .16 * (random.uniform(-1, 1) - wet[0]); wet[1] += .02 * (wet[0] - wet[1])
+    x = 1.1 * (wet[0] - wet[1])
+    for at, f, a in DROPS:
+        u = t - at
+        if 0 < u < .09: x += a * math.sin(2 * math.pi * (f * u + 2400 * u * u)) * math.sin(math.pi * u / .09)
+    return x
 low = [0.0]
 def boom(t):  # dynamite: a crack, then a deep roll
     low[0] += .06 * (random.uniform(-1, 1) - low[0])
@@ -55,3 +76,4 @@ save('bounce', .45, bounce, .8); save('wood', .16, wood, .6); save('star', .7, s
 save('miss', .35, miss, .7); save('win', 1.3, win, .7); save('clank', .4, clank, .75); save('tick', .07, tick, .5)
 save('click', .16, click, .6); save('whoosh', .36, whoosh, .45); save('smash', .6, smash, .6)
 save('pop', .12, pop, .5); save('flip', .72, flip, .6); save('boom', .9, boom, .85)
+save('corn', .07, corn, .55); save('grow', .34, grow, .5); save('shrink', .28, shrink, .45); save('freeze', .75, freeze, .5); save('pour', 1.55, pour, .35)

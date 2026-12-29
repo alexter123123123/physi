@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { makeMutable, useFrameCallback, type SharedValue } from 'react-native-reanimated';
+import { makeMutable, useFrameCallback, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
-import { BLOCK, canCopy, RATE, type Recorder, type RowLayout } from '../game/recorder';
-import { flapAngle, HOT, rowOf, seesawAngle } from '../game/shapes';
+import { BLOCK, canCopy, GRAIN, mostDrops, RATE, TWIN, type Recorder, type RowLayout } from '../game/recorder';
+import { CORN, flapAngle, HOT, rowOf, seesawAngle } from '../game/shapes';
 import { type Level, type Point } from '../game/types';
 import { TAIL, type Effects } from './effects';
 import { followView, type Camera } from './useCamera';
 
-export type Loose = { x: SharedValue<number>; y: SharedValue<number>; turn: SharedValue<number> };
+export type Loose = { x: SharedValue<number>; y: SharedValue<number>; turn: SharedValue<number>; /** Against how it started. */ size?: SharedValue<number> };
 
 /** A run being shown. Lives on the UI thread, where nothing the game works on can make it stutter. */
 type Deck = {
@@ -43,10 +43,11 @@ function change(to: SharedValue<number[]>, next: number[]) {
 }
 
 /** A ball or balloon of the scene, which moves on its own once the run starts. */
-const loosePart = (home: Point) => ({ home, x: makeMutable(home.x), y: makeMutable(home.y), turn: makeMutable(0) });
+const loosePart = (home: Point) => ({ home, x: makeMutable(home.x), y: makeMutable(home.y), turn: makeMutable(0), size: makeMutable(1) });
 
 /** How the moving scenery stands before the drop. */
 const atRest = (level: Level) => ({
+  corn: (level.corn ?? []).flatMap((c) => [c.x, c.y, 0, CORN.small]),
   tiles: [...(level.dominoes ?? []).flatMap((d) => rowOf(d)), ...(level.crates ?? [])].flatMap((t) => [t.x, t.y, 0]),
   beads: (level.marbles ?? []).flatMap((m) => [m.x, m.y, 0]),
   sunk: (level.hoists ?? []).map(() => 0),
@@ -75,10 +76,12 @@ export function makeScene(level: Level) {
     standing: makeMutable(rest.standing),
     /** Seconds since each pane of glass broke. */
     broken: makeMutable(rest.broken),
-    /** What the times two lines have made: kind, x, y and angle of each. Null in a level where that cannot happen. */
+    /** Popcorn: x, y, angle and radius of each. Null in a level without. */
+    corn: level.corn ? makeMutable(rest.corn) : null,
+    /** What the times two lines have made: kind, x, y, angle and size of each. Null in a level where that cannot happen. */
     twins: canCopy(level) ? makeMutable<number[]>([]) : null,
-    /** The water, moved in place: how many drops, then x and y of each. `beat` says that it has changed. Null without taps. */
-    water: level.taps ? { most: level.taps.reduce((n, t) => n + t.drops, 0), row: makeMutable(new Float32Array(1 + 2 * level.taps.reduce((n, t) => n + t.drops, 0))), beat: makeMutable(0) } : null,
+    /** The water, moved in place: how many drops, for how long they have been ice, then x and y of each. `beat` says that it has changed. Null without taps. */
+    water: level.taps ? { most: mostDrops(level), row: makeMutable(new Float32Array(2 + 2 * mostDrops(level))), beat: makeMutable(0), ice: makeMutable(0) } : null,
     /** 1 for a box of dynamite that has gone off. */
     gone: (level.bombs ?? []).map(() => makeMutable(0)),
   };
@@ -96,7 +99,9 @@ export function putSceneBack(level: Level, scene: Scene) {
     part.x.value = part.home.x;
     part.y.value = part.home.y;
     part.turn.value = 0;
+    part.size.value = 1;
   });
+  if (scene.corn) scene.corn.value = rest.corn;
   scene.tiles.value = rest.tiles;
   scene.beads.value = rest.beads;
   scene.sunk.value = rest.sunk;
@@ -106,10 +111,11 @@ export function putSceneBack(level: Level, scene: Scene) {
   scene.broken.value = rest.broken;
   if (scene.twins) scene.twins.value = [];
   if (scene.water) {
-    const { row, beat } = scene.water;
+    const { row, beat, ice } = scene.water;
     scheduleOnUI(() => {
       'worklet';
       row.value[0] = 0;
+      ice.value = 0;
       beat.value++;
     });
   }
@@ -143,7 +149,7 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
     d.clock = Math.min(d.clock + seconds * RATE, d.blocks.length * BLOCK - 1.001);
     const at = Math.floor(d.clock);
     const t = d.clock - at;
-    const { size, loose, tiles, beads, sunk, turned, pressed, standing, broken, twins, drops } = d.layout;
+    const { size, loose, tiles, beads, sunk, turned, pressed, standing, broken, twins, sizes, corn, drops } = d.layout;
     const a = d.blocks[Math.floor(at / BLOCK)];
     const b = d.blocks[Math.floor((at + 1) / BLOCK)];
     const i = (at % BLOCK) * size;
@@ -185,31 +191,52 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
     if (standing > pressed) change(scene.pressed, list(pressed, standing));
     if (broken > standing) change(scene.standing, list(standing, broken));
     if (twins > broken) change(scene.broken, list(broken, twins));
-    if (drops > twins && scene.twins && b[j + twins]) {
+    if (corn > sizes) {
+      // Growing takes a moment on the screen. In the physics it does not, or things would get stuck halfway.
+      const soon = 1 - Math.exp(-seconds / 0.045);
+      scene.ball.scale.value += (b[j + sizes] - scene.ball.scale.value) * soon;
+      for (let n = 0; n < d.loose.length; n++) {
+        const own = d.loose[n].size;
+        if (own) own.value += (b[j + sizes + 1 + n] - own.value) * soon;
+      }
+    }
+    if (drops > corn && scene.corn) {
       const out: number[] = [];
-      for (let k = twins; k < drops && b[j + k]; k += 4) {
+      for (let k = corn; k < drops && b[j + k + 3]; k += GRAIN) {
+        const fresh = !a[i + k + 3] || Math.hypot(b[j + k] - a[i + k], b[j + k + 1] - a[i + k + 1]) > JUMP;
+        for (let n = 0; n < GRAIN; n++) out.push(fresh ? b[j + k + n] : mix(k + n));
+      }
+      change(scene.corn, out);
+    }
+    if (sizes > twins && scene.twins && b[j + twins]) {
+      const out: number[] = [];
+      for (let k = twins; k < sizes && b[j + k]; k += TWIN) {
         // New in this row, or just through a teleport: there is nothing to blend with.
         const fresh = !a[i + k] || Math.hypot(b[j + k + 1] - a[i + k + 1], b[j + k + 2] - a[i + k + 2]) > JUMP;
         out.push(b[j + k]);
-        for (let n = 1; n < 4; n++) out.push(fresh ? b[j + k + n] : mix(k + n));
+        for (let n = 1; n < TWIN; n++) out.push(fresh ? b[j + k + n] : mix(k + n));
       }
       scene.twins.value = out;
     }
-    if (scene.water) {
+    // Ice stays as it is, so it is only told once.
+    if (scene.water && !(a[i + drops + 1] > 0 && scene.water.row.value[1] > 0)) {
       const to = scene.water.row.value;
       const was = a[i + drops];
       const count = b[j + drops];
+      const cold = b[j + drops + 1];
+      if (cold > 0) scene.water.ice.value = withTiming(1, { duration: 260 });
       to[0] = count;
+      to[1] = cold;
       for (let n = 0; n < count; n++) {
-        const k = drops + 1 + n * 2;
+        const k = drops + 2 + n * 2;
         const x = b[j + k];
         const y = b[j + k + 1];
         const dx = x - a[i + k];
         const dy = y - a[i + k + 1];
         // A new drop, or another one in its place: nothing to blend with.
         const fresh = n >= was || dx > JUMP || dx < -JUMP || dy > JUMP || dy < -JUMP;
-        to[1 + n * 2] = fresh ? x : x - dx * (1 - t);
-        to[2 + n * 2] = fresh ? y : y - dy * (1 - t);
+        to[2 + n * 2] = fresh ? x : x - dx * (1 - t);
+        to[3 + n * 2] = fresh ? y : y - dy * (1 - t);
       }
       scene.water.beat.value++;
     }
@@ -258,7 +285,7 @@ export function usePlayer(scene: Scene, camera: Pick<Camera, 'y' | 'travel' | 'h
         run++;
         sent = 0;
         marked = 0;
-        const parts = loose.map(({ x, y, turn }) => ({ x, y, turn }));
+        const parts = loose.map(({ x, y, turn, size }) => ({ x, y, turn, size }));
         scheduleOnUI((n: number, layout: RowLayout, moving: Loose[], pause: number) => {
           'worklet';
           deck.value = { run: n, blocks: [], layout, loose: moving, marks: [], mark: 0, clock: 0, wait: pause, decided: 1e9, end: 1e9, owed: 0 };

@@ -29,6 +29,13 @@ export const PICTURES: Record<number, number> = {
   64: require('../../assets/levels/64.jpg'),
   65: require('../../assets/levels/65.jpg'),
   66: require('../../assets/levels/66.jpg'),
+  67: require('../../assets/levels/67.jpg'),
+  68: require('../../assets/levels/68.jpg'),
+  69: require('../../assets/levels/69.jpg'),
+  70: require('../../assets/levels/70.jpg'),
+  71: require('../../assets/levels/71.jpg'),
+  72: require('../../assets/levels/72.jpg'),
+  74: require('../../assets/levels/74.jpg'),
 };
 
 /** The picture on a chapter's card, by chapter number. */
@@ -38,4 +45,5 @@ export const CHAPTER_PICTURES: Record<number, number> = {
   3: require('../../assets/levels/chapter-3.jpg'),
   4: require('../../assets/levels/chapter-4.jpg'),
   5: require('../../assets/levels/chapter-5.jpg'),
+  6: require('../../assets/levels/chapter-6.jpg'),
 };

@@ -3,9 +3,9 @@ import { Circle, DashPathEffect, Group, LinearGradient, Oval, Path, RadialGradie
 import { useMemo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BELT, BOMB, BUTTON, COPIER, facing, GLASS_THICKNESS, MAGNET, RING, SHELF_THICKNESS } from '../game/shapes';
+import { BELT, BOMB, BUTTON, COPIER, facing, GLASS_THICKNESS, MAGNET, RING, SHELF_THICKNESS, SIZER, STOVE } from '../game/shapes';
 import type { Belt as BeltSpot, Button as ButtonSpot, Door as DoorSpot, Level, Point, Wood } from '../game/types';
-import { BarShade, Metal } from './art';
+import { BarShade, FLAKE, Metal } from './art';
 import { Ridges } from './crowds';
 import type { Sheet } from './sprites';
 import { C } from './theme';
@@ -37,7 +37,9 @@ export function Button({ level, spot, index, pressed }: { level: Level; spot: Bu
   const { width: w, base, cap } = BUTTON;
   const sink = useDerivedValue(() => [{ translateY: pressed.value[index] * (cap.height - 1.5) }]);
   const top = -base / 2 - cap.height;
-  const colors = level.buttons![index].flip ? C.flip : linkOf(index);
+  const { flip, cold } = level.buttons![index];
+  const link = linkOf(index);
+  const colors = flip ? C.flip : cold ? C.ice : link;
   const marks = useMemo(() => marksOf(index, w - 4, base + 1, 11), [base, index, w]);
   return (
     <Group transform={at(spot)}>
@@ -48,9 +50,9 @@ export function Button({ level, spot, index, pressed }: { level: Level; spot: Bu
         </RoundedRect>
         <RoundedRect x={-cap.width / 2 + 5} y={top + 1.8} width={cap.width - 10} height={2} r={1} color="rgba(255,255,255,0.55)" />
       </Group>
-      {level.buttons![index].flip ? <Metal x={-w / 2} y={-base / 2} w={w} h={base} r={2.5} /> : (
+      {flip ? <Metal x={-w / 2} y={-base / 2} w={w} h={base} r={2.5} /> : (
         <>
-          <RoundedRect x={-w / 2} y={-base / 2} width={w} height={base} r={2.5} color={colors[1]} />
+          <RoundedRect x={-w / 2} y={-base / 2} width={w} height={base} r={2.5} color={link[1]} />
           <Path path={marks} style="stroke" strokeWidth={2.4} strokeCap="round" color={PATTERN} />
         </>
       )}
@@ -58,7 +60,7 @@ export function Button({ level, spot, index, pressed }: { level: Level; spot: Bu
   );
 }
 
-/** Everything about switches that never moves: the sign of a gravity button, and the outline of every board that can be there or not. */
+/** Everything about switches that never moves: the sign of a gravity or a frost button, and the outline of every board that can be there or not. */
 export function Wiring({ level }: { level: Level }) {
   return (
     <>
@@ -68,6 +70,18 @@ export function Wiring({ level }: { level: Level }) {
           <Path path="M-4.5 8V-7M-9 -3L-4.5 -8L0 -3M4.5 -8V7M0 3L4.5 8L9 3" style="stroke" strokeWidth={2.2} strokeCap="round" strokeJoin="round" color="rgba(80,50,120,0.75)" />
         </Group>
       ))}
+      {level.buttons?.map((b, i) => {
+        if (!b.cold) return null;
+        // In front of the button, or behind it where a star is in the way.
+        const [front, back] = [34, -36].map((far) => ({ x: b.x + facing(b).x * far, y: b.y + facing(b).y * far }));
+        const { x, y } = level.stars.some((s) => Math.hypot(s.x - front.x, s.y - front.y) < 34) ? back : front;
+        return (
+          <Group key={`cold${i}`} transform={[{ translateX: x }, { translateY: y }]}>
+            <Circle r={14} color="rgba(75,147,184,0.2)" />
+            <Path path={FLAKE} transform={[{ scale: 1.15 }]} style="stroke" strokeWidth={2} strokeCap="round" color="#2f7196" />
+          </Group>
+        );
+      })}
       {level.doors?.map((d, i) => {
         const h = d.height ?? SHELF_THICKNESS;
         return (
@@ -259,6 +273,58 @@ export function Copier({ width }: { width: number }) {
       <Circle r={12.5} color="#fff6dc" />
       <Circle r={12.5} style="stroke" strokeWidth={1.8} color={C.brass[2]} />
       <Path path={TIMES_TWO} transform={[{ scale: 1.12 }]} style="stroke" strokeWidth={2.2} strokeCap="round" strokeJoin="round" color="#5c3f0c" />
+    </Group>
+  );
+}
+
+/** A funnel around its own middle, with its wide end up: a small ball at the narrow end, a big one at the wide end. */
+export function Sizer() {
+  const { width: w, height: h, post } = SIZER;
+  const x = w / 2 - post;
+  const cone = `M-15 ${h / 2 - 3}L${-x + 3} ${-h / 2 + 3}H${x - 3}L15 ${h / 2 - 3}Z`;
+  return (
+    <Group>
+      <Path path={cone}><LinearGradient start={vec(0, h / 2)} end={vec(0, -h / 2)} colors={['rgba(47,138,104,0.5)', 'rgba(47,138,104,0.14)']} /></Path>
+      <Path path={`M-15 ${h / 2 - 3}L${-x + 3} ${-h / 2 + 3}M15 ${h / 2 - 3}L${x - 3} ${-h / 2 + 3}`} style="stroke" strokeWidth={3.4} strokeCap="round" color={C.funnel[1]} />
+      <Path path={`M-15 ${h / 2 - 3}H15M${-x + 3} ${-h / 2 + 3}H${x - 3}`} style="stroke" strokeWidth={2.4} strokeCap="round" color={C.funnel[1]}><DashPathEffect intervals={[6, 6]} /></Path>
+      {[-1, 1].map((k) => (
+        <Group key={k} transform={[{ translateX: k * (x + post / 2) }]}>
+          <BarShade x={-post / 2} y={-h / 2} w={post} h={h} />
+          <RoundedRect x={-post / 2} y={-h / 2} width={post} height={h} r={2.5}><LinearGradient start={vec(-post / 2, 0)} end={vec(post / 2, 0)} colors={C.funnel} /></RoundedRect>
+        </Group>
+      ))}
+      {[[10, 3.8], [-6, 8.4]].map(([y, r]) => (
+        <Group key={y}>
+          <Circle cx={0} cy={y} r={r}><LinearGradient start={vec(0, y - r)} end={vec(0, y + r)} colors={C.basketball} /></Circle>
+          <Circle cx={0} cy={y} r={r} style="stroke" strokeWidth={1.6} color="#5a2608" />
+        </Group>
+      ))}
+    </Group>
+  );
+}
+
+/** How far the heat of a plate reaches, also through wood. */
+export function Heat({ width }: { width: number }) {
+  const { height: h, reach } = STOVE;
+  const [x, top] = [width / 2 + 4, -h / 2 - reach + 26];
+  return (
+    <Group>
+      <Path path={`M${-x} ${-h / 2}V${top}H${x}V${-h / 2}Z`}><LinearGradient start={vec(0, -h / 2)} end={vec(0, top)} colors={['rgba(240,96,28,0.36)', 'rgba(240,96,28,0)']} /></Path>
+      <Path path={[-0.32, 0, 0.32].map((k) => `M${k * width} -16q-7 -9 0 -18t0 -18`).join('')} style="stroke" strokeWidth={3} strokeCap="round" color="rgba(214,78,20,0.42)" />
+    </Group>
+  );
+}
+
+/** A hot plate around its own middle: dark iron with a glowing top. */
+export function Stove({ width: w }: { width: number }) {
+  const h = STOVE.height;
+  return (
+    <Group>
+      <BarShade x={-w / 2} y={-h / 2} w={w} h={h} />
+      <RoundedRect x={-w / 2} y={-h / 2} width={w} height={h} r={3}><LinearGradient start={vec(0, -h / 2)} end={vec(0, h / 2)} colors={C.forged} /></RoundedRect>
+      <RoundedRect x={-w / 2 + 2} y={-h / 2} width={w - 4} height={5} r={2.5}><LinearGradient start={vec(0, -h / 2)} end={vec(0, -h / 2 + 5)} colors={['#ffd27a', '#f0601c']} /></RoundedRect>
+      {[-1, 1].map((k) => <Circle key={k} cx={k * (w / 2 - 9)} cy={2.6} r={2} color="#141a1e" />)}
+      <Path path={`M${-w / 2 + 18} 2.8H${w / 2 - 18}`} style="stroke" strokeWidth={1.6} strokeCap="round" color="#ff8a3c"><DashPathEffect intervals={[7, 5]} /></Path>
     </Group>
   );
 }

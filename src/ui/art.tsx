@@ -5,7 +5,7 @@ import {
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BALL_RADIUS, BARREL, BALLOON_RADIUS, BELT, BOMB, BUCKET, COPIER, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MAGNET, MARBLE_RADIUS, PLANK, RING, SEESAW, SHELF_THICKNESS } from '../game/shapes';
+import { BALL_RADIUS, BARREL, BALLOON_RADIUS, BELT, BOMB, BUCKET, COPIER, FAN, FLAP_THICKNESS, GATE, IRON_RADIUS, LEVER, MAGNET, MARBLE_RADIUS, PLANK, RING, SEESAW, SHELF_THICKNESS, SIZER, STOVE } from '../game/shapes';
 import type { Point, Flap as FlapSpot, Hoist, Lever as LeverSpot, Seesaw as SeesawSpot, ToolKind, Wood as WoodPiece } from '../game/types';
 import { C } from './theme';
 
@@ -486,8 +486,17 @@ export const OUTLINES: Record<ToolKind, ReturnType<typeof path>> = {
   magnet: path(`M${-MAGNET.width / 2} ${-MAGNET.height / 2}H${MAGNET.width / 2}V${MAGNET.height / 2}H${-MAGNET.width / 2}Z`),
   copier: path(`M${-COPIER.tool / 2} ${-COPIER.height / 2}H${COPIER.tool / 2}V${COPIER.height / 2}H${-COPIER.tool / 2}Z`),
   bomb: path(`M${-BOMB.size / 2} ${-BOMB.size / 2}H${BOMB.size / 2}V${BOMB.size / 2}H${-BOMB.size / 2}Z`),
+  sizer: path(`M${-SIZER.width / 2} ${-SIZER.height / 2}H${SIZER.width / 2}V${SIZER.height / 2}H${-SIZER.width / 2}Z`),
+  stove: path(`M${-STOVE.tool / 2} ${-STOVE.height / 2}H${STOVE.tool / 2}V${STOVE.height / 2}H${-STOVE.tool / 2}Z`),
   fan: path(`M${-FAN.depth / 2} ${-FAN.height / 2}H${FAN.depth / 2}V${FAN.height / 2}H${-FAN.depth / 2}Z`),
 };
+
+/** A snowflake, 16 wide. */
+export const FLAKE = [0, 60, 120].map((deg) => {
+  const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+  const at = (x: number, y: number) => `${(x * c - y * s).toFixed(2)} ${(x * s + y * c).toFixed(2)}`;
+  return `M${at(-8, 0)}L${at(8, 0)}` + [-1, 1].map((k) => `M${at(k * 7, -2.6)}L${at(k * 4.6, 0)}L${at(k * 7, 2.6)}`).join('');
+}).join('');
 
 const starPath = (() => {
   let d = '';

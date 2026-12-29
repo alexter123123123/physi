@@ -43,16 +43,38 @@ many, and it does not stop. Fun: 22, 26, 27, 28, 29. Only OK: New Rules. Water t
 - The barrel is smaller (`BARREL` in `src/game/shapes.ts`): about two balls wide. A ball that comes to rest on a full barrel counts.
 - Nothing pulses red any more as a hint.
 
-## Chapter 6, the plan
+## Chapter 6, levels 30 to 36
 
-Water, frost, popcorn and **one ring that works in two directions**: what goes in at one side comes out big, at the other side small. So the
-ring needs no partner. Turning it is the puzzle, as with the belt that runs both ways.
+Water, frost, popcorn and **one funnel that works in two directions**: what goes in at the wide end comes out small, at the narrow end big. So
+the ring that makes things bigger needs no partner. Turning it is the puzzle, as with the belt that runs both ways.
 
-**Water is ready.** `src/game/water.ts` looks at each pair of drops once and keeps everything in flat rows of numbers. 8 seconds with 960 drops
-take 1.3 seconds in the iPhone's engine on a computer. The first draft took 6.5 seconds with 760. What the tuning showed:
+| | Name | First time for | Mixed with | The thought |
+| --- | --- | --- | --- | --- |
+| 30 | Half Full (67) | Water | times two, plank | The line makes more of anything, water too |
+| 31 | Fitting Room (68) | The funnel | glass, bowling ball, button | The same tool twice, once each way round |
+| 32 | Movie Night (69) | Popcorn | bowling ball, button, plank | One hot plate between two pots heats both |
+| 33 | Fair Share (70) | Water as a weight | bucket and gate, planks | A board under the tap splits the stream in two |
+| 34 | Cold Feet (71) | Frost | button, plank | A stream that freezes in mid-air is a slide |
+| 35 | Second Helping (72) | Popcorn that presses | teleports, times two, button, plank | Grains that fall for ever |
+| 36 | Small Beginnings (74) | A chain of all of it | funnel, times two, marble, glass, dynamite, water, plank | A small thing breaks the way for a big one |
 
-- Only dense, slow water carries a ball. With lift in spray and in falling water, the ball hung in the stream.
-- The barrel leaks. A full one lets nothing in, and the ball floats off again.
-- All drops are one picture of soft stamps, made sharp by one colour filter (`src/ui/Flood.tsx`). That costs one extra layer and no blur.
+## How they work
 
-The page `/water`, at the end of the chapter list, is a **test on the phone** and not a level of the game. It goes when chapter 6 comes.
+- **Water.** `src/game/water.ts` looks at each pair of drops once and keeps everything in flat rows of numbers. Only dense, slow water carries a
+  ball: with lift in spray and in falling water, the ball hung in the stream. The barrel leaks; a full one lets nothing in. All drops are one
+  picture of soft stamps, made sharp by one colour filter (`src/ui/Flood.tsx`): one extra layer and no blur.
+- **Frost button.** Stops every drop where it is, in the air too, and makes one solid outline around them.
+- **Hot plate.** Grains (`corn`) above it pop, grow and push each other up. At most 46 grains and popcorn together, whatever the times two line does.
+- **Funnel.** Three sizes for a ball, one step at a time. A basketball or a marble that has grown breaks glass.
+
+All seven are worked out in 0.1 to 2.6 seconds in the iPhone's engine on a computer, for 3 to 10 seconds of play.
+
+## What building it taught
+
+- **A stream pulls floating things towards itself.** The surface flows back to where the water falls in. An eighth level, Lake View (73), was a ball
+  crossing a lake against that. Every version hung on luck, so it is gone. The number 73 stays unused.
+- **One win proves nothing with water.** The first Second Helping won here and lost in the browser: with starts a hair apart it won 62 times in 100.
+  Start the answer 60 times or more, each a hair different, and rebuild below 95.
+- **Each change needs the shortcut search again.** Ten more drops in Half Full, and the splash threw the ball across without the plank. A board above
+  the gap stops balls that fly and lets balls that roll pass.
+- **Time it in the iPhone's engine, not only in the browser.** A function that the browser has can be missing there.

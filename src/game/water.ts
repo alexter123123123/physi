@@ -1,6 +1,7 @@
 import { Vec2, type Body, type Polygon } from 'planck';
 
-import { BASKET } from './shapes';
+import { BASKET, BUCKET, facing, RING } from './shapes';
+import type { Copier, Hoist, Spot } from './types';
 
 const M = 1 / 100; // board units -> metres
 
@@ -21,14 +22,18 @@ export const WATER = {
   /** Units a second. Nothing falls faster, so nothing falls through a board. */
   fastest: 700,
   /** The weight of water against a basketball, which floats high, and against iron, which sinks. */
-  light: 1.9, heavy: 1.35,
+  light: 4, heavy: 1.35,
   /** Drops that leave a tap in a second, and how fast. */
   pour: 120, spout: 420,
+  /** Kilograms. A bucket full of water is a little heavier than what it can hold. */
+  weight: 0.0062,
+  /** Seconds before a drop that was doubled can be doubled again. */
+  again: 0.25,
 };
 
 const COLUMNS = 40;
 
-type Wall = { body: Body; left: number; right: number; top: number; bottom: number; /** x, y, and the way out, for each side. */ sides: Float64Array };
+type Wall = { body: Body; /** Where it stood when its sides were measured. Buckets and gates go up and down. */ from: number; left: number; right: number; top: number; bottom: number; /** x, y, and the way out, for each side. */ sides: Float64Array };
 
 export class Water {
   count = 0;
@@ -43,6 +48,10 @@ export class Water {
   private next: Int32Array;
   private cell: Int32Array;
   private heads: Int32Array;
+  /** Until when a drop cannot be doubled. */
+  private wait: Float64Array;
+  /** Seconds since it froze, or 0. */
+  ice = 0;
   private one = new Int32Array(1);
   private two = new Int32Array(1);
   private close = new Float64Array(1);
@@ -52,7 +61,7 @@ export class Water {
 
   constructor(readonly most: number, depth: number, solids: Body[]) {
     const row = () => new Float64Array(most);
-    this.x = row(); this.y = row(); this.vx = row(); this.vy = row(); this.oldX = row(); this.oldY = row(); this.crowd = row(); this.press = row();
+    this.x = row(); this.y = row(); this.vx = row(); this.vy = row(); this.oldX = row(); this.oldY = row(); this.crowd = row(); this.press = row(); this.wait = row();
     this.next = new Int32Array(most);
     this.cell = new Int32Array(most);
     this.one = new Int32Array(most * 40);
@@ -74,24 +83,29 @@ export class Water {
         sides.set([p.x, p.y, nx, ny], i * 4);
       });
       const [xs, ys] = [points.map((p) => p.x), points.map((p) => p.y)];
-      this.walls.push({ body, sides, left: Math.min(...xs) - WATER.skin, right: Math.max(...xs) + WATER.skin, top: Math.min(...ys) - WATER.skin, bottom: Math.max(...ys) + WATER.skin });
+      this.walls.push({ body, sides, from: body.getPosition().y / M, left: Math.min(...xs) - WATER.skin, right: Math.max(...xs) + WATER.skin, top: Math.min(...ys) - WATER.skin, bottom: Math.max(...ys) + WATER.skin });
     }
   }
 
   add(x: number, y: number, vx: number, vy: number) {
     if (this.count >= this.most) return;
     const i = this.count++;
-    this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy;
+    this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.wait[i] = 0;
   }
 
-  /** Takes away what ran off the board, and what is at the bottom of the barrel, which leaks: a full one would let nothing in. The last drop gets its place in the row. */
+  /** The last drop gets its place in the row. */
+  private remove(i: number) {
+    const last = --this.count;
+    this.x[i] = this.x[last]; this.y[i] = this.y[last]; this.vx[i] = this.vx[last]; this.vy[i] = this.vy[last]; this.wait[i] = this.wait[last];
+  }
+
+  /** Takes away what ran off the board, and what is at the bottom of the barrel, which leaks: a full one would let nothing in. */
   tidy(barrel: { x: number; y: number; upside?: boolean }) {
     const way = barrel.upside ? -1 : 1;
     for (let i = this.count - 1; i >= 0; i--) {
       const inside = Math.abs(this.x[i] - barrel.x) < BASKET.inside.halfWidth && (this.y[i] - barrel.y) * way > 12 && (this.y[i] - barrel.y) * way < 34;
       if (!inside && this.x[i] > -60 && this.x[i] < 450 && this.y[i] > -160) continue;
-      const last = --this.count;
-      this.x[i] = this.x[last]; this.y[i] = this.y[last]; this.vx[i] = this.vx[last]; this.vy[i] = this.vy[last];
+      this.remove(i);
     }
   }
 
@@ -99,7 +113,7 @@ export class Water {
   flow(dt: number, gravity: number, rounds: { body: Body; r: number }[]) {
     const { x, y, vx, vy, oldX, oldY } = this;
     const n = this.count;
-    if (!n) return;
+    if (!n || this.ice) return;
     const g = (gravity / M) * dt;
     for (let i = 0; i < n; i++) {
       vy[i] += g;
@@ -208,8 +222,12 @@ export class Water {
     const v = body.getLinearVelocity();
     const area = Math.PI * (r * M) ** 2;
     const drag = 3 * area * share;
+    // Going up and down in water makes waves, and that costs speed. Without it a ball would bob for ever.
+    // What floats goes where the water goes, also when only its underside is wet.
+    const along = 6 * area * Math.max(share, Math.min(0.4, share * 3));
+    const waves = 9 * area * Math.min(1, share * 2.5) * dense;
     const lift = body.getMass() < 1.5 * area ? WATER.light : WATER.heavy;
-    body.applyForceToCenter(new Vec2(((sx / c) * M - v.x) * drag, ((sy / c) * M * 0.4 - v.y) * drag - lift * gravity * area * share * dense * calm), true);
+    body.applyForceToCenter(new Vec2(((sx / c) * M - v.x) * along, ((sy / c) * M * 0.4 - v.y) * drag - v.y * waves - lift * gravity * area * share * dense * calm), true);
     body.setAngularVelocity(body.getAngularVelocity() * (1 - 2 * share * dt));
   }
 
@@ -219,9 +237,10 @@ export class Water {
     for (const w of this.walls) {
       if (!w.body.isActive()) continue;
       const { sides, left, right, top, bottom } = w;
+      const moved = w.body.getPosition().y / M - w.from;
       for (let i = 0; i < this.count; i++) {
         const px = x[i];
-        const py = y[i];
+        const py = y[i] - moved;
         if (px < left || px > right || py < top || py > bottom) continue;
         let best = -1e9;
         let nx = 0;
@@ -237,10 +256,182 @@ export class Water {
     }
   }
 
+  /** Through the teleports, like everything else. */
+  warp(rings: readonly Spot[]) {
+    if (this.ice) return;
+    for (let k = 0; k < rings.length; k++) {
+      const ring = rings[k];
+      const other = rings[k ^ 1];
+      if (!other) continue;
+      const n = facing(ring);
+      const out = facing(other);
+      for (let i = 0; i < this.count; i++) {
+        const dx = this.x[i] - ring.x;
+        const dy = this.y[i] - ring.y;
+        const ahead = dx * n.x + dy * n.y;
+        if (ahead < -RING.height / 2 || ahead > RING.height / 2 + 6) continue;
+        const aside = dx * n.y - dy * n.x;
+        if (Math.abs(aside) > RING.opening / 2 || this.vx[i] * n.x + this.vy[i] * n.y > 0) continue;
+        const speed = Math.max(180, Math.hypot(this.vx[i], this.vy[i]));
+        const far = RING.height / 2 + 9;
+        this.x[i] = other.x + out.x * far - out.y * aside * 0.7;
+        this.y[i] = other.y + out.y * far + out.x * aside * 0.7;
+        this.vx[i] = out.x * speed;
+        this.vy[i] = out.y * speed;
+      }
+    }
+  }
+
+  /** Every drop that crosses a times two line becomes two, as long as there is room for more. Returns where, for a sparkle. */
+  double(lines: readonly Copier[], now: number, dt: number) {
+    if (this.ice) return;
+    for (const c of lines) {
+      const n = facing(c);
+      const before = this.count;
+      for (let i = 0; i < before && this.count < this.most; i++) {
+        const dx = this.x[i] - c.x;
+        const dy = this.y[i] - c.y;
+        const side = dx * n.x + dy * n.y;
+        const was = side - (this.vx[i] * n.x + this.vy[i] * n.y) * dt;
+        const along = dy * n.x - dx * n.y;
+        if (side > 0 === was > 0 || Math.abs(along) > c.width / 2 - 8 || this.wait[i] > now) continue;
+        this.wait[i] = now + WATER.again;
+        this.add(this.x[i] - n.y * 5, this.y[i] + n.x * 5, this.vx[i], this.vy[i]);
+        this.wait[this.count - 1] = now + WATER.again;
+        this.x[i] += n.y * 5; this.y[i] -= n.x * 5;
+      }
+    }
+  }
+
+  /** How heavy the water in a bucket is, in kilograms. */
+  load({ bucket }: Hoist, sunk: number) {
+    if (this.ice) return 0;
+    let n = 0;
+    for (let i = 0; i < this.count; i++) {
+      if (Math.abs(this.x[i] - bucket.x) < BUCKET.width / 2 && Math.abs(this.y[i] - bucket.y - sunk) < BUCKET.height / 2 + 6) n++;
+    }
+    return n * WATER.weight;
+  }
+
+  /**
+   * Turns everything to ice where it is, and returns its outline as closed loops. Drops that hang on to nothing are lost.
+   * `rounds` keep a little room around them, `spouts` are where a stream hangs from.
+   */
+  freeze(rounds: readonly { x: number; y: number; r: number }[], spouts: readonly { x: number; y: number }[]): { x: number; y: number }[][] {
+    this.pair();
+    // Which drops belong together: follow the pairs until nothing changes.
+    const n = this.count;
+    const group = new Int32Array(n).map((_, i) => i);
+    const top = (i: number) => { while (group[i] !== i) i = group[i] = group[group[i]]; return i; };
+    for (let k = 0; k < this.pairs; k++) if (this.close[k] > 0.12) group[top(this.one[k])] = top(this.two[k]);
+    const size = new Int32Array(n);
+    const holds = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const g = top(i);
+      const [x, y] = [this.x[i], this.y[i]];
+      size[g]++;
+      if (spouts.some((s) => Math.hypot(s.x - x, s.y - y) < 45)) holds[g] = 1;
+      for (const w of this.walls) if (w.body.isActive() && w.body.isStatic() && x > w.left - 2 && x < w.right + 2 && y > w.top - 2 && y < w.bottom + 2) holds[g] = 1;
+    }
+    const stays = Array.from({ length: n }, (_, i) => size[top(i)] > 9 && holds[top(i)] === 1);
+    for (let i = n - 1; i >= 0; i--) if (!stays[i]) this.remove(i);
+    this.ice = 1e-6;
+    return outline(this, rounds);
+  }
+
   /** Whether hardly anything flows any more. */
   get still() {
+    if (this.ice) return true;
     let fast = 0;
     for (let i = 0; i < this.count; i++) if (this.y[i] > 0 && Math.abs(this.vx[i]) + Math.abs(this.vy[i]) > 60) fast++;
     return fast < this.count * 0.04;
   }
+}
+
+const CELL = 6; // units between two points at which the water is measured
+const FEEL = 14; // how far around it a drop counts
+const EDGE = 0.42; // from here on it is ice
+
+/** The outline of the water, by marching squares: every square between four points is crossed by the edge or not. */
+function outline({ count, x, y }: Water, rounds: readonly { x: number; y: number; r: number }[]) {
+  if (!count) return [];
+  let [left, top, right, bottom] = [1e9, 1e9, -1e9, -1e9];
+  for (let i = 0; i < count; i++) { left = Math.min(left, x[i]); right = Math.max(right, x[i]); top = Math.min(top, y[i]); bottom = Math.max(bottom, y[i]); }
+  left -= 3 * CELL; top -= 3 * CELL;
+  const w = Math.ceil((right - left) / CELL) + 4;
+  const h = Math.ceil((bottom - top) / CELL) + 4;
+  const wet = new Float64Array(w * h);
+  for (let i = 0; i < count; i++) {
+    const cx = Math.round((x[i] - left) / CELL);
+    const cy = Math.round((y[i] - top) / CELL);
+    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) {
+      const [gx, gy] = [cx + a, cy + b];
+      if (gx < 0 || gy < 0 || gx >= w || gy >= h) continue;
+      const d = (left + gx * CELL - x[i]) ** 2 + (top + gy * CELL - y[i]) ** 2;
+      if (d < FEEL * FEEL) wet[gy * w + gx] += (1 - d / (FEEL * FEEL)) ** 2;
+    }
+  }
+  for (const o of rounds) for (let gy = 0; gy < h; gy++) for (let gx = 0; gx < w; gx++) {
+    const d = Math.hypot(left + gx * CELL - o.x, top + gy * CELL - o.y) - o.r;
+    if (d < 5) wet[gy * w + gx] = Math.min(wet[gy * w + gx], EDGE * Math.max(0, d / 5) * 0.99);
+  }
+  // Every edge point lies between two neighbours, and gets a number of its own. The ice is always on the same hand.
+  const next = new Map<number, number>();
+  const spot = (id: number) => {
+    const down = id % 2;
+    const g = (id - down) / 2;
+    const o = down ? g + w : g + 1;
+    const t = (EDGE - wet[g]) / (wet[o] - wet[g]);
+    const [gx, gy] = [g % w, Math.floor(g / w)];
+    return { x: left + (gx + (down ? 0 : t)) * CELL, y: top + (gy + (down ? t : 0)) * CELL };
+  };
+  for (let gy = 0; gy < h - 1; gy++) for (let gx = 0; gx < w - 1; gx++) {
+    const g = gy * w + gx;
+    const [a, b, c, d] = [wet[g] >= EDGE, wet[g + 1] >= EDGE, wet[g + w + 1] >= EDGE, wet[g + w] >= EDGE];
+    const [north, east, south, west] = [g * 2, (g + 1) * 2 + 1, (g + w) * 2, g * 2 + 1];
+    if (a && !b) next.set(north, d ? (c ? east : south) : (c ? east : west));
+    if (b && !c) next.set(east, a ? (d ? south : west) : (d ? south : north));
+    if (c && !d) next.set(south, b ? (a ? west : north) : (a ? west : east));
+    if (d && !a) next.set(west, c ? (b ? north : east) : (b ? north : south));
+  }
+  const loops: { x: number; y: number }[][] = [];
+  while (next.size) {
+    const from = next.keys().next().value!;
+    const loop: { x: number; y: number }[] = [];
+    for (let at: number | undefined = from; at !== undefined && next.has(at);) {
+      loop.push(spot(at));
+      const to: number = next.get(at)!;
+      next.delete(at);
+      at = to;
+    }
+    const thin = simple(soft(loop));
+    if (thin.length > 3) loops.push(thin);
+  }
+  return loops;
+}
+
+/** Takes the small steps out of a loop. */
+function soft(loop: { x: number; y: number }[]) {
+  let now = loop;
+  for (let round = 0; round < 3; round++) now = now.map((p, i) => {
+    const a = now[(i + now.length - 1) % now.length];
+    const b = now[(i + 1) % now.length];
+    return { x: (a.x + 2 * p.x + b.x) / 4, y: (a.y + 2 * p.y + b.y) / 4 };
+  });
+  return now;
+}
+
+/** Leaves out points that lie on a straight line, and those too close to the one before. */
+function simple(loop: { x: number; y: number }[]) {
+  const out: { x: number; y: number }[] = [];
+  loop.forEach((p, i) => {
+    const a = out[out.length - 1];
+    const b = loop[(i + 1) % loop.length];
+    if (a) {
+      const far = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      if (Math.hypot(p.x - a.x, p.y - a.y) < 1.5 || (far < 40 && Math.abs((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / far < 0.35)) return;
+    }
+    out.push(p);
+  });
+  return out;
 }

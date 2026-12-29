@@ -1,4 +1,4 @@
-import { COPIES, COPY_KINDS, Sim, stepsPerSecond } from './sim';
+import { COPIES, COPY_KINDS, CORNS, Sim, stepsPerSecond } from './sim';
 import { rowOf } from './shapes';
 import type { Level, Placed, Point, SimEvent } from './types';
 
@@ -17,8 +17,17 @@ const DEG = 180 / Math.PI;
 
 /** Whether anything can come out twice in this level. */
 export const canCopy = (level: Level) => !!level.copiers || level.tools.some((t) => t.kind === 'copier');
+/** Whether anything can get bigger or smaller. */
+export const canGrow = (level: Level) => !!level.sizers || level.tools.some((t) => t.kind === 'sizer');
+/** The most grains and the most drops of water there can be. */
+export const mostCorn = (level: Level) => (level.corn ? (canCopy(level) ? CORNS : level.corn.length) : 0);
+export const mostDrops = (level: Level) => (level.taps ?? []).reduce((n, t) => n + t.drops, 0) * (canCopy(level) ? 2 : 1);
 
-/** Where each kind of number starts in a row: ball, tilt, focus, loose balls, dominoes, marbles, buckets, boards, buttons, switched boards, glass, twins, water. Loose balls turn in degrees, and a twin starts with its kind. */
+/** Numbers for each twin (kind, x, y, angle, size) and for each grain (x, y, angle, radius). */
+export const TWIN = 5;
+export const GRAIN = 4;
+
+/** Where each kind of number starts in a row: ball, tilt, focus, loose balls, dominoes, marbles, buckets, boards, buttons, switched boards, glass, twins, sizes, popcorn, water. Loose balls turn in degrees, and a twin starts with its kind. */
 export function rowLayout(level: Level, looseCount: number) {
   const loose = 5;
   const tiles = loose + looseCount * 3;
@@ -29,10 +38,13 @@ export function rowLayout(level: Level, looseCount: number) {
   const standing = pressed + (level.buttons?.length ?? 0);
   const broken = standing + (level.doors?.length ?? 0);
   const twins = broken + (level.panes?.length ?? 0);
-  const drops = twins + (canCopy(level) ? COPIES * 4 : 0);
-  // How many drops there are, then x and y of each.
-  const wet = level.taps ? 1 + 2 * level.taps.reduce((n, t) => n + t.drops, 0) : 0;
-  return { loose, tiles, beads, sunk, turned, pressed, standing, broken, twins, drops, size: drops + wet };
+  // How large the ball and each loose ball is against how it started.
+  const sizes = twins + (canCopy(level) ? COPIES * TWIN : 0);
+  const corn = sizes + (canGrow(level) ? 1 + looseCount : 0);
+  const drops = corn + mostCorn(level) * GRAIN;
+  // How many drops there are, for how many seconds they have been ice, then x and y of each.
+  const wet = level.taps ? 2 + 2 * mostDrops(level) : 0;
+  return { loose, tiles, beads, sunk, turned, pressed, standing, broken, twins, sizes, corn, drops, size: drops + wet };
 }
 
 export type RowLayout = ReturnType<typeof rowLayout>;
@@ -99,7 +111,7 @@ export class Recorder {
     const last = Math.min(until, this.decided, this.blocks.length * BLOCK - 1);
     for (let r = 0; r <= last; r += every) {
       dots.push({ x: this.at(r, 0), y: this.at(r, 1) });
-      for (let k = this.layout.twins; k < this.layout.drops && this.at(r, k); k += 4) if (COPY_KINDS[this.at(r, k)] === 'ball') dots.push({ x: this.at(r, k + 1), y: this.at(r, k + 2) });
+      for (let k = this.layout.twins; k < this.layout.sizes && this.at(r, k); k += TWIN) if (COPY_KINDS[this.at(r, k)] === 'ball') dots.push({ x: this.at(r, k + 1), y: this.at(r, k + 2) });
       if (!withLoose) continue;
       this.looseIds.forEach((_, i) => {
         const k = this.layout.loose + i * 3;
@@ -128,11 +140,20 @@ export class Recorder {
     sim.pressed.forEach((s) => put(Math.min(1, s / SINK)));
     sim.standing.forEach((there, i) => put(this.shown[i] = Math.max(0, Math.min(1, this.shown[i] + (there ? 1 : -1) / (FADE * RATE)))));
     sim.broken.forEach((s) => put(Math.min(SHATTER, s)));
-    for (const p of sim.copies) { put(COPY_KINDS.indexOf(p.kind)); put(p.x); put(p.y); put(p.angle); }
+    for (const p of sim.copies) { put(COPY_KINDS.indexOf(p.kind)); put(p.x); put(p.y); put(p.angle); put(p.size); }
+    const start = (this.row % BLOCK) * layout.size;
+    if (layout.corn > layout.sizes) {
+      k = start + layout.sizes;
+      sim.sizes.forEach(put);
+    }
+    if (layout.drops > layout.corn) {
+      k = start + layout.corn;
+      for (const p of sim.kernels) { put(p.x); put(p.y); put(p.angle); put(p.r); }
+    }
     if (sim.drops) {
-      const { count, x, y } = sim.drops;
-      k = ((this.row % BLOCK) * layout.size) + layout.drops;
-      put(count);
+      const { count, x, y, ice } = sim.drops;
+      k = start + layout.drops;
+      put(count); put(ice);
       for (let i = 0; i < count; i++) { put(x[i]); put(y[i]); }
     }
     if (++this.row % BLOCK === 0) {

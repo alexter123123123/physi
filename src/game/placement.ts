@@ -1,4 +1,4 @@
-import { bombShape, canTurn, copierShape, crateShape, magnetShape, beltShape, buttonShape, paneShape, ringShape, BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
+import { CORN, sizerShape, stoveShape, tapShape, bombShape, canTurn, copierShape, crateShape, magnetShape, beltShape, buttonShape, paneShape, ringShape, BALL_RADIUS, BALLOON_RADIUS, BASKET, BUCKET, fanShape, flapShape, GATE, IRON_RADIUS, leverShape, MARBLE_RADIUS, place, rowOf, SEESAW, seesawAngle, toolShapes, woodShape } from './shapes';
 import { BOARD, type Level, type Placed, type Point, type Spot, type ToolKind } from './types';
 
 /** Tools snap to this many board units, so aiming never needs pixel precision. */
@@ -79,6 +79,9 @@ function sceneShapes(level: Level): Point[][] {
     ...(level.magnets ?? []).map(magnetShape),
     ...(level.copiers ?? []).map(copierShape),
     ...(level.bombs ?? []).map(bombShape),
+    ...(level.sizers ?? []).map(sizerShape),
+    ...(level.taps ?? []).map(tapShape),
+    ...(level.stoves ?? []).map(stoveShape),
     ...(level.crates ?? []).map(crateShape),
   ];
   for (const p of level.irons ?? []) {
@@ -98,6 +101,7 @@ function sceneShapes(level: Level): Point[][] {
     });
   }
   for (const m of level.marbles ?? []) shapes.push(box(m.x - MARBLE_RADIUS, m.y - MARBLE_RADIUS, m.x + MARBLE_RADIUS, m.y + MARBLE_RADIUS));
+  for (const c of level.corn ?? []) shapes.push(box(c.x - CORN.small, c.y - CORN.small, c.x + CORN.small, c.y + CORN.small));
   for (const h of level.hoists ?? []) {
     // The whole way the bucket and the gate travel has to stay free.
     const { bucket: b, gate: g, travel } = h;

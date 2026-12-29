@@ -10,7 +10,7 @@ import type { Layout } from './layout';
 import { Sprites, type Put, type Sheet } from './sprites';
 import { C } from './theme';
 
-type Kind = 'dust' | 'spark' | 'glass' | 'twin' | 'blast' | 'flip';
+type Kind = 'dust' | 'spark' | 'glass' | 'twin' | 'blast' | 'flip' | 'frost' | 'grow' | 'shrink';
 export type Puff = Hit & { kind: Kind; /** In seconds of the run. */ born: number; power: number };
 
 const LIFE = 0.5; // seconds a puff lasts
@@ -112,7 +112,7 @@ export const Puffs = memo(function Puffs({ sheet, fx, basket, burst }: { sheet: 
     'worklet';
     const now = clock.value;
     for (const { kind, x, y, nx, ny, born, power } of puffs.value) {
-      const t = (now - born) / (kind === 'blast' || kind === 'flip' ? LONG : LIFE);
+      const t = (now - born) / (kind === 'blast' || kind === 'flip' || kind === 'frost' ? LONG : LIFE);
       if (t <= 0 || t >= 1) continue;
       if (kind === 'blast') {
         const out = 1 - (1 - t) ** 4;
@@ -141,6 +141,25 @@ export const Puffs = memo(function Puffs({ sheet, fx, basket, burst }: { sheet: 
           const from = ((j * 0.27) % 1) * 0.35;
           const go = Math.max(0, Math.min(1, (t - from) / 0.65));
           put('arrow', 24 + ((j * 131) % 347), y + ny * (go * 760 - 380), ny < 0 ? 0 : Math.PI, 1.5 * Math.sin(Math.PI * go));
+        }
+        continue;
+      }
+      if (kind === 'frost') {
+        // Snowflakes all over the view, out from the button.
+        const out = 1 - (1 - t) ** 2;
+        for (let j = 0; j < 26; j++) {
+          const a = j * 2.4;
+          const far = (30 + ((j * 83) % 260)) * out;
+          put('flake', x + Math.cos(a) * far, y + Math.sin(a) * far + 26 * t * t, a + t * (j % 2 ? 1.6 : -1.6), (0.7 + (j % 3) * 0.35) * Math.sin(Math.PI * t ** 0.6));
+        }
+        continue;
+      }
+      if (kind === 'grow' || kind === 'shrink') {
+        // Dots that fly apart, or come together.
+        const far = kind === 'grow' ? 14 + 30 * Math.sqrt(t) : 44 - 34 * Math.sqrt(t);
+        for (let j = 0; j < 9; j++) {
+          const a = (j / 9) * 2 * Math.PI + 0.3;
+          put('mint', x + Math.cos(a) * far, y + Math.sin(a) * far, 0, 0.9 * (1 - t));
         }
         continue;
       }

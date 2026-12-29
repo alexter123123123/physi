@@ -72,9 +72,18 @@ export function check(level: Level) {
     });
 
     // The same for crates that fly, and for twins that make twins.
-    if (level.crates || level.copiers || level.tools.some((t) => t.kind === 'copier')) await t.test('it still wins when the first ball falls slightly differently', () => {
+    if (level.irons && (level.crates || level.copiers || level.tools.some((t) => t.kind === 'copier'))) await t.test('it still wins when the first ball falls slightly differently', () => {
       for (let i = 1; i <= 12; i++) {
         const nudged = { ...level, irons: level.irons!.map((m) => ({ ...m, x: m.x + Math.sin(i * 7) * 0.05 })) };
+        assert.equal(simulate(nudged, answer).result, 'win', `nudge ${i}`);
+      }
+    });
+
+    // And for hundreds of drops, and for popcorn.
+    if (level.taps || level.corn) await t.test('it still wins when the water or the grains start slightly differently', () => {
+      for (let i = 1; i <= 8; i++) {
+        const off = Math.sin(i * 7) * 0.05;
+        const nudged = { ...level, taps: level.taps?.map((p) => ({ ...p, x: p.x + off })), corn: level.corn?.map((p, j) => ({ x: p.x + Math.sin(i * 7 + j) * 0.05, y: p.y })) };
         assert.equal(simulate(nudged, answer).result, 'win', `nudge ${i}`);
       }
     });

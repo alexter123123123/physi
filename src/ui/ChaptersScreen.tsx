@@ -16,10 +16,10 @@ const EDGE = 16;
 const GAP = 16;
 
 type Opens = { onOpen: (chapter: number) => void; onPlay: (level: number) => void };
-type Props = Opens & { best: Best; /** The chapter to show first: the one the player comes from. */ at?: number; onBack: () => void; onWater: () => void };
+type Props = Opens & { best: Best; /** The chapter to show first: the one the player comes from. */ at?: number; onBack: () => void };
 
 /** One card for each chapter, with a button for every level in it. The levels with their pictures are a page further. */
-export function ChaptersScreen({ best, at, onOpen, onPlay, onBack, onWater }: Props) {
+export function ChaptersScreen({ best, at, onOpen, onPlay, onBack }: Props) {
   const list = useRef<ScrollViewInstance>(null);
   const { width } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
@@ -35,10 +35,6 @@ export function ChaptersScreen({ best, at, onOpen, onPlay, onBack, onWater }: Pr
             <Card chapter={c} best={best} width={card} onOpen={onOpen} onPlay={onPlay} />
           </View>
         ))}
-        <Pressable onPress={onWater} accessibilityRole="button" style={({ pressed }) => [styles.water, { width: card }, pressed && styles.down]}>
-          <Text style={[styles.name, styles.light]} maxFontSizeMultiplier={1.2}>Try the water</Text>
-          <Text style={[styles.count, styles.light]} maxFontSizeMultiplier={1.2}>A test for chapter 6</Text>
-        </Pressable>
       </ScrollView>
     </View>
   );
@@ -101,7 +97,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: C.sheet },
   list: { paddingHorizontal: EDGE, paddingTop: 4, gap: GAP, flexDirection: 'row', flexWrap: 'wrap' },
   card: { borderRadius: 14, borderWidth: 3, borderColor: C.walnut[1], backgroundColor: '#f2eee1', overflow: 'hidden' },
-  water: { borderRadius: 14, backgroundColor: '#22618f', paddingHorizontal: 16, paddingVertical: 12 },
   head: { flexDirection: 'row' },
   window: { width: 104, height: 104, borderRightWidth: 3, borderBottomWidth: 3, borderColor: C.walnut[1], borderBottomRightRadius: 10, overflow: 'hidden' },
   picture: { width: '100%', height: '100%' },

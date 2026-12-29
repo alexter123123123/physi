@@ -11,7 +11,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Try } from '../playtest/types';
-import { airLanes, BELT, canTurn, COPIER, comesLoose, windbreaks } from '../game/shapes';
+import { airLanes, BELT, canTurn, COPIER, comesLoose, STOVE, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import {
   Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, Trampoline, trampolineOutline,
@@ -20,7 +20,7 @@ import { AskAfterWin, AskWhy } from './Ask';
 import { Backdrop, Machine } from './Board';
 import { Air } from './crowds';
 import { BoardStar, Comet, FlyingStar, HeaderStar, Iris, Puffs, SkyMarker } from './effects';
-import { Belt, Bomb, Copier, Magnet, MagnetField, Ring, RingFlash } from './gadgets';
+import { Belt, Bomb, Copier, Heat, Magnet, MagnetField, Ring, RingFlash, Sizer, Stove } from './gadgets';
 import { useFeedback } from './feedback';
 import { HintSpot, Lamp, useHint } from './hint';
 import { HEADER, layoutFor, type Layout } from './layout';
@@ -42,7 +42,7 @@ const rad = (deg: number) => {
 
 const LAMP = 272; // where the hint lamp is, across the board
 
-const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon', ring: 'Teleport', belt: 'Belt', magnet: 'Magnet', copier: 'Times two', bomb: 'Dynamite' };
+const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon', ring: 'Teleport', belt: 'Belt', magnet: 'Magnet', copier: 'Times two', bomb: 'Dynamite', sizer: 'Funnel', stove: 'Hot plate' };
 
 type Props = {
   level: Level;
@@ -426,6 +426,9 @@ function ToolSprite({ sheet, tool, sag, flow, flash, reach, nail, docked, view }
       {kind === 'magnet' && !docked && <MagnetField />}
       {kind === 'magnet' && <Magnet />}
       {kind === 'copier' && <Copier width={COPIER.tool} />}
+      {kind === 'sizer' && <Sizer />}
+      {kind === 'stove' && !docked && <Heat width={STOVE.tool} />}
+      {kind === 'stove' && <Stove width={STOVE.tool} />}
       {kind === 'bomb' && <Bomb gone={tool.gone} />}
       {kind === 'iron' && nail && <Nail />}
       {kind === 'iron' && <Iron turn={tool.turn} />}
@@ -452,6 +455,8 @@ const STEMS: Record<ToolKind, { above: number; below: number }> = {
   magnet: { above: 0, below: 18 },
   copier: { above: 12, below: 12 },
   bomb: { above: 0, below: 0 },
+  sizer: { above: 18, below: 18 },
+  stove: { above: 6, below: 6 },
 };
 
 function KnobShape() {

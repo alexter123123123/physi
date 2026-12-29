@@ -61,7 +61,7 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 | `src/game` | Physics, sizes, placement rules |
 | `src/levels` | One file per chapter |
 | `src/app` | The screens, by Expo Router: home, settings, chapters, one chapter, one level |
-| `src/ui` | What the screens show: art, sound, touch. `gadgets.tsx` draws the objects of chapters 3 and 5, `Flood.tsx` the water |
+| `src/ui` | What the screens show: art, sound, touch. `gadgets.tsx` draws the objects of chapters 3, 5 and 6, `Flood.tsx` the water and ice, `crowds.tsx` everything there is many of |
 | `scripts` | Level checker, sound maker, pictures for the menu |
 
 [db]: https://expo.dev/blog/doodle-brawl-drawn-in-code

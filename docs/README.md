@@ -14,7 +14,7 @@ Read these before adding a tool, a level or a screen.
 10. [Chapter 4](10-chapter-4.md): no new objects, tricks outside the box, and the hint lamp
 11. [Playtesting](11-playtesting.md): what makes players want one more level, what debug mode notes, and how a level is judged
 12. [Ideas for chapter 5](12-chapter-5-ideas.md): eight new objects to choose from, and what their physics tests showed
-13. [Chapters 5 and 6](13-chapters-5-and-6.md): magnets, times two, gravity, dynamite, and how water works
+13. [Chapters 5 and 6](13-chapters-5-and-6.md): magnets, times two, gravity, dynamite, water, frost, popcorn and the funnel
 14. [Sources](sources.md): everything these are based on
 
 These are notes in our own words. The original articles and slides belong to their authors and this

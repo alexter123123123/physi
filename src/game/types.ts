@@ -4,7 +4,7 @@ export const BOARD = { width: 390, height: 550 } as const;
 export type Point = { x: number; y: number };
 export type Spot = Point & { angle: number };
 
-export type ToolKind = 'plank' | 'trampoline' | 'iron' | 'fan' | 'balloon' | 'ring' | 'belt' | 'magnet' | 'copier' | 'bomb';
+export type ToolKind = 'plank' | 'trampoline' | 'iron' | 'fan' | 'balloon' | 'ring' | 'belt' | 'magnet' | 'copier' | 'bomb' | 'sizer' | 'stove';
 export type Placed = Spot & { id: string; kind: ToolKind };
 
 /** Fixed wood: a shelf when wide, a wall when tall. */
@@ -34,8 +34,8 @@ export type Flap = Point & { length: number; drop: number; lift?: number };
  */
 export type Hoist = { bucket: Point; gate: Point; travel: number } & ({ pulleys: number; pump?: undefined } | { pump: number; pulleys?: undefined });
 
-/** A push button. At 0 degrees it faces up. The first thing that touches it presses it, and it stays down. With `flip` it turns gravity over. */
-export type Button = Spot & { flip?: true };
+/** A push button. At 0 degrees it faces up. The first thing that touches it presses it, and it stays down. With `flip` it turns gravity over, with `cold` it turns all water into ice. */
+export type Button = Spot & { flip?: true; cold?: true };
 
 /** A board that a button switches. A red one is there until the button is pressed, a green one appears at that moment. */
 export type Door = Wood & { button: number; color: 'red' | 'green' };
@@ -46,8 +46,13 @@ export type Belt = Point & { width: number; angle?: number; left?: boolean; butt
 /** A basket. `upside` hangs it from the ceiling with its opening down, for a ball that falls up. */
 export type Basket = Point & { upside?: true };
 
-/** A line between two posts. Whatever crosses it comes out twice. */
+/** Pours this many drops of water. */
 export type Tap = Point & { drops: number };
+
+/** A plate that is always hot. Popcorn above it pops, also through the bottom of a pot. */
+export type Stove = Spot & { width: number };
+
+/** A line between two posts. Whatever crosses it comes out twice. */
 export type Copier = Spot & { width: number };
 
 export type LevelPlan = {
@@ -91,8 +96,12 @@ export type LevelPlan = {
   bombs?: Point[];
   /** Light wooden crates, already settled. */
   crates?: Point[];
-  /** Taps, which pour this many drops of water once the run starts. */
   taps?: Tap[];
+  /** Funnels. What goes in at the narrow end, at the bottom at 0 degrees, comes out bigger. The other way round it gets smaller. */
+  sizers?: Spot[];
+  /** Popcorn that has not popped yet, already settled. */
+  corn?: Point[];
+  stoves?: Stove[];
   /** Glass. It carries the basketball, and breaks under anything that lands hard. */
   panes?: Wood[];
   /** Teleports, facing up at 0 degrees. Two in a row belong together. The last one may be waiting for the player's. */
@@ -128,6 +137,14 @@ export type SimEvent =
   | { type: 'copy'; x: number; y: number }
   /** Gravity turned over. */
   | { type: 'flip'; up: boolean }
+  /** Something went through a funnel. */
+  | { type: 'size'; x: number; y: number; big: boolean }
+  /** A grain popped. */
+  | { type: 'corn'; x: number; y: number }
+  /** The taps have run dry. */
+  | { type: 'dry' }
+  /** All water turned into ice. */
+  | { type: 'freeze' }
   | { type: 'boom'; id: string; x: number; y: number }
   | { type: 'smash'; index: number }
   | { type: 'win' }

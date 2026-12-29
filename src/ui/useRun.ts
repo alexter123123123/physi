@@ -15,6 +15,7 @@ export type Phase = 'edit' | 'run' | 'won';
 
 const DOT_EVERY = RATE / 24; // rows between trail dots, so wider gaps mean a faster ball
 const TICK_GAP = 90; // milliseconds between the small sounds of dominoes and marbles
+const POP_GAP = 55; // the same for popcorn
 
 /** Milliseconds a frame spent on working out a run: while the player looks at the board, and while the run is shown. */
 const BUDGET = { waiting: 5, running: 9 };
@@ -49,7 +50,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const chain = camera.travel > 0 || !!(level.hoists ?? level.dominoes ?? level.levers ?? level.flaps ?? level.buttons ?? level.belts ?? level.panes ?? level.rings ?? level.bombs ?? level.crates);
   const tape = useRef<{ key: string; recorder: Recorder } | null>(null);
   const work = useRef(0);
-  const heard = useRef({ events: 0, tick: 0 });
+  const heard = useRef({ events: 0, tick: 0, pop: 0 });
   const putBack = useRef<() => void>(() => {});
   const running = useRef(false);
   const bombs = useRef<readonly ToolState[]>([]);
@@ -86,6 +87,21 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
     } else if (e.type === 'flip') {
       feedback.flip();
       show.puff('flip', { x: 0, y: camera.at() + BOARD.height / 2, nx: 0, ny: e.up ? -1 : 1 }, 1, born);
+    } else if (e.type === 'size') {
+      if (e.big) feedback.grow();
+      else feedback.shrink();
+      show.puff(e.big ? 'grow' : 'shrink', { x: e.x, y: e.y, nx: 0, ny: -1 }, 1, born);
+    } else if (e.type === 'corn') {
+      if (now - heard.current.pop < POP_GAP) return;
+      heard.current.pop = now;
+      feedback.corn(0.45 + 0.4 * Math.abs(Math.sin(e.x)));
+    } else if (e.type === 'dry') {
+      feedback.pour(false);
+    } else if (e.type === 'freeze') {
+      feedback.pour(false);
+      feedback.freeze();
+      const from = level.buttons!.find((b) => b.cold)!;
+      show.puff('frost', { x: from.x, y: from.y, nx: 0, ny: -1 }, 1, born);
     } else if (e.type === 'boom') {
       feedback.boom();
       show.shake();
@@ -164,6 +180,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
 
   const reset = useCallback(() => {
     over.current?.('stopped');
+    feedback.pour(false);
     running.current = false;
     player.stop();
     putSceneBack(level, scene);
@@ -174,7 +191,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
     taken.forEach((t) => { t.value = 0; });
     setGot(0);
     setPhase('edit');
-  }, [burst, level, player, scene, show, taken]);
+  }, [burst, feedback, level, player, scene, show, taken]);
 
   const start = useCallback((spots: readonly Placed[], tools: readonly ToolState[]) => {
     prepare(spots);
@@ -195,7 +212,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
         tool.turn.value = 0;
       }
     };
-    heard.current = { events: 0, tick: 0 };
+    heard.current = { events: 0, tick: 0, pop: 0 };
     running.current = true;
     setPhase('run');
     // The view may be at the other end of the machine: go back to the start first.
@@ -205,6 +222,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       wait = 0.36;
     }
     camera.startRun();
+    if (level.taps) feedback.pour(true);
     const run = player.start(recorder, loose, wait);
     const from = performance.now();
     over.current = (end) => {
@@ -226,6 +244,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       if (recorder.result === 'win') {
         running.current = false;
         player.stop();
+        feedback.pour(false);
         setGot(recorder.stars.filter(Boolean).length);
         setPhase('won');
         startTransition(() => setTrail(dots)); // hidden behind the party
@@ -239,9 +258,12 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       camera.glide((recorder.stoppedAt ?? level.ball).y, 500);
     };
     workOn();
-  }, [camera, chain, level, onTry, player, prepare, reset, scene, workOn]);
+  }, [camera, chain, feedback, level, onTry, player, prepare, reset, scene, workOn]);
 
-  useEffect(() => () => cancelAnimationFrame(work.current), []);
+  useEffect(() => () => {
+    cancelAnimationFrame(work.current);
+    feedback.pour(false);
+  }, [feedback]);
 
   return { phase, got, misses, trail, taken, scene, sag, burst, dip, flash, fx, prepare, start, reset };
 }

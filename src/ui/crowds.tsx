@@ -2,7 +2,8 @@
 import { memo, useCallback } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 
-import { BELT, DOMINO, FAN } from '../game/shapes';
+import { GRAIN, TWIN } from '../game/recorder';
+import { BELT, CORN, DOMINO, FAN } from '../game/shapes';
 import { COPIES, COPY_KINDS } from '../game/sim';
 import { BIG, Sprites, type Put, type Sheet } from './sprites';
 
@@ -27,21 +28,36 @@ export const Marbles = memo(function Marbles({ sheet, beads, count }: { sheet: S
   return <Sprites sheet={sheet} most={count} draw={draw} />;
 });
 
-/** What the times two lines have made. `twins` holds the kind, x, y and angle of each, one after the other. */
+/** What the times two lines have made. `twins` holds the kind, x, y, angle and size of each, one after the other. */
 export const Twins = memo(function Twins({ sheet, twins }: { sheet: Sheet; twins: SharedValue<number[]> }) {
   const draw = useCallback((put: Put) => {
     'worklet';
     const all = twins.value;
-    for (let i = 0; i < all.length; i += 4) {
+    for (let i = 0; i < all.length; i += TWIN) {
       const kind = COPY_KINDS[all[i]];
+      const size = all[i + 4];
       const x = all[i + 1];
       const y = all[i + 2];
-      put(kind, x, y, 0, 1);
-      if (kind === 'ball') { put('seam', x, y, all[i + 3], 1); put('shine', x, y, 0, 1); }
-      if (kind === 'iron') { put('holes', x, y, all[i + 3], 1); put('ironShine', x, y, 0, 1); }
+      put(kind, x, y, 0, size);
+      if (kind === 'ball') { put('seam', x, y, all[i + 3], size); put('shine', x, y, 0, size); }
+      if (kind === 'iron') { put('holes', x, y, all[i + 3], size); put('ironShine', x, y, 0, size); }
     }
   }, [twins]);
   return <Sprites sheet={sheet} most={COPIES + 12} draw={draw} />;
+});
+
+/** Popcorn. `corn` holds x, y, angle and radius of each, and `most` how many there can be. A grain that has started to pop is popcorn. */
+export const Popcorn = memo(function Popcorn({ sheet, corn, most }: { sheet: Sheet; corn: SharedValue<number[]>; most: number }) {
+  const draw = useCallback((put: Put) => {
+    'worklet';
+    const all = corn.value;
+    for (let i = 0; i < all.length; i += GRAIN) {
+      const r = all[i + 3];
+      if (r < CORN.small * 1.2) put('grain', all[i], all[i + 1], all[i + 2] + i, 1);
+      else put('popcorn', all[i], all[i + 1], all[i + 2] + i, r / CORN.big);
+    }
+  }, [corn]);
+  return <Sprites sheet={sheet} most={most} draw={draw} />;
 });
 
 const RIDGE = 23; // units between two ridges, about

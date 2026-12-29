@@ -23,9 +23,10 @@ const server = createServer((q, r) => {
 await new Promise((ok) => server.listen(0, ok));
 
 // Level ids in playing order, read from the level files themselves.
-const ids = ['chapter1.ts', 'chapter2.ts', 'chapter3.ts', 'chapter4.ts', 'chapter5.ts'].flatMap((f) => [...readFileSync(join(here, 'src/levels', f), 'utf8').matchAll(/^    id: (\d+),$/gm)].map((m) => Number(m[1])));
+const FILES = [1, 2, 3, 4, 5, 6].map((n) => `chapter${n}.ts`);
+const ids = FILES.flatMap((f) => [...readFileSync(join(here, 'src/levels', f), 'utf8').matchAll(/^    id: (\d+),$/gm)].map((m) => Number(m[1])));
 /** The part of a level that stands for its chapter, on the card in the menu. */
-const COVERS = [{ chapter: 1, id: 46, y: 112 }, { chapter: 2, id: 24, y: 176 }, { chapter: 3, id: 49, y: 230 }, { chapter: 4, id: 50, y: 112 }, { chapter: 5, id: 65, y: 90 }];
+const COVERS = [{ chapter: 1, id: 46, y: 112 }, { chapter: 2, id: 24, y: 176 }, { chapter: 3, id: 49, y: 230 }, { chapter: 4, id: 50, y: 112 }, { chapter: 5, id: 65, y: 90 }, { chapter: 6, id: 69, y: 318 }];
 /** A picture of the bare curtain is about 6 kB, one of a level more than 40. */
 const EMPTY = 20_000;
 const folder = join(here, 'assets/levels');
@@ -59,4 +60,4 @@ await browser.close();
 server.close();
 
 const hash = (f) => createHash('sha1').update(readFileSync(join(here, 'src/levels', f))).digest('hex');
-writeFileSync(join(folder, 'made-from.json'), `${JSON.stringify({ 'chapter1.ts': hash('chapter1.ts'), 'chapter2.ts': hash('chapter2.ts'), 'chapter3.ts': hash('chapter3.ts'), 'chapter4.ts': hash('chapter4.ts') }, null, 2)}\n`);
+writeFileSync(join(folder, 'made-from.json'), `${JSON.stringify(Object.fromEntries(FILES.map((f) => [f, hash(f)])), null, 2)}\n`);

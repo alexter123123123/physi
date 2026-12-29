@@ -28,6 +28,11 @@ function useMakeFeedback() {
   const smash = useAudioPlayer(require('../../assets/sounds/smash.wav'), QUIET);
   const pop = useAudioPlayer(require('../../assets/sounds/pop.wav'), QUIET);
   const flip = useAudioPlayer(require('../../assets/sounds/flip.wav'), QUIET);
+  const corn = useAudioPlayer(require('../../assets/sounds/corn.wav'), QUIET);
+  const grow = useAudioPlayer(require('../../assets/sounds/grow.wav'), QUIET);
+  const shrink = useAudioPlayer(require('../../assets/sounds/shrink.wav'), QUIET);
+  const freeze = useAudioPlayer(require('../../assets/sounds/freeze.wav'), QUIET);
+  const pour = useAudioPlayer(require('../../assets/sounds/pour.wav'), QUIET);
   const boom = useAudioPlayer(require('../../assets/sounds/boom.wav'), QUIET);
   const star = useAudioPlayer(require('../../assets/sounds/star.wav'), QUIET);
   const miss = useAudioPlayer(require('../../assets/sounds/miss.wav'), QUIET);
@@ -68,12 +73,26 @@ function useMakeFeedback() {
       smash: () => { play(smash); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
       pop: () => play(pop, 0.7),
       flip: () => { play(flip); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
+      /** Popcorn also comes in dozens. */
+      corn: (strength: number) => play(corn, strength),
+      grow: () => { play(grow, 0.8); buzz(() => Haptics.impactAsync(Impact.Medium)); },
+      shrink: () => { play(shrink, 0.8); buzz(() => Haptics.impactAsync(Impact.Light)); },
+      freeze: () => { play(freeze); buzz(() => Haptics.impactAsync(Impact.Rigid)); },
+      /** Running water, for as long as a tap is open. */
+      pour: (on: boolean) => {
+        if (!on) {
+          if (pour.playing) pour.pause();
+          return;
+        }
+        pour.loop = true;
+        play(pour, 0.5);
+      },
       boom: () => { play(boom); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
       star: () => { play(star); buzz(() => Haptics.impactAsync(Impact.Rigid)); },
       miss: () => { play(miss); buzz(() => Haptics.impactAsync(Impact.Soft)); },
       win: () => { play(win); buzz(() => Haptics.notificationAsync(Note.Success)); },
     };
-  }, [bounce, wood, clank, tick, click, whoosh, smash, pop, flip, boom, star, miss, win]);
+  }, [bounce, wood, clank, tick, click, whoosh, smash, pop, flip, corn, grow, shrink, freeze, pour, boom, star, miss, win]);
 }
 
 export type Feedback = ReturnType<typeof useMakeFeedback>;

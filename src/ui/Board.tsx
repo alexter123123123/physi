@@ -4,17 +4,20 @@ import { PixelRatio } from 'react-native';
 import { useAnimatedReaction, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { mostCorn } from '../game/recorder';
 import { MARBLE_RADIUS, rowOf } from '../game/shapes';
-import type { Level } from '../game/types';
+import type { Level, Spot } from '../game/types';
 import {
   Balloon, BasketBack, BucketFront, Dropper, Flap, HoistBack, Iron, Lever, Nail, Peg, Seesaw, SeesawStand, Shelf, SteelBall,
 } from './art';
-import { Dominoes, Marbles, Twins } from './crowds';
+import { Dominoes, Marbles, Popcorn, Twins } from './crowds';
 import { Tap } from './Flood';
-import { Belt, Bomb, Button, Copier, Door, Magnet, MagnetField, Pane, Ring, RingFlash, Wiring } from './gadgets';
+import { Belt, Bomb, Button, Copier, Door, Heat, Magnet, MagnetField, Pane, Ring, RingFlash, Sizer, Stove, Wiring } from './gadgets';
 import type { Sheet as Sprites } from './sprites';
 import { C } from './theme';
 import type { Scene } from './usePlayer';
+
+const spin = (s: Spot) => [{ translateX: s.x }, { translateY: s.y }, { rotate: (s.angle * Math.PI) / 180 }];
 
 export type Area = { left: number; top: number; right: number; bottom: number };
 
@@ -49,6 +52,7 @@ export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper
         {paper && <Sheet {...area} />}
         {!level.resting && <Dropper x={level.ball.x} y={level.ball.y} top={claw} />}
         <Wiring level={level} />
+        {level.stoves?.map((s, i) => <Group key={i} transform={spin(s)}><Heat width={s.width} /></Group>)}
         {level.wood.map((w, i) => <Shelf key={i} {...w} />)}
         {level.seesaw && <SeesawStand {...level.seesaw} />}
         {level.irons?.map((p, i) => !p.resting && (
@@ -58,7 +62,9 @@ export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper
         {level.rings?.map((r, i) => <Group key={i} transform={[{ translateX: r.x }, { translateY: r.y }, { rotate: (r.angle * Math.PI) / 180 }]}><Ring /></Group>)}
         {level.magnets?.map((m, i) => <Group key={i} transform={[{ translateX: m.x }, { translateY: m.y }, { rotate: (m.angle * Math.PI) / 180 }]}><MagnetField /><Magnet /></Group>)}
         {level.copiers?.map((c, i) => <Group key={i} transform={[{ translateX: c.x }, { translateY: c.y }, { rotate: (c.angle * Math.PI) / 180 }]}><Copier width={c.width} /></Group>)}
-        {level.taps?.map((t, i) => <Tap key={i} {...t} />)}
+        {level.sizers?.map((s, i) => <Group key={i} transform={spin(s)}><Sizer /></Group>)}
+        {level.stoves?.map((s, i) => <Group key={i} transform={spin(s)}><Stove width={s.width} /></Group>)}
+        {level.taps?.map((t, i) => <Tap key={i} {...t} top={claw} left={area.left} />)}
         {level.basket.upside
           ? <Group transform={[{ translateY: level.basket.y }, { scaleY: -1 }, { translateY: -level.basket.y }]}><BasketBack {...level.basket} /></Group>
           : <BasketBack {...level.basket} />}
@@ -89,13 +95,14 @@ export const Machine = memo(function Machine({ level, scene, sheet, flow, flash 
       {scene.balloons.map((b, i) => <ScenePart key={i} {...b}><Balloon /></ScenePart>)}
       {level.marbles && <Marbles sheet={sheet} beads={scene.beads} count={level.marbles.length} />}
       {scene.twins && <Twins sheet={sheet} twins={scene.twins} />}
+      {scene.corn && <Popcorn sheet={sheet} corn={scene.corn} most={mostCorn(level)} />}
       {level.hoists?.map((h, i) => <BucketFront key={i} hoist={h} sunk={scene.sunk} index={i} />)}
     </>
   );
 });
 
-function ScenePart({ x, y, children }: Record<'x' | 'y', SharedValue<number>> & { children: ReactNode }) {
-  const transform = useDerivedValue(() => [{ translateX: x.value }, { translateY: y.value }]);
+function ScenePart({ x, y, size, children }: Record<'x' | 'y' | 'size', SharedValue<number>> & { children: ReactNode }) {
+  const transform = useDerivedValue(() => [{ translateX: x.value }, { translateY: y.value }, { scale: size.value }]);
   return <Group transform={transform}>{children}</Group>;
 }
 
