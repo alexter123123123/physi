@@ -73,6 +73,8 @@ export type LevelPlan = {
   ball: Point;
   /** The ball sits on something instead of hanging from the claw. */
   resting?: boolean;
+  /** The view goes to the basketball only when it is lower than this: it floats while the interesting part happens somewhere else. */
+  late?: number;
   /** Centre of the basket. */
   basket: Basket;
   /** Every piece of wood must have a job in the level. */

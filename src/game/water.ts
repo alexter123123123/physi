@@ -376,6 +376,8 @@ export class Water {
 
 const CELL = 6; // units between two points at which the water is measured
 const FEEL = 14; // how far around it a drop counts
+/** How much further the ice stays away from something, for every unit it is bigger than a bowling ball: a film on top of it is no lid. */
+const ROOM = 0.8;
 const EDGE = 0.42; // from here on it is ice
 
 /** The outline of the water, by marching squares: every square between four points is crossed by the edge or not. */
@@ -399,7 +401,8 @@ function outline({ count, x, y }: Water, rounds: readonly { x: number; y: number
   }
   for (const o of rounds) for (let gy = 0; gy < h; gy++) for (let gx = 0; gx < w; gx++) {
     const d = Math.hypot(left + gx * CELL - o.x, top + gy * CELL - o.y) - o.r;
-    if (d < 5) wet[gy * w + gx] = Math.min(wet[gy * w + gx], EDGE * Math.max(0, d / 5) * 0.99);
+    const room = 5 + Math.max(0, o.r - 22) * ROOM;
+    if (d < room) wet[gy * w + gx] = Math.min(wet[gy * w + gx], EDGE * Math.max(0, d / room) * 0.99);
   }
   // Every edge point lies between two neighbours, and gets a number of its own. The ice is always on the same hand.
   const next = new Map<number, number>();

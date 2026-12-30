@@ -199,8 +199,8 @@ test('Better Half: your own ball presses the button, and its twin gets home', ()
 });
 
 test('the answers need the water', () => {
-  // In Sink or Swim the water is what is in the way.
-  for (const level of LEVELS) if ((level.taps || level.pools) && level.name !== 'Sink or Swim') assert.equal(simulate(dry(level), put(level, level.solution)).result, 'miss', level.name);
+  // In Sink or Swim and Hard Water the water is what is in the way.
+  for (const level of LEVELS) if ((level.taps || level.pools) && !['Sink or Swim', 'Hard Water'].includes(level.name)) assert.equal(simulate(dry(level), put(level, level.solution)).result, 'miss', level.name);
 });
 
 test('Sink or Swim: only the lake keeps the ball out, and it has to freeze before the world turns back', () => {
@@ -373,3 +373,36 @@ for (const [name, uses] of holes) {
     assert.equal(simulate(part, placed).result, 'miss');
   });
 }
+
+test('Handle with Care: the glass carries the bowling ball and breaks under the basketball', () => {
+  const level = named('Handle with Care');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  // The pane at the top breaks under the big ball, the floor holds until the button is pressed, and then the basketball breaks it.
+  const steps = all.filter((e) => /^(smash|press|size)/.test(e));
+  assert.deepEqual(steps.slice(0, 3), ['smash 2', 'size down', 'press 0']);
+  assert.ok(steps.slice(3).includes('smash 1') && !steps.includes('smash 0'));
+  // The basketball has been round many times by then. With nothing to catch it, it is too slow.
+  assert.ok(all.slice(0, all.indexOf('press 0')).filter((e) => e === 'warp').length > 4);
+  // Too heavy, it does not fit through the neck. Small but falling free, it breaks the floor. Either way nobody gets to the button.
+  for (const [tool, broken] of [['sizer', false], ['plank', true]] as const) {
+    const sim = new Sim(level, put(level, level.solution).filter((p) => p.kind !== tool));
+    const all: string[] = [];
+    while (sim.result === 'running') for (const e of sim.step()) all.push('index' in e ? `${e.type} ${e.index}` : e.type);
+    assert.equal(sim.result, 'miss', tool);
+    assert.equal(sim.pressed[0], 0, tool);
+    assert.equal(all.includes('smash 0'), broken, tool);
+  }
+});
+
+test('Hard Water: what stands in the lake when it freezes leaves a hole over the barrel', () => {
+  const level = named('Hard Water');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.ok(all.indexOf('size up') < all.indexOf('freeze') && all.indexOf('freeze') < all.indexOf('press 2'));
+  // Too small, it goes the same way and drowns. The lake freezes above it, before the run is over, so the player sees the lid.
+  const small = events(level, level.solution.map((s, i) => (level.tools[i].kind === 'sizer' ? { ...s, angle: 0 } : s)));
+  assert.ok(small.all.includes('freeze') && small.sim.result === 'miss' && small.sim.pressed[2] === 0);
+  // The magnet is what keeps the barrel free.
+  assert.equal(simulate(level, put(level, level.solution).filter((p) => p.kind !== 'magnet')).result, 'miss');
+});

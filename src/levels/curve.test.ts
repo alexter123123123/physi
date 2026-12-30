@@ -68,13 +68,17 @@ test('new objects come a few at a time, never in the last level of a chapter, an
   for (const [name, times] of met) if (!['flap', 'frost'].includes(name)) assert.ok(times >= 3, `the ${name} is only used ${times} times`);
 });
 
-test('from chapter 4 on, every level brings two things together that never met before', () => {
+test('from chapter 4 on, every level brings two things together that never met before, or in chapter X three', () => {
   const pairs = new Set<string>();
+  const trios = new Set<string>();
   CHAPTERS.forEach((c) => c.levels.forEach((l) => {
     const all = [...objects(l)].sort();
     const now = all.flatMap((a, i) => all.slice(i + 1).map((b) => `${a} and ${b}`));
-    if (c.number > 3 && !OLD.includes(l.name)) assert.ok(now.some((p) => !pairs.has(p)), `${l.name} shows no new pair`);
+    const three = all.flatMap((a, i) => all.slice(i + 1).flatMap((b, j) => all.slice(i + j + 2).map((o) => `${a}, ${b} and ${o}`)));
+    const fresh = now.some((p) => !pairs.has(p)) || (c.mark && three.some((p) => !trios.has(p)));
+    if (c.number > 3 && !OLD.includes(l.name)) assert.ok(fresh, `${l.name} shows nothing new together`);
     now.forEach((p) => pairs.add(p));
+    three.forEach((p) => trios.add(p));
   }));
 });
 

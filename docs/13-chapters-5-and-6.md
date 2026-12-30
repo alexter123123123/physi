@@ -71,7 +71,8 @@ the ring that makes things bigger needs no partner. Turning it is the puzzle, as
   picture of soft stamps, made sharp by one colour filter (`src/ui/Flood.tsx`): one extra layer and no blur.
 - **Standing water.** `pools` in a level: a lake that is there from the start and has settled before the first picture. Steel sinks in water and raises
   it, copies too, and a lake falls up when the world turns over.
-- **Frost button.** Stops every drop where it is, in the air too, and makes one solid outline around them.
+- **Frost button.** Stops every drop where it is, in the air too, and makes one solid outline around them. Whatever round thing stands in the water keeps a
+  little room, and one that has grown keeps more: the film of water that runs over it is no lid.
 - **Hot plate.** Grains (`corn`) above it pop, grow and push each other up. At most 46 grains and popcorn together, whatever the times two line does.
 - **Funnel.** Three sizes for a ball, one step at a time. A basketball or a marble that has grown breaks glass.
 
@@ -80,7 +81,8 @@ and even they never fall behind when nothing was worked out ahead.
 
 - **Buttons.** A grain is too light to press one, popcorn is not.
 - **The end of a lost run.** Water never lies quite still, and grains can go round for ever. So a run with either is over 5 seconds after the last
-  thing that was new: a ball in a place where it had not been, a pop, a copy, a button.
+  thing that was new: a ball in a place where it had not been, a pop, a copy, a button. As long as the last trickle runs, a run is not over: it can still
+  let a ball down on a button.
 
 ## What building it taught
 

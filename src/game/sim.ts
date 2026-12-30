@@ -374,8 +374,9 @@ export class Sim {
       const at = p.body.getPosition();
       if (Math.hypot(at.x - p.x, at.y - p.y) < 0.05 && Math.abs(p.body.getAngle() - p.angle) < 0.15) continue;
       p.moved = true;
-      if (this.lead !== this.body) this.lead = p.body;
+      if (this.lead !== this.body && (p.body !== this.body || !this.level.late)) this.lead = p.body;
     }
+    if (this.level.late && this.lead !== this.body && this.where(this.body).y > this.level.late) this.lead = this.body;
     if (this.belts.size || this.water || this.corn.length) for (const p of this.pieces) {
       const at = p.body.getPosition();
       if (p.at && Math.hypot(at.x - p.at.x, at.y - p.at.y) < (this.water || this.corn.length ? 0.25 : 0.06)) continue;
@@ -386,6 +387,8 @@ export class Sim {
       p.been.push(p.at);
       this.news = this.time;
     }
+    // The last trickle out of a tub can still let a ball down on something.
+    if (this.water && !this.calm) this.last = this.time;
     if (this.corn.some((c) => c.body.getLinearVelocity().length() > 0.4 && Math.abs(c.body.getPosition().x - 1.95) < 2.2)) this.last = this.time;
     let inside = false;
     for (const ball of this.balls) {
@@ -412,7 +415,7 @@ export class Sim {
       this.stillFor = this.allStill() ? this.stillFor + this.dt : 0;
 
       if (this.inBasketFor > 0.3) this.finish('win');
-      else if (this.stillFor > 0.5 || ((this.belts.size || (this.water && this.calm) || this.corn.length) && !this.cooking && this.time - this.last > 1.2) || ((this.water || this.corn.length) && !this.cooking && this.time - this.news > NOTHING_NEW) || this.warps > 24 || this.time > (this.water || this.corn.length || this.tiles.length || this.beads.length || this.doors.length || this.made.length ? MAX_SECONDS_CHAIN : MAX_SECONDS)) {
+      else if (this.stillFor > 0.5 || ((this.belts.size || (this.water && this.calm) || this.corn.length) && !this.cooking && this.time - this.last > 1.2) || ((this.water || this.corn.length) && !this.cooking && this.time - this.news > NOTHING_NEW) || (this.warps > 24 && !(this.corn.length && this.time - this.news < 4)) || this.time > (this.water || this.corn.length || this.tiles.length || this.beads.length || this.doors.length || this.made.length ? MAX_SECONDS_CHAIN : MAX_SECONDS)) {
         this.finish('miss');
       }
     }
@@ -575,6 +578,7 @@ export class Sim {
       body.createFixture({ shape: new Chain(loop.map((p) => v(p.x, p.y)), true), friction: 0.02, restitution: 0.1, userData: 'glass' });
     }
     this.events.push({ type: 'freeze' });
+    this.last = this.time;
   }
 
   /** Whether any popcorn is still going to pop. A grain that has left the heat half warm is not. */
@@ -818,14 +822,17 @@ export class Sim {
         const n = facing(ring);
         const ahead = (x - ring.x) * n.x + (y - ring.y) * n.y - RING.height / 2;
         const towards = -(vel.x * n.x + vel.y * n.y);
-        if (ahead < 0 || ahead > r + 4 || towards < 0.12) continue;
+        // What lies in the mouth of a teleport falls through, even if it has not moved yet.
+        const lies = ahead < r - RING.height + 6 && n.y * (this.up ? 1 : -1) > 0.3;
+        if (ahead < 0 || ahead > r + 4 || (towards < 0.12 && !lies)) continue;
         // Where it would go through, if nothing stopped it: something that comes in at a slant counts too.
         const aside = (x - ring.x) * n.y - (y - ring.y) * n.x;
-        const drift = ((vel.x * n.y - vel.y * n.x) / towards) * ahead;
+        const drift = lies ? 0 : ((vel.x * n.y - vel.y * n.x) / towards) * ahead;
         if (Math.abs(aside) > RING.width / 2 + 6 || Math.abs(aside + drift) > RING.opening / 2) continue;
         const speed = Math.min(WARP.most, Math.max(WARP.least, vel.length()));
         const out = facing(other);
         const far = RING.height / 2 + r + 2;
+        if (this.shut(other, out, far + r)) continue;
         // Popcorn is so small that it does not all come out in the same place.
         const beside = r <= CORN.big && this.corn.some((c) => c.body === body) ? aside : 0;
         body.setPosition(v(other.x + out.x * far - out.y * beside, other.y + out.y * far + out.x * beside));
@@ -838,6 +845,17 @@ export class Sim {
         break;
       }
     }
+  }
+
+  /** Something fixed stands so close in front of a teleport that nothing fits in between. It would come out behind it. */
+  private shut(ring: Spot, out: { x: number; y: number }, far: number) {
+    let shut = false;
+    this.world.rayCast(v(ring.x + out.x * (RING.height / 2 + 1), ring.y + out.y * (RING.height / 2 + 1)), v(ring.x + out.x * far, ring.y + out.y * far), (f) => {
+      if (!f.getBody().isStatic()) return -1;
+      shut = true;
+      return 0;
+    });
+    return shut;
   }
 
   /** Just before two things push each other: belts pull along, and glass gives way. */

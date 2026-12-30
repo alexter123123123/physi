@@ -63,7 +63,9 @@ export function check(level: Level) {
     const riding = level.belts?.some((b) => Math.abs(b.x - ball.x) < b.width / 2 && b.y > ball.y && b.y - ball.y < 40);
     const floating = level.pools?.some((p) => Math.abs(p.x - ball.x) < p.width / 2 && p.y > ball.y);
     if (level.resting && !riding && !floating) await t.test('the ball lies still until the chain reaches it', () => {
-      const sim = new Sim(level, answer);
+      // In the mouth of a teleport it is off as soon as there is a second one.
+      const inMouth = level.rings?.some((r) => Math.hypot(r.x - level.ball.x, r.y - level.ball.y) < 40);
+      const sim = new Sim(level, answer.filter((p) => !inMouth || p.kind !== 'ring'));
       while (sim.time < 0.35) sim.step();
       assert.ok(Math.hypot(sim.ball.x - level.ball.x, sim.ball.y - level.ball.y) < 1.5);
     });

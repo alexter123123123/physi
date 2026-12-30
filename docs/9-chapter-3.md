@@ -30,7 +30,7 @@ Wrong Side has a small wall at the left edge. Without it one angle in the middle
 | Red board | Is there until its button is pressed. Striped |
 | Green board | Appears when its button is pressed. Dotted, and a dashed outline before. It waits until no ball is in its way |
 | **Belt** | Runs at 1.8 metres a second, one way on top and the other way underneath. Carries things up slopes of about 30 degrees. A button can turn it around |
-| **Teleport** | In at one end, out at the middle of the other, straight ahead and just as fast. Works both ways. Its light shows which way things come out |
+| **Teleport** | In at one end, out at the middle of the other, straight ahead and just as fast. Works both ways. What lies in its mouth falls through as soon as there is a second one. With something fixed right in front of it, nothing comes out. Its light shows which way things come out |
 | **Glass** | Carries the basketball. Breaks under the bowling ball, or under a basketball at more than 6 metres a second. What breaks it goes straight on |
 
 Rules we keep:

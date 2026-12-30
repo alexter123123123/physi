@@ -104,6 +104,17 @@ the gaps, except a times two line. Of what crosses it, the copy comes out beyond
 the balloon from below. So the planks lead each of them past the same spot. Wind goes through the fence as well, and brings the balloon's copy to its button.
 Six halves, and every one has a job: the bowling ball on the right lets the balloon out on the left, the balloon on the right lets the basketball go on the left, and at the end the
 player's own ball, which never gets across, opens the barrel for its copy.
+Played: 7 tries in about 4 minutes, every hint opened, not solved yet, and liked. The player asked to leave it as it is and to build two more like it. So: do not change it.
+
+**X4. Handle with Care (88).** One glass floor between the basketball and the barrel, and the button on the far side of it. The bowling ball has to roll over that glass, and
+then the basketball has to break it. Everything the player has learned says the opposite: bowling balls break glass, basketballs do not. So the roles are swapped. The heavy ball has to
+become small *and* slow: a narrow neck in its way asks for small, and small alone still breaks the glass. The light ball has to become fast, and it has all the time in
+the world for that: a teleport over the one it lies in makes it fall in a circle until the button lets it through.
+
+**X5. Hard Water (89).** The lake freezes, and it is a lid over the barrel. Ice never breaks. The thought is *before*: whatever stands in the water when it freezes keeps its place free.
+So the bowling ball has to stand there, and it has to be big, or the water closes over it. When it drops out of its bed it leaves a hole, right above the barrel. But then it sits on the
+barrel like a plug, so a magnet has to pull it aside, and there it lets the basketball go. With the funnel upside down everything runs the same, only the ball drowns and the ice
+closes above it: one tool turned over is the whole answer. The water is the clock: the basketball floats on it, and only when the last of it is gone does it come down on the frost button.
 
 What building these taught:
 
@@ -115,6 +126,22 @@ What building these taught:
 - **Let no two helpers race.** In the first draft one bowling ball opened a trap that the other had yet to cross. A door should be opened by whoever comes by last.
 - **Wind goes through a closed door.** A fan below the ball blew it out of its open cage, and half of the machine was not needed. Only the longest hunt found it. A cage needs a roof.
 - **Solve the first half, then hunt.** The shortcut hunt rarely gets past two tools. Fixing half the answer and trying one tool everywhere in the rest found 20 ways around it had missed.
+
+- **Never let a tool stand low enough to do two jobs.** In X4 the funnel, slanted and right above the glass, made the ball small and slow at once, and the plank was not
+  needed. The long hunt found it on the second run. No floor could stop it. A neck above that place did, because only a small ball fits through. X5 had the same: a slanted funnel
+  high up made the ball big and threw it on the first button. A narrow gap *above* the button did not help, the funnel just moved below it. *Under* the button it does: a ball that is big
+  already gets stuck there. The gate belongs after the place where the second job is done.
+- **Shake the water too.** X5 won 95 of 96 tries with the tools moved, and 33 of 60 with the lake moved by a twentieth of a pixel. A meter that leaves something out says all is well.
+- **The last drops decide.** They float a ball above its button, they freeze into a lid. A drain belongs right under the thing that has to come down.
+- **After every change of the board, hunt again.** X5 had 23,000 runs without a way around it. Then the drain moved, and the next 20,000 found 420: a plank on end beside the lake kept a corner free of water.
+  What closed it was a simpler board: the basketball, the hole and the barrel on one straight line, so that every other place is no use.
+  Then only the still water was put right, and the hunt after that found a funnel leaning in the opening to the lake, where the lower plank should have been. A wedge on the wall above
+  throws the ball away from there: 350 of 6,400 funnels got it across before, 0 of 6,900 after.
+- **Luck must not press a button.** The last button of X5 hung so close to where the ball falls that a bounce could press it, and the magnet was not needed. Now it hangs where only the magnet
+  brings the ball, and without the magnet the ball plugs the barrel, which asks the question.
+- **Count wins, not signs of a win.** A quick meter that looked for "button pressed and ball big" said 0 of 17,627 while 82 places under the gap won. One look around a single lucky win found them.
+- **A pool is given by its bottom.** Set too high, its water is caught in the middle of its fall, with a notch under the ball. Look at the still picture, not only at the run.
+- **Watch the obvious answer, not only the right one.** With the bowling ball too small, the run used to end half a second before the lake froze. The player would never have seen the lid, and the lid is the question.
 
 ## The seven chapters
 
@@ -199,13 +226,15 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 29.7 on average
+**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 28.5 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
 | X1 | So Close (85) | 31.6 | 3 | 4 |  |
 | X2 | Sink or Swim (86) | 24.3 | 2 | 4 |  |
 | X3 | The Other Side (87) | 33.1 | 2.1 | 4 |  |
+| X4 | Handle with Care (88) | 24.3 | 2 | 4 |  |
+| X5 | Hard Water (89) | 29.1 | 2.3 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
@@ -229,7 +258,7 @@ Not used any more: Wrong Side (53), a second level about belts.
 
 ## Before a new level goes in
 
-- [ ] Its row in the table exists first: chapter, place, bits, objects, pair
+- [ ] Its row in the table exists first: chapter, place, bits, objects, pair (in chapter X, where the thought is what is new, three objects that never met will do)
 - [ ] The checklist in [level design](4-level-design.md)
 - [ ] `npm run find-shortcuts -- <id>` finds no win without all tools, again after **every** change to the level
 - [ ] The answer wins 40 of 40 when everything starts a hair off

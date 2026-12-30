@@ -3,9 +3,9 @@ import type { Level, LevelPlan } from '../game/types';
 /** How hard each level is, by id, and which version of the level that was measured on. Made by scripts/measure-levels.ts. */
 export type Curve = Record<number, { bits: number; of: string }>;
 
-/** Changes when anything changes that makes a level harder or easier. Names, hints and stars do not. */
+/** Changes when anything changes that makes a level harder or easier. Names, hints, stars and what the view follows do not. */
 export function fingerprint(level: Level) {
-  const { number: _, name: _name, clue: _clue, idea: _idea, stars: _stars, bait: _bait, demo: _demo, ...rest } = level;
+  const { number: _, name: _name, clue: _clue, idea: _idea, stars: _stars, bait: _bait, demo: _demo, late: _late, ...rest } = level;
   let hash = 0;
   for (const c of JSON.stringify(rest)) hash = (Math.imul(hash, 31) + c.charCodeAt(0)) | 0;
   return (hash >>> 0).toString(36);
