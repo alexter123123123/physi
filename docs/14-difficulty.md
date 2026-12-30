@@ -96,6 +96,8 @@ Played: 19 tries, 8 minutes, 2 stars, "Wow", "just right". What they liked was t
 over, the lake falls up, and if nothing else happens it falls back down and all is as before. Popcorn has to freeze it while it hangs on the ceiling. So the thought is
 *later*: the grains, too, will fall up, so their roof and their hot plate belong in the empty top of the room, where there is nothing to see yet. Popped in the bottle
 they are too big to get out. The bowling ball turns the world over and, falling up its own lane, turns it back: its ledges are the clock.
+Played: won on the 12th try after about 5 minutes, 3 stars, no hint, "Wow", "just right". What they liked was a new use of things they knew: lift the water, then freeze it so it stays up.
+Their own win holds in 113 of 120 tries when it is moved by up to 3 px (X1: 4 of 40 at 1 px).
 
 What building it taught:
 
