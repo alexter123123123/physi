@@ -33,6 +33,8 @@ needed, and in levels with crates or copies the answer still wins when the bowli
 - **Magnet**: pulls steel in front of its poles, also through wood, and never the basketball. It holds on until something throws the ball off.
 - **Times two line**: what crosses it comes out as two, side by side, up to 36 extra things in one run. Every basketball counts: one in the barrel is
   a win, and the run is lost only when all are.
+- **Times two line through a wall**: the line fits through a gap that is too narrow for what crosses it. Then the copy comes out on the other side of the wall, and what
+  crossed it stays on its own side. Both posts have to be clear of the wall.
 - **Upside-down switch**: a purple button. All that is loose falls the other way. Pressed twice in one level needs two buttons.
 - **Dynamite**: goes off when something hits it. Throws what it can see, breaks glass, and sets off other dynamite, also through walls.
 

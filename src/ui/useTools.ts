@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
 import { makeMutable, withSpring, withTiming } from 'react-native-reanimated';
 
-import { canPlace, snapAngle, snapInside, toolBounds } from '../game/placement';
+import { canPlace, slipIn, snapAngle, snapInside, toolBounds } from '../game/placement';
 import { canTurn } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Placed, type Point } from '../game/types';
 import type { Feedback } from './feedback';
@@ -91,7 +91,7 @@ export function useTools(level: Level, layout: Layout, camera: Camera, feedback:
   const live = useRef({ editing, selected });
   live.current = { editing, selected };
 
-  type Hold = { tool: Tool; before: Placed | null; spot: Placed | null; ok: boolean } & (
+  type Hold = { tool: Tool; before: Placed | null; spot: Placed | null; /** Where the finger wants it, which can be a step away from a free place. */ asked?: Point; ok: boolean } & (
     | { how: 'move'; offset: Point; angle: number }
     | { how: 'turn'; from: Placed; last: number; turned: number }
   );
@@ -155,13 +155,17 @@ export function useTools(level: Level, layout: Layout, camera: Camera, feedback:
       if (s.y > BOARD.height) {
         // Finger is over the bench: letting go puts the tool back in the tray.
         h.spot = null;
+        h.asked = undefined;
         if (windy) setPassing(null);
         h.tool.blocked.value = 0;
         h.tool.x.value = withTiming(want.x, GLIDE);
         h.tool.y.value = withTiming(want.y, GLIDE);
         return;
       }
-      show(h, { id: h.tool.id, kind: h.tool.kind, angle: h.angle, ...snapInside(want, h.tool.kind, h.angle, height) });
+      const next: Placed = { id: h.tool.id, kind: h.tool.kind, angle: h.angle, ...snapInside(want, h.tool.kind, h.angle, height) };
+      if (h.asked && h.spot && h.asked.x === next.x && h.asked.y === next.y) return; // the finger moves far more often than the tool does
+      h.asked = { x: next.x, y: next.y };
+      show(h, slipIn(level, placedRef.current, next));
     };
 
     const turn = (h: Hold & { how: 'turn' }, p: Point) => {

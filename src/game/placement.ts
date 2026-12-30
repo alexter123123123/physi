@@ -126,3 +126,16 @@ export function canPlace(level: Level, others: readonly Placed[], tool: Placed):
   const blocked = [...sceneShapes(level), ...others.filter((o) => o.id !== tool.id).flatMap(toolShapes)];
   return !toolShapes(tool).some((part) => blocked.some((b) => overlap(part, b)));
 }
+
+/**
+ * The place itself when it is free, or else the first free one a single step up, down or to a side. So a tool slips into a gap that is hardly wider
+ * than it is, without the finger having to find the one right row. When all are taken, the place as it was.
+ */
+export function slipIn(level: Level, others: readonly Placed[], tool: Placed): Placed {
+  for (const [dx, dy] of [[0, 0], [0, -GRID], [0, GRID], [-GRID, 0], [GRID, 0]]) {
+    const at = snapInside({ x: tool.x + dx, y: tool.y + dy }, tool.kind, tool.angle, level.height);
+    const next = { ...tool, ...at };
+    if (at.x === tool.x + dx && at.y === tool.y + dy && canPlace(level, others, next)) return next;
+  }
+  return tool;
+}

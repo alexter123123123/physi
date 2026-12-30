@@ -214,6 +214,23 @@ test('Sink or Swim: only the lake keeps the ball out, and it has to freeze befor
   assert.equal(simulate({ ...level, buttons: cold }, put(level, level.solution)).result, 'miss');
 });
 
+test('The Other Side: three things come out beyond the fence, and all six halves have a job', () => {
+  const level = named('The Other Side');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.deepEqual(sim.copies.map((c) => c.kind), ['iron', 'balloon', 'ball']);
+  assert.ok(sim.pressed.every((p) => p > 0));
+  // Every copy on the right, everything it was made from still on the left.
+  const fence = level.wood.find((w) => w.height === 10 && w.width === 8)!.x;
+  assert.ok(sim.copies.every((c) => c.x > fence) && [sim.ball, ...sim.loose].every((b) => b.x < fence));
+  assert.equal(all.filter((e) => e.startsWith('copy')).length, 3);
+  // Without any one of the buttons the chain stops.
+  level.buttons!.forEach((_, i) => {
+    const buttons = level.buttons!.map((b, j) => (j === i ? { ...b, x: -200 } : b));
+    assert.equal(simulate({ ...level, buttons }, put(level, level.solution)).result, 'miss', `button ${i}`);
+  });
+});
+
 test('Fitting Room: the bowling ball shrinks and the basketball grows', () => {
   const { all } = events(named('Fitting Room'));
   assert.deepEqual(all.filter((e) => e.startsWith('size')), ['size down', 'size up']);

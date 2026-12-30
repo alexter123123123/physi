@@ -99,12 +99,21 @@ they are too big to get out. The bowling ball turns the world over and, falling 
 Played: won on the 12th try after about 5 minutes, 3 stars, no hint, "Wow", "just right". What they liked was a new use of things they knew: lift the water, then freeze it so it stays up.
 Their own win holds in 113 of 120 tries when it is moved by up to 3 px (X1: 4 of 40 at 1 px).
 
-What building it taught:
+**X3. The Other Side (87).** A fence of screws cuts the board in two, from top to bottom. All the player has is on the left, all they need is on the right, and nothing fits through
+the gaps, except a times two line. Of what crosses it, the copy comes out beyond the fence. One line has to do for three things: the bowling ball and the basketball from above,
+the balloon from below. So the planks lead each of them past the same spot. Wind goes through the fence as well, and brings the balloon's copy to its button.
+Six halves, and every one has a job: the bowling ball on the right lets the balloon out on the left, the balloon on the right lets the basketball go on the left, and at the end the
+player's own ball, which never gets across, opens the barrel for its copy.
+
+What building these taught:
 
 - **More room around the answer than X1 has.** The player's own win in X1 held in 4 of 40 tries when it was moved by 1 px; here 99 of 100 tries with every tool up to 3 px off win. A hard thought does not need a tight fit.
 - **Look for the level without its middle.** The ball used to beat the lake into the barrel, so frost was not needed at all. And one tool in the shaft held the water up long
   enough. A bend above the barrel closed both. It needs a gap at the wall, or water
   stays under it and freezes in the ball's way.
+- **A full wall is the best lock.** With a board cut in two there is hardly any way around: everything on the right has to be made there.
+- **Let no two helpers race.** In the first draft one bowling ball opened a trap that the other had yet to cross. A door should be opened by whoever comes by last.
+- **Wind goes through a closed door.** A fan below the ball blew it out of its open cage, and half of the machine was not needed. Only the longest hunt found it. A cage needs a roof.
 - **Solve the first half, then hunt.** The shortcut hunt rarely gets past two tools. Fixing half the answer and trying one tool everywhere in the rest found 20 ways around it had missed.
 
 ## The seven chapters
@@ -190,12 +199,13 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 31.6 at the peak, 28.0 on average
+**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 29.7 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
 | X1 | So Close (85) | 31.6 | 3 | 4 |  |
 | X2 | Sink or Swim (86) | 24.3 | 2 | 4 |  |
+| X3 | The Other Side (87) | 33.1 | 2.1 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.

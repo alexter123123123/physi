@@ -18,17 +18,18 @@ type Many = SharedValue<number[]>;
 /** A button and everything it switches share one colour and one pattern. That is what shows they belong together. */
 const linkOf = (index: number) => C.links[index % C.links.length];
 
-/** The pattern of a link: stripes, dots, crosses or arrows, for who does not see the colours. */
+/** The pattern of a link: stripes, dots, crosses, arrows or dashes, for who does not see the colours. */
 function marksOf(link: number, w: number, h: number, gap: number) {
   const p = Skia.PathBuilder.Make();
   const n = Math.max(1, Math.floor((w - 10) / gap));
   for (let i = 0; i < n; i++) {
     const x = (i - (n - 1) / 2) * gap;
     const a = h / 2 - 2.4;
-    if (link % 4 === 0) p.moveTo(x - 3.5, a).lineTo(x + 3.5, -a);
-    else if (link % 4 === 1) p.addCircle(x, 0, 0.9);
-    else if (link % 4 === 2) p.moveTo(x - a, 0).lineTo(x + a, 0).moveTo(x, -a).lineTo(x, a);
-    else p.moveTo(x - 2, -a).lineTo(x + 2.5, 0).lineTo(x - 2, a);
+    if (link % 5 === 0) p.moveTo(x - 3.5, a).lineTo(x + 3.5, -a);
+    else if (link % 5 === 1) p.addCircle(x, 0, 0.9);
+    else if (link % 5 === 2) p.moveTo(x - a, 0).lineTo(x + a, 0).moveTo(x, -a).lineTo(x, a);
+    else if (link % 5 === 3) p.moveTo(x - 2, -a).lineTo(x + 2.5, 0).lineTo(x - 2, a);
+    else p.moveTo(x - 3, 0).lineTo(x + 3, 0);
   }
   return p.detach();
 }

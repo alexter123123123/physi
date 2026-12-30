@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { canPlace, GRID, snapInside, TURN } from '../game/placement';
+import { canPlace, GRID, slipIn, snapInside, TURN } from '../game/placement';
 import { Sim, simulate } from '../game/sim';
 import type { Level, Placed, Spot } from '../game/types';
 import { label } from '.';
@@ -52,7 +52,8 @@ export function check(level: Level) {
     await t.test('it still wins with any tool one square further', () => {
       answer.forEach((tool, i) => {
         const near = [[-GRID, 0], [GRID, 0], [0, -GRID], [0, GRID]].map(([dx, dy]) => answer.map((p, j) => (j === i ? { ...p, x: tool.x + dx, y: tool.y + dy } : p)));
-        const wins = near.filter((placed) => simulate(level, placed).result === 'win').length;
+        // Where something is in the way, the tool goes where the game would slip it in.
+        const wins = near.filter((placed) => simulate(level, placed.map((p, j) => (j === i ? slipIn(level, placed, p) : p))).result === 'win').length;
         assert.ok(wins >= 3, `tool ${i}: ${wins} of 4`);
       });
     });

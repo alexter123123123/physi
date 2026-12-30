@@ -691,8 +691,15 @@ export class Sim {
         }
         if (this.passed.has(body)) this.passed.set(twin, [...this.passed.get(body)!]);
         twin.setAngularVelocity(body.getAngularVelocity());
-        put(body, -1);
-        put(twin, 1);
+        const beyond = this.beyond(c, along, side * -1, r, body);
+        if (beyond) {
+          const far = beyond.along - along;
+          twin.setPosition(v(x - n.y * far + n.x * beyond.ahead, y + n.x * far + n.y * beyond.ahead));
+          twin.setLinearVelocity(vel);
+        } else {
+          put(body, -1);
+          put(twin, 1);
+        }
         this.crossed.set(twin, [...seen]);
         if (kind === 'corn') {
           const { warm, stage } = this.corn.find((q) => q.body === body)!;
@@ -709,6 +716,38 @@ export class Sim {
         break;
       }
     }
+  }
+
+  /**
+   * The line fits through a gap in a wall that is too narrow for what crosses it. Then the copy comes out on the other side of the wall: this is where.
+   * Null when there is no such wall between the posts. Something big has no room next to the far post, so it comes out a little further on.
+   */
+  private beyond(c: Copier, along: number, from: number, r: number, body: Body) {
+    const n = facing(c);
+    const end = c.width / 2 - COPIER.post;
+    const at = (a: number, up: number) => v(c.x - n.y * a + n.x * up, c.y + n.x * a + n.y * up);
+    /** How far along the line the first wood is, seen from `a` towards `b`, a little beside the line. */
+    const wall = (a: number, b: number, up: number) => {
+      let first = NaN;
+      this.world.rayCast(at(a, up), at(b, up), (f, _p, _n, part) => {
+        if (f.getBody() === body || !f.getBody().isStatic() || f.getUserData() !== 'wood') return -1;
+        first = a + (b - a) * part;
+        return part;
+      });
+      return first;
+    };
+    for (const k of [1, -1]) {
+      if ((end * k - along) * k <= 0) continue;
+      const beside = [-0.85 * r, 0.85 * r];
+      const near = beside.map((up) => wall(along, end * k, up));
+      if (near.some(Number.isNaN)) continue;
+      const far = Math.max(...beside.map((up) => wall(end * k, along, up) * k));
+      if (Number.isNaN(far) || Math.abs(near[0] - near[1]) > r || end - far < 6) continue;
+      const mid = far + r + 0.6;
+      const inside = Math.max(0, end - mid);
+      return { along: mid * k, ahead: inside < r ? -from * (COPIER.height / 2 + Math.sqrt(r * r - inside * inside) + 0.6) : 0 };
+    }
+    return null;
   }
 
   /** A blast throws everything it can see away from it, breaks glass, and sets off the next box. */
