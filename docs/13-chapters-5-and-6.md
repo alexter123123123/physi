@@ -64,7 +64,8 @@ the ring that makes things bigger needs no partner. Turning it is the puzzle, as
 ## How they work
 
 - **Water.** `src/game/water.ts` looks at each pair of drops once and keeps everything in flat rows of numbers. Only dense, slow water carries a
-  ball: with lift in spray and in falling water, the ball hung in the stream. The barrel leaks; a full one lets nothing in. All drops are one
+  ball: with lift in spray and in falling water, the ball hung in the stream. The barrel leaks; a full one lets nothing in. Only a barrel that stands on the
+  floor of a lake stays full: it cannot drain a lake it stands in. All drops are one
   picture of soft stamps, made sharp by one colour filter (`src/ui/Flood.tsx`): one extra layer and no blur.
 - **Standing water.** `pools` in a level: a lake that is there from the start and has settled before the first picture. Steel sinks in water and raises
   it, copies too, and a lake falls up when the world turns over.

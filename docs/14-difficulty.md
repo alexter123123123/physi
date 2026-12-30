@@ -66,7 +66,7 @@ Ours do that over chapters. Before this plan frost was used in 1 level, and popc
 3. **Come back** in a later level, next to something it never met.
 4. **Master**: one of the thoughts in a hard level.
 
-So every object is in at least 3 levels. Still open: **frost (1 level)**. The next chapter has to bring it back. The flap is
+So every object is in at least 3 levels. Still open: **frost (2 levels: Cold Feet and X2)**. The flap is
 in 2: Going Up uses it as a door that opens one way.
 
 **Every level from chapter 4 on brings two objects together that never met before.** The test counts the pairs. Hot Pursuit is older than this rule.
@@ -90,6 +90,20 @@ ways nobody expects.
 down. The player builds a way down, it works, the world turns, and the ball comes back through the same three rooms and meets every tool from its other side.
 Each tool has to be right twice: the plank is a bridge and then a roof that leads to the barrel, the funnel makes the ball small for the narrow gap and big again
 for the barrel, the belt carries it right on top and left below, the trampoline throws it over the wall and must not stand in the way back.
+Played: 19 tries, 8 minutes, 2 stars, "Wow", "just right". What they liked was the paradox: do everything and end up where you started.
+
+**X2. Sink or Swim (86).** The barrel stands on the floor of a lake and the ball floats right above it. A ball cannot sink, so the lake has to go. The world turns
+over, the lake falls up, and if nothing else happens it falls back down and all is as before. Popcorn has to freeze it while it hangs on the ceiling. So the thought is
+*later*: the grains, too, will fall up, so their roof and their hot plate belong in the empty top of the room, where there is nothing to see yet. Popped in the bottle
+they are too big to get out. The bowling ball turns the world over and, falling up its own lane, turns it back: its ledges are the clock.
+
+What building it taught:
+
+- **More room around the answer than X1 has.** The player's own win in X1 held in 4 of 40 tries when it was moved by 1 px; here 99 of 100 tries with every tool up to 3 px off win. A hard thought does not need a tight fit.
+- **Look for the level without its middle.** The ball used to beat the lake into the barrel, so frost was not needed at all. And one tool in the shaft held the water up long
+  enough. A bend above the barrel closed both. It needs a gap at the wall, or water
+  stays under it and freezes in the ball's way.
+- **Solve the first half, then hunt.** The shortcut hunt rarely gets past two tools. Fixing half the answer and trying one tool everywhere in the rest found 20 ways around it had missed.
 
 ## The seven chapters
 
@@ -174,11 +188,12 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 31.6 at the peak, 31.6 on average
+**X. The impossible ones**: 31.6 at the start, 31.6 at the peak, 28.0 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
 | X1 | So Close (85) | 31.6 | 3 | 4 |  |
+| X2 | Sink or Swim (86) | 24.3 | 2 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.

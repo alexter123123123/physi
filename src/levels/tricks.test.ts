@@ -199,7 +199,19 @@ test('Better Half: your own ball presses the button, and its twin gets home', ()
 });
 
 test('the answers need the water', () => {
-  for (const level of LEVELS) if (level.taps || level.pools) assert.equal(simulate(dry(level), put(level, level.solution)).result, 'miss', level.name);
+  // In Sink or Swim the water is what is in the way.
+  for (const level of LEVELS) if ((level.taps || level.pools) && level.name !== 'Sink or Swim') assert.equal(simulate(dry(level), put(level, level.solution)).result, 'miss', level.name);
+});
+
+test('Sink or Swim: only the lake keeps the ball out, and it has to freeze before the world turns back', () => {
+  const level = named('Sink or Swim');
+  assert.equal(simulate(level, []).result, 'miss');
+  assert.equal(simulate(dry(level), []).result, 'win');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.deepEqual(all.filter((e) => /^(flip|freeze)/.test(e)), ['flip', 'freeze', 'flip']);
+  const cold = level.buttons!.map((b) => (b.cold ? { ...b, x: -200 } : b));
+  assert.equal(simulate({ ...level, buttons: cold }, put(level, level.solution)).result, 'miss');
 });
 
 test('Fitting Room: the bowling ball shrinks and the basketball grows', () => {

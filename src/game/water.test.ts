@@ -64,6 +64,16 @@ test('a lake stands still until something falls in, and does not cross a times t
   assert.ok(moved < 3, `the drops moved ${moved} on average`);
 });
 
+test('a barrel leaks, but one that stands on the floor of a lake stays full', () => {
+  const left = (basket: Level['basket']) => {
+    const sim = new Sim({ ...lake, basket }, []);
+    while (sim.time < 1.5) sim.step();
+    return sim.drops!.count;
+  };
+  assert.equal(left({ x: 200, y: 360 }), 260);
+  assert.ok(left({ x: 200, y: 340 }) < 230, 'a barrel above the floor kept its water');
+});
+
 test('steel sinks and lifts the water, and so do steel balls that the times two line made', () => {
   const surface = (sim: Sim) => [...sim.drops!.y.slice(0, sim.drops!.count)].sort((a, b) => a - b)[12];
   const run = (level: Level) => {

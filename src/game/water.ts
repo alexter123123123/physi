@@ -101,11 +101,11 @@ export class Water {
     this.x[i] = this.x[last]; this.y[i] = this.y[last]; this.vx[i] = this.vx[last]; this.vy[i] = this.vy[last]; this.wait[i] = this.wait[last];
   }
 
-  /** Takes away what ran off the board, and what is at the bottom of the barrel, which leaks: a full one would let nothing in. */
-  tidy(barrel: { x: number; y: number; upside?: boolean }) {
+  /** Takes away what ran off the board, and what is at the bottom of the barrel, which leaks: a full one would let nothing in. A barrel in a lake stays full. */
+  tidy(barrel: { x: number; y: number; upside?: boolean }, leaks: boolean) {
     const way = barrel.upside ? -1 : 1;
     for (let i = this.count - 1; i >= 0; i--) {
-      const inside = Math.abs(this.x[i] - barrel.x) < BASKET.inside.halfWidth && (this.y[i] - barrel.y) * way > 12 && (this.y[i] - barrel.y) * way < 34;
+      const inside = leaks && Math.abs(this.x[i] - barrel.x) < BASKET.inside.halfWidth && (this.y[i] - barrel.y) * way > 12 && (this.y[i] - barrel.y) * way < 34;
       if (!inside && this.x[i] > -60 && this.x[i] < 450 && this.y[i] > -160) continue;
       this.remove(i);
     }

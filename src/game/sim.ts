@@ -129,6 +129,8 @@ export class Sim {
   private panes: { body: Body; broken: number }[] = [];
   private rings: Spot[];
   private water: Water | null = null;
+  /** The barrel stands in one of the pools. */
+  private readonly drowned: boolean;
   private taps: readonly Tap[];
   private poured: number[] = [];
   private sizers: Spot[];
@@ -237,6 +239,7 @@ export class Sim {
     for (const { x, y } of level.corn ?? []) this.corn.push({ body: this.kernel(x, y, 0), warm: 0, stage: 0 });
 
     this.taps = level.taps ?? [];
+    this.drowned = !!level.pools?.some((p) => Math.abs(p.x - level.basket.x) < p.width / 2 && Math.abs(p.y - level.basket.y - BASKET.bottom) < 12);
     if (this.taps.length || level.pools) {
       const solids: Body[] = [];
       for (let b = this.world.getBodyList(); b; b = b.getNext()) if (!b.isDynamic() || this.buckets.some((q) => q.body === b)) solids.push(b);
@@ -555,7 +558,7 @@ export class Sim {
     water.flow(this.dt, this.up ? -GRAVITY : GRAVITY, rounds);
     if (this.rings.length > 1) water.warp(this.rings);
     if (this.copiers.length) water.double(this.copiers, this.time, this.dt);
-    water.tidy(this.level.basket);
+    water.tidy(this.level.basket, !this.drowned);
     this.buckets.forEach(({ body, joint }, i) => {
       const weight = water.load(this.level.hoists![i], joint.getJointTranslation() / M);
       if (weight) body.applyForceToCenter(new Vec2(0, weight * GRAVITY), true);
