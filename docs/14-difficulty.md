@@ -104,12 +104,17 @@ the gaps, except a times two line. Of what crosses it, the copy comes out beyond
 the balloon from below. So the planks lead each of them past the same spot. Wind goes through the fence as well, and brings the balloon's copy to its button.
 Six halves, and every one has a job: the bowling ball on the right lets the balloon out on the left, the balloon on the right lets the basketball go on the left, and at the end the
 player's own ball, which never gets across, opens the barrel for its copy.
-Played: 7 tries in about 4 minutes, every hint opened, not solved yet, and liked. The player asked to leave it as it is and to build two more like it. So: do not change it.
+Played: liked before it was solved, and "Wow", "just right" after: 12 tries, 9 ideas, 3 stars. The player asked to leave it as it is. So: do not change it.
 
-**X4. Handle with Care (88).** One glass floor between the basketball and the barrel, and the button on the far side of it. The bowling ball has to roll over that glass, and
-then the basketball has to break it. Everything the player has learned says the opposite: bowling balls break glass, basketballs do not. So the roles are swapped. The heavy ball has to
-become small *and* slow: a narrow neck in its way asks for small, and small alone still breaks the glass. The light ball has to become fast, and it has all the time in
-the world for that: a teleport over the one it lies in makes it fall in a circle until the button lets it through.
+**X4. Bad Timing (90).** Everything the player has works at once, and that is the trouble: each button also shuts the ball's way, so a bowling ball over its button and a balloon under its
+button are both too early. The thought is *hold it back*: whatever has to wait belongs behind a door that is still closed. There is one door between two rooms, so the bowling ball starts in the
+room of the balloon and the balloon in the room of the bowling ball, and when the door goes they pass each other. The last step is the same thought in disguise: a teleport pressed against
+the lid cannot let anything out, so the basketball lies at the other end and waits until the lid opens.
+The plank is no slide either: the ball flies past the way in, and only a board standing on end stops it there. So the obvious place is wrong for all four tools.
+The first draft had three rooms and two doors, and the bowling ball and the balloon did the same trick twice. One door less made it a paradox, and the board simpler.
+
+It took the place of **Handle with Care (88)**: the bowling ball small and slow over a glass floor, the basketball fast enough to break it. Played: 3 stars, "Fun", and "weaker than the others". The popcorn
+showed where the hot plate goes, and a narrow neck where the funnel goes. Both were found in half a minute and hardly moved again. It measured 24.3 bits. See the two rules below.
 
 **X5. Hard Water (89).** The lake freezes, and it is a lid over the barrel. Ice never breaks. The thought is *before*: whatever stands in the water when it freezes keeps its place free.
 So the bowling ball has to stand there, and it has to be big, or the water closes over it. When it drops out of its bed it leaves a hole, right above the barrel. But then it sits on the
@@ -118,6 +123,11 @@ closes above it: one tool turned over is the whole answer. The water is the cloc
 
 What building these taught:
 
+- **Nothing on the board may show where a tool goes.** A narrow neck asks for a funnel, a pile of popcorn for a hot plate. The bits do not see this. Before a level is done, look at the empty board
+  and ask of each tool: which shape is pointing at its place? In Bad Timing the doors are whole floors, not gaps, and the first star moved because it marked the plank.
+- **The obvious place for at least one tool is wrong**, and it fails where the player can see why.
+- **A lock against a way around must not give the answer away.** The neck in Handle with Care was added late to stop one. Change the time or the distances instead: here longer rooms
+  did it, and a fixed teleport that leans, so that a ball coming back flies off and cannot wait by bouncing between the two.
 - **More room around the answer than X1 has.** The player's own win in X1 held in 4 of 40 tries when it was moved by 1 px; here 99 of 100 tries with every tool up to 3 px off win. A hard thought does not need a tight fit.
 - **Look for the level without its middle.** The ball used to beat the lake into the barrel, so frost was not needed at all. And one tool in the shaft held the water up long
   enough. A bend above the barrel closed both. It needs a gap at the wall, or water
@@ -127,7 +137,7 @@ What building these taught:
 - **Wind goes through a closed door.** A fan below the ball blew it out of its open cage, and half of the machine was not needed. Only the longest hunt found it. A cage needs a roof.
 - **Solve the first half, then hunt.** The shortcut hunt rarely gets past two tools. Fixing half the answer and trying one tool everywhere in the rest found 20 ways around it had missed.
 
-- **Never let a tool stand low enough to do two jobs.** In X4 the funnel, slanted and right above the glass, made the ball small and slow at once, and the plank was not
+- **Never let a tool stand low enough to do two jobs.** In Handle with Care the funnel, slanted and right above the glass, made the ball small and slow at once, and the plank was not
   needed. The long hunt found it on the second run. No floor could stop it. A neck above that place did, because only a small ball fits through. X5 had the same: a slanted funnel
   high up made the ball big and threw it on the first button. A narrow gap *above* the button did not help, the funnel just moved below it. *Under* the button it does: a ball that is big
   already gets stuck there. The gate belongs after the place where the second job is done.
@@ -226,14 +236,14 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 28.5 on average
+**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 28.4 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
 | X1 | So Close (85) | 31.6 | 3 | 4 |  |
 | X2 | Sink or Swim (86) | 24.3 | 2 | 4 |  |
 | X3 | The Other Side (87) | 33.1 | 2.1 | 4 |  |
-| X4 | Handle with Care (88) | 24.3 | 2 | 4 |  |
+| X4 | Bad Timing (90) | 23.9 | 2.3 | 4 |  |
 | X5 | Hard Water (89) | 29.1 | 2.3 | 4 |  |
 <!-- /curve -->
 

@@ -46,7 +46,7 @@ export const PICTURES: Record<number, number> = {
   85: require('../../assets/levels/85.jpg'),
   86: require('../../assets/levels/86.jpg'),
   87: require('../../assets/levels/87.jpg'),
-  88: require('../../assets/levels/88.jpg'),
+  90: require('../../assets/levels/90.jpg'),
   89: require('../../assets/levels/89.jpg'),
 };
 

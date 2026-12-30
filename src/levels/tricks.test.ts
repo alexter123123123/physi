@@ -374,25 +374,24 @@ for (const [name, uses] of holes) {
   });
 }
 
-test('Handle with Care: the glass carries the bowling ball and breaks under the basketball', () => {
-  const level = named('Handle with Care');
+test('Bad Timing: everything works too early, unless a closed door holds it', () => {
+  const level = named('Bad Timing');
   const { sim, all } = events(level);
   assert.equal(sim.result, 'win');
-  // The pane at the top breaks under the big ball, the floor holds until the button is pressed, and then the basketball breaks it.
-  const steps = all.filter((e) => /^(smash|press|size)/.test(e));
-  assert.deepEqual(steps.slice(0, 3), ['smash 2', 'size down', 'press 0']);
-  assert.ok(steps.slice(3).includes('smash 1') && !steps.includes('smash 0'));
-  // The basketball has been round many times by then. With nothing to catch it, it is too slow.
-  assert.ok(all.slice(0, all.indexOf('press 0')).filter((e) => e === 'warp').length > 4);
-  // Too heavy, it does not fit through the neck. Small but falling free, it breaks the floor. Either way nobody gets to the button.
-  for (const [tool, broken] of [['sizer', false], ['plank', true]] as const) {
-    const sim = new Sim(level, put(level, level.solution).filter((p) => p.kind !== tool));
-    const all: string[] = [];
-    while (sim.result === 'running') for (const e of sim.step()) all.push('index' in e ? `${e.type} ${e.index}` : e.type);
-    assert.equal(sim.result, 'miss', tool);
-    assert.equal(sim.pressed[0], 0, tool);
-    assert.equal(all.includes('smash 0'), broken, tool);
+  // The ball lies in the teleport until the balloon opens the lid.
+  const steps = all.filter((e) => /^(press|warp)/.test(e));
+  assert.deepEqual(steps, ['press 0', 'press 1', 'press 2', 'warp']);
+  const moved = (tool: string, spot: { x: number; y: number; angle?: number }) => events(level, level.solution.map((s, i) => (level.tools[i].kind === tool ? { ...s, ...spot } : s)));
+  // In the room of its own button, each helper shuts the ball's way before the ball gets there.
+  for (const [tool, y] of [['iron', 690], ['balloon', 500]] as const) {
+    const early = moved(tool, { x: level.solution[level.tools.findIndex((t) => t.kind === tool)].x, y });
+    assert.equal(early.sim.result, 'miss', tool);
+    assert.equal(early.sim.pressed[0], 0, tool);
   }
+  // Away from the lid, the teleport lets the ball out before the lid is open.
+  const free = moved('ring', { x: 200, y: 970, angle: 180 });
+  assert.equal(free.sim.result, 'miss');
+  assert.ok(free.all.indexOf('warp') < free.all.indexOf('press 2'));
 });
 
 test('Hard Water: what stands in the lake when it freezes leaves a hole over the barrel', () => {
