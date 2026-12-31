@@ -4,9 +4,9 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { cancelAnimation, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Level, Spot, ToolKind } from '../game/types';
-import { STOVE } from '../game/shapes';
-import { OUTLINES } from './art';
-import { Magnet, Ring, Sizer, Stove } from './gadgets';
+import { COPIER, STOVE } from '../game/shapes';
+import { Balloon, Iron, OUTLINES } from './art';
+import { Copier, Magnet, Ring, Sizer, Stove } from './gadgets';
 import { C } from './theme';
 import { HELP_AFTER } from './useRun';
 
@@ -60,9 +60,11 @@ const TURN_ARROWS = 'M-11 -5A12 12 0 0 1 10.5 -6M11 5A12 12 0 0 1 -10.5 6';
 
 /**
  * Where a tool goes. Tools that look like a plain box, but have a front or a top, are drawn as they are, so that which way up can be seen.
+ * So are tools with the outline of another one: a bowling ball and a balloon are the same circle, and a player once had the whole answer with the two swapped.
  * A tool that lies in its place but is turned wrongly covers all that. Then the outline goes on top of it, with the arrows of the turning knob.
  */
 export const HintSpot = memo(function HintSpot({ spot: { x, y, angle }, kind, turn }: { spot: Spot; kind: ToolKind; turn: boolean }) {
+  const still = useSharedValue(0);
   return (
     <Group transform={[{ translateX: x }, { translateY: y }]}>
       <Group transform={[{ rotate: (angle * Math.PI) / 180 }]}>
@@ -72,6 +74,9 @@ export const HintSpot = memo(function HintSpot({ spot: { x, y, angle }, kind, tu
           {kind === 'magnet' && <Magnet />}
           {kind === 'sizer' && <Sizer />}
           {kind === 'stove' && <Stove width={STOVE.tool} />}
+          {kind === 'copier' && <Copier width={COPIER.tool} />}
+          {kind === 'iron' && <Iron turn={still} />}
+          {kind === 'balloon' && <Balloon />}
         </Group>
         <Path path={OUTLINES[kind]} style="stroke" strokeWidth={2.4} strokeJoin="round" color={C.ink}><DashPathEffect intervals={[7, 5]} /></Path>
         {kind === 'fan' && <Path path="M24 0H50M42 -7L50 0L42 7" style="stroke" strokeWidth={2.4} strokeCap="round" strokeJoin="round" color={C.ink} />}

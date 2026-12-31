@@ -125,9 +125,12 @@ were picked by one question: **can the player tell a friend in one sentence what
 **X5. No Parking (94).** The ball gets to its window long before the balloon has opened it, and there is no floor to wait on. The thought: *something can wait without standing still*. Between two teleports one above
 the other the ball falls for ever, and leaves when the window opens. The window is a locked door at the foot of the board, so nothing can lie on it, and the balloon's button hangs at the end of a long narrow chimney,
 so a balloon is never early. It measures only 17.7 bits, because the teleports may stand nearly anywhere in the shaft: one hard thought, easy hands.
+Played: won on the 6th try after about 5 minutes, 3 stars, no hint, "Wow", "just right". What they liked was the wrong path first, and the name.
 
 **X6. Ship in a Bottle (93).** The barrel stands on the floor of a full tank, and the ball floats. X2 took the water away, and here the water stays: the world turns over and *the ball floats down*. The bottle has to be
 open to let the ball in and closed before the water falls out, so the balloon goes through the neck and is a cork there, once a funnel has made it big. 400 drops, the most of any level.
+Played: not solved, 10 tries, 5 and a half minutes, "no idea what to do". But the last five tries were the whole answer from the lamp with the bowling ball and the balloon swapped: the lamp drew both as
+the same circle. So this says something about the lamp, and not yet about the level.
 
 **X7. Mix-Up (91).** Two balls, two roads, one switch, and each ball needs the road of the other one. They cross at the switch: yours hovers in the wind until the bowling ball has fallen past it. The bowling ball turns the
 switch, and that shuts off the wind too.
@@ -171,6 +174,7 @@ What building these taught:
   against a thin wall let the ball out on the other side (a fault of the engine, now fixed for every level), and an open space over a tooth let the ball skip a room. Going through the board tool by tool, with each of the others missing,
   finds such a place in minutes.
 - **Leave a tool out 200 times, not once.** Ship in a Bottle lost without its funnel in the test, and won 6 of 80 times when everything moved by a hair: the ball slipped in with the last of the water. Ten more units of board made it 0 of 200.
+- **The lamp must not leave a doubt.** Two tools with the same outline look the same in it. They are drawn as they are now: bowling ball, balloon and copier.
 - **An open space without a job is a way around.** Close it before looking for anything cleverer.
 - **What nearly works for one ball can be sure with thirty.** One ball over a wall is luck, and a room that fills up is not. But look at the last step: big balls got stuck between the barrel and the wall beside it.
 - **Move every tool at once.** Each tool alone could be 10 off and still win, and the robot, 10 off with two of them, lost every time. In Potholes 21 of 100 such runs won at first, in Return to Sender 14. A wider place for the fan, a second trap and
