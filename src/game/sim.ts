@@ -16,6 +16,13 @@ const M = 1 / 100; // board units -> metres
 const GRAVITY = 9.8;
 const MAX_SECONDS = 12;
 const MAX_SECONDS_CHAIN = 25;
+/** After that time a run goes on for as long as something still gets somewhere it has not been: a balloon on its long way down is not the end. */
+const FRESH = 2.5;
+const MAX_SECONDS_EVER = 60;
+/** The side of a square that counts as one place, in metres. */
+const PLACE = 0.25;
+/** What happens a few times at most. Things that go round can be copied or change size for ever. */
+const ONCE: ReadonlySet<SimEvent['type']> = new Set(['star', 'dry', 'freeze', 'boom', 'smash', 'press', 'flip']);
 /** Water never lies quite still, and grains can go round for ever. A run with either is over after this long without anything new. */
 const NOTHING_NEW = 5;
 const NEWS: ReadonlySet<SimEvent['type']> = new Set(['star', 'dry', 'freeze', 'corn', 'size', 'copy', 'boom', 'smash', 'press', 'flip']);
@@ -108,7 +115,7 @@ export class Sim {
   private beads: Body[] = [];
   private buckets: { body: Body; joint: PrismaticJoint; gate: Body; gateY: number }[] = [];
   /** Everything that can move, with where it began. Used to see how far the chain has got. */
-  private pieces: { body: Body; x: number; y: number; angle: number; moved: boolean; at?: { x: number; y: number }; been: { x: number; y: number }[] }[] = [];
+  private pieces: { body: Body; x: number; y: number; angle: number; moved: boolean; at?: { x: number; y: number }; been: { x: number; y: number }[]; places?: Set<number> }[] = [];
   private buttons: { body: Body; cap: Fixture; pressed: number; flip: boolean; cold: boolean }[] = [];
   private magnets: Spot[];
   private copiers: Copier[];
@@ -155,6 +162,8 @@ export class Sim {
   private last = 0;
   /** Only with water or grains: the last time something new happened. */
   private news = 0;
+  /** When something last got to a new place, or did something that can only happen a few times. */
+  private fresh = 0;
   private warps = 0;
   private matHits = { x: 0, count: 0 };
 
@@ -390,6 +399,14 @@ export class Sim {
       p.been.push(p.at);
       this.news = this.time;
     }
+    for (const p of this.pieces) {
+      const { x, y } = p.body.getPosition();
+      if (Math.abs(x - 1.95) >= 2.2 || y < -0.6 || y > (this.floor + 60) * M) continue;
+      const place = Math.floor(x / PLACE) * 1000 + Math.floor(y / PLACE);
+      if ((p.places ??= new Set()).has(place)) continue;
+      p.places.add(place);
+      this.fresh = this.time;
+    }
     // The last trickle out of a tub can still let a ball down on something.
     if (this.water && !this.calm) this.last = this.time;
     if (this.corn.some((c) => c.body.getLinearVelocity().length() > 0.4 && Math.abs(c.body.getPosition().x - 1.95) < 2.2)) this.last = this.time;
@@ -412,13 +429,14 @@ export class Sim {
     }
 
     if (this.taps.some((t, i) => this.poured[i] < t.drops) && !this.water!.ice || this.events.some((e) => NEWS.has(e.type))) this.news = this.time;
+    if (this.events.some((e) => ONCE.has(e.type))) this.fresh = this.time;
 
     if (this.result === 'running') {
       this.inBasketFor = inside ? this.inBasketFor + this.dt : 0;
       this.stillFor = this.allStill() ? this.stillFor + this.dt : 0;
 
       if (this.inBasketFor > 0.3) this.finish('win');
-      else if (this.stillFor > 0.5 || ((this.belts.size || (this.water && this.calm) || this.corn.length) && !this.cooking && this.time - this.last > 1.2) || ((this.water || this.corn.length) && !this.cooking && this.time - this.news > NOTHING_NEW) || (this.warps > 24 && !(this.corn.length && this.time - this.news < 4)) || this.time > (this.made.length && this.level.seconds ? this.level.seconds : this.water || this.corn.length || this.tiles.length || this.beads.length || this.doors.length || this.made.length ? MAX_SECONDS_CHAIN : MAX_SECONDS)) {
+      else if (this.stillFor > 0.5 || this.dull() || (this.time > this.enough() && this.time - this.fresh > FRESH) || this.time > MAX_SECONDS_EVER) {
         this.finish('miss');
       }
     }
@@ -432,6 +450,20 @@ export class Sim {
 
   private radius(body: Body) {
     return (body.getFixtureList()!.getShape() as Circle).getRadius() / M;
+  }
+
+  /** The seconds after which a run has to show something new to go on. */
+  private enough() {
+    if (this.made.length && this.level.seconds) return this.level.seconds;
+    return this.water || this.corn.length || this.tiles.length || this.beads.length || this.doors.length || this.made.length ? MAX_SECONDS_CHAIN : MAX_SECONDS;
+  }
+
+  /** Things still move, but only to and fro, or round and round. */
+  private dull() {
+    if (this.warps > 24 && !(this.corn.length && this.time - this.news < 4) && this.time - this.fresh > FRESH) return true;
+    if (this.cooking) return false;
+    if ((this.belts.size || (this.water && this.calm) || this.corn.length) && this.time - this.last > 1.2) return true;
+    return !!(this.water || this.corn.length) && this.time - this.news > NOTHING_NEW;
   }
 
   /** Nothing is moving, or can still move, that could reach the ball. */
@@ -729,7 +761,8 @@ export class Sim {
         this.made.push({ kind, body: twin });
         if (kind === 'ball') this.balls.push(twin);
         else if (kind !== 'balloon') this.steel.push(twin);
-        this.pieces.push({ body: twin, x: x * M, y: y * M, angle: 0, moved: true, been: [] });
+        // A crowd shares its places, or a heap that jostles would always find a new one.
+        this.pieces.push({ body: twin, x: x * M, y: y * M, angle: 0, moved: true, been: [], places: this.pieces.find((p) => p.body === body)?.places });
         this.events.push({ type: 'copy', x, y });
         break;
       }

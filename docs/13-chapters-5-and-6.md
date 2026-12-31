@@ -108,6 +108,7 @@ What changed after that:
 - **Half Full and Cold Feet**: the player won with setups that won only 16 and 30 times out of 60 when all started a hair off. A good idea has to win
   clearly. Half Full went from 18 to 60 winning setups in 100 around the answer, Cold Feet from 19 to 37.
 - **Lost runs** could go on for 25 seconds. The player stopped 12 of 32 runs by hand.
+  Later a run ended too soon: see *When a run is over* in [Tech](6-tech.md).
 
 What that taught:
 

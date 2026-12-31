@@ -67,3 +67,12 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 [db]: https://expo.dev/blog/doodle-brawl-drawn-in-code
 [em]: https://expo.dev/blog/build-2d-game-style-physics-with-matter-js-and-react-native-skia
 [ft]: https://gafferongames.com/post/fix_your_timestep/
+
+## When a run is over
+
+A run ends as a win once a ball has been in the barrel for 0.3 seconds. It ends as a miss when no ball is left, when everything lies still for half a second, or when things only move to and fro
+or round and round. With water, grains or belts that means: nothing got anywhere for 1.2 seconds, or nothing new happened for 5.
+
+There is also a time: 12 seconds, 25 in a machine, or the level's own `seconds`. **It never cuts off something that is still on its way.** After it the run goes on for as long as anything loose gets to a place where it
+has not been (squares of 25 units), and stops 2.5 seconds after the last one, or after 60 seconds. Copies share their places, or a heap that jostles would go on for ever. The same goes for a ball that has gone through a teleport 24 times.
+Before that the clock alone decided. In Ship in a Bottle a player sent a balloon down five shelves, and the run ended above the last one.

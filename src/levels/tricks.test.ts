@@ -282,6 +282,24 @@ test('a run with water or grains that is lost does not go on for long', () => {
   for (const [name, spots] of tries) assert.ok(events(named(name), spots).sim.time < 16, name);
 });
 
+test('a run is not over while something slow is still on its way', () => {
+  // What the player tried: the balloon takes 24 seconds to come down five shelves, and the run used to end above the last one.
+  const level = named('Ship in a Bottle');
+  for (const [iron, balloon] of [[{ x: 280, y: 310 }, { x: 270, y: 170 }], [{ x: 350, y: 300 }, { x: 350, y: 140 }]]) {
+    const sim = new Sim(level, [{ ...iron, id: 'iron', kind: 'iron', angle: 0 }, { ...balloon, id: 'balloon', kind: 'balloon', angle: 0 }]);
+    while (sim.result === 'running') sim.step();
+    assert.ok(sim.loose.find((p) => p.id === 'balloon')!.y > 1165);
+    assert.ok(sim.time < 35, `${sim.time}`);
+  }
+});
+
+test('a ball that falls through two teleports for ever does not keep the run going', () => {
+  const level = named('No Parking');
+  const { sim } = events({ ...level, balloons: undefined }, level.solution);
+  assert.equal(sim.result, 'miss');
+  assert.ok(sim.time < 20, `${sim.time}`);
+});
+
 test('Small Beginnings: the marble grows, breaks through, and the dynamite breaks the dam', () => {
   const { all } = events(named('Small Beginnings'));
   assert.deepEqual(all.filter((e) => /size|smash|boom/.test(e)).slice(0, 5), ['size up', 'smash 0', 'smash 1', 'boom', 'smash 2']);
