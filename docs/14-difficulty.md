@@ -112,6 +112,7 @@ room of the balloon and the balloon in the room of the bowling ball, and when th
 the lid cannot let anything out, so the basketball lies at the other end and waits until the lid opens.
 The plank is no slide either: the ball flies past the way in, and only a board standing on end stops it there. So the obvious place is wrong for all four tools.
 The first draft had three rooms and two doors, and the bowling ball and the balloon did the same trick twice. One door less made it a paradox, and the board simpler.
+Played: won on the 16th try after about 7 minutes, 11 ideas, with the lamp, 3 stars, "Wow", "just right", more like this. What they liked most was the teleport pressed against the closed door.
 
 It took the place of **Handle with Care (88)**: the bowling ball small and slow over a glass floor, the basketball fast enough to break it. Played: 3 stars, "Fun", and "weaker than the others". The popcorn
 showed where the hot plate goes, and a narrow neck where the funnel goes. Both were found in half a minute and hardly moved again. It measured 24.3 bits. See the two rules below.
@@ -120,6 +121,8 @@ showed where the hot plate goes, and a narrow neck where the funnel goes. Both w
 So the bowling ball has to stand there, and it has to be big, or the water closes over it. When it drops out of its bed it leaves a hole, right above the barrel. But then it sits on the
 barrel like a plug, so a magnet has to pull it aside, and there it lets the basketball go. With the funnel upside down everything runs the same, only the ball drowns and the ice
 closes above it: one tool turned over is the whole answer. The water is the clock: the basketball floats on it, and only when the last of it is gone does it come down on the frost button.
+Played: not solved, 17 tries, 7 minutes, "no idea what to do". The lamp was asked for everything and all four tools were put exactly where it said, but the funnel upside down: the lamp drew
+it as a plain box, the same either way up. So this says nothing about the level yet. The lamp now shows the tool itself, and arrows when it lies in its place turned wrongly.
 
 What building these taught:
 

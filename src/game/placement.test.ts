@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { LEVELS } from '../levels';
-import { canPlace, slipIn, snapInside } from './placement';
-import { airLanes, FAN, windbreaks } from './shapes';
+import { put } from '../levels/check';
+import { canPlace, fits, slipIn, snapInside } from './placement';
+import { airLanes, canTurn, FAN, windbreaks } from './shapes';
+import { Sim } from './sim';
 import { BOARD, type Level, type Placed } from './types';
 
 test('tools stay on the board and off the basket', () => {
@@ -43,4 +45,26 @@ test('a tool slips into a narrow gap that is one step away, and stays put when i
   const upright = { ...line(200), angle: 90 };
   assert.deepEqual(slipIn(level, [], { ...upright, x: 100 }), { ...upright, x: 100 });
   assert.deepEqual(slipIn(level, [], upright), upright);
+});
+
+test('the lamp sees when a tool lies in its place but is turned wrongly', () => {
+  const spot = { x: 280, y: 550, angle: 180 };
+  const at = (kind: Placed['kind'], angle: number, dx = 0) => [{ id: 't', kind, x: spot.x + dx, y: spot.y, angle }];
+  assert.equal(fits(spot, 'sizer', at('sizer', 0)), 'turn');
+  assert.equal(fits(spot, 'sizer', at('sizer', -180)), 'yes');
+  assert.equal(fits(spot, 'sizer', at('sizer', 180, 10)), 'no');
+  assert.equal(fits(spot, 'sizer', at('magnet', 180)), 'no');
+  assert.equal(fits(spot, 'plank', at('plank', 0)), 'yes'); // the same upside down
+  assert.equal(fits(spot, 'iron', at('iron', 0)), 'yes'); // a ball has no direction
+});
+
+test('a tool that the lamp calls right wins, also the other way round', () => {
+  for (const level of LEVELS) for (const [i, spot] of level.solution.entries()) {
+    const { kind } = level.tools[i];
+    const over = { id: 't', kind, x: spot.x, y: spot.y, angle: (spot.angle ?? 0) + 180 };
+    if (!canTurn(kind) || fits(spot, kind, [over]) !== 'yes') continue;
+    const sim = new Sim(level, put(level, level.solution.map((s, k) => (k === i ? { ...s, angle: over.angle } : s))));
+    while (sim.result === 'running') sim.step();
+    assert.equal(sim.result, 'win', `${level.name}: ${kind}`);
+  }
 });

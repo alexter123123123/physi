@@ -4,7 +4,9 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { cancelAnimation, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Level, Spot, ToolKind } from '../game/types';
+import { STOVE } from '../game/shapes';
 import { OUTLINES } from './art';
+import { Magnet, Ring, Sizer, Stove } from './gadgets';
 import { C } from './theme';
 import { HELP_AFTER } from './useRun';
 
@@ -54,13 +56,34 @@ export const Lamp = memo(function Lamp({ x, y, lit }: { x: number; y: number; li
   );
 });
 
-/** Where a tool goes. A bowling ball has no direction; for the rest the dashed shape shows how far it is turned. */
-export const HintSpot = memo(function HintSpot({ spot: { x, y, angle }, kind }: { spot: Spot; kind: ToolKind }) {
+const TURN_ARROWS = 'M-11 -5A12 12 0 0 1 10.5 -6M11 5A12 12 0 0 1 -10.5 6';
+
+/**
+ * Where a tool goes. Tools that look like a plain box, but have a front or a top, are drawn as they are, so that which way up can be seen.
+ * A tool that lies in its place but is turned wrongly covers all that. Then the outline goes on top of it, with the arrows of the turning knob.
+ */
+export const HintSpot = memo(function HintSpot({ spot: { x, y, angle }, kind, turn }: { spot: Spot; kind: ToolKind; turn: boolean }) {
   return (
-    <Group transform={[{ translateX: x }, { translateY: y }, { rotate: (angle * Math.PI) / 180 }]}>
-      <Path path={OUTLINES[kind]} color="rgba(255,197,63,0.3)" />
-      <Path path={OUTLINES[kind]} style="stroke" strokeWidth={2.4} strokeJoin="round" color={C.ink}><DashPathEffect intervals={[7, 5]} /></Path>
-      {kind === 'fan' && <Path path="M24 0H50M42 -7L50 0L42 7" style="stroke" strokeWidth={2.4} strokeCap="round" strokeJoin="round" color={C.ink} />}
+    <Group transform={[{ translateX: x }, { translateY: y }]}>
+      <Group transform={[{ rotate: (angle * Math.PI) / 180 }]}>
+        <Path path={OUTLINES[kind]} color="rgba(255,197,63,0.3)" />
+        <Group opacity={0.6}>
+          {kind === 'ring' && <Ring />}
+          {kind === 'magnet' && <Magnet />}
+          {kind === 'sizer' && <Sizer />}
+          {kind === 'stove' && <Stove width={STOVE.tool} />}
+        </Group>
+        <Path path={OUTLINES[kind]} style="stroke" strokeWidth={2.4} strokeJoin="round" color={C.ink}><DashPathEffect intervals={[7, 5]} /></Path>
+        {kind === 'fan' && <Path path="M24 0H50M42 -7L50 0L42 7" style="stroke" strokeWidth={2.4} strokeCap="round" strokeJoin="round" color={C.ink} />}
+      </Group>
+      {turn && (
+        <>
+          <Circle r={19} color="#fffaf0" />
+          <Circle r={19} style="stroke" strokeWidth={2.4} color={C.ink} />
+          <Path path={TURN_ARROWS} style="stroke" strokeWidth={2.8} strokeCap="round" color={C.ink} />
+          <Path path="M14.5 -11V-2H5.5ZM-14.5 11V2H-5.5Z" color={C.ink} />
+        </>
+      )}
     </Group>
   );
 });

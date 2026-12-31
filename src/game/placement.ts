@@ -139,3 +139,15 @@ export function slipIn(level: Level, others: readonly Placed[], tool: Placed): P
   }
   return tool;
 }
+
+/** Tools that do the same when they are upside down. A ball does the same however it is turned. */
+const SAME_AFTER: Partial<Record<ToolKind, number>> = { plank: 180, belt: 180, copier: 180 };
+
+/** Whether a tool lies where the lamp showed it: exactly there, there but turned wrongly, or not there. */
+export function fits(spot: Spot, kind: ToolKind, placed: readonly Placed[]): 'yes' | 'turn' | 'no' {
+  const near = placed.filter((p) => p.kind === kind && Math.hypot(p.x - spot.x, p.y - spot.y) < GRID * 1.5);
+  const round = SAME_AFTER[kind] ?? 360;
+  const off = (p: Placed) => (canTurn(kind) ? Math.abs((((p.angle - spot.angle) % round) + round * 1.5) % round - round / 2) : 0);
+  if (near.some((p) => off(p) < 1 && Math.hypot(p.x - spot.x, p.y - spot.y) < 1)) return 'yes';
+  return near.length > 0 && near.every((p) => off(p) > TURN * 2) ? 'turn' : 'no';
+}

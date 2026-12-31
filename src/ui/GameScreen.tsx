@@ -11,6 +11,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Try } from '../playtest/types';
+import { fits } from '../game/placement';
 import { airLanes, BELT, canTurn, COPIER, comesLoose, STOVE, windbreaks } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import { label } from '../levels';
@@ -220,7 +221,6 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
               <Ball {...run.scene.ball} squash={run.fx.squash} />
               {run.scene.water && <Flood sheet={sheet} water={run.scene.water} />}
               <BasketFront {...level.basket} sag={run.dip} />
-              {phase === 'edit' && level.solution.slice(0, hint.shown).map((p, i) => <HintSpot key={i} spot={p} kind={level.tools[i].kind} />)}
               {tools.map((t) => {
                 if (!isOn(t) || isCarried(t)) return null;
                 const knob = phase === 'edit' && canTurn(t.kind) && selected === t.id;
@@ -230,6 +230,10 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
                     {sprite(t, true, false)}
                   </Group>
                 );
+              })}
+              {phase === 'edit' && level.solution.slice(0, hint.shown).map((p, i) => {
+                const fit = fits(p, level.tools[i].kind, placed);
+                return fit !== 'yes' && <HintSpot key={i} spot={p} kind={level.tools[i].kind} turn={fit === 'turn'} />;
               })}
               <Puffs sheet={sheet} fx={run.fx} basket={level.basket} burst={run.burst} />
               </Group>

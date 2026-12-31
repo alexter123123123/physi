@@ -75,4 +75,6 @@ Notes from tuning:
 
 These levels are hard, and a level that cannot be passed ends the game for that player. After **three misses** a lamp appears in the
 header, in every chapter. The first tap shows the idea in words. Every further tap shows where one more tool goes.
+It shows the tool as it is, not a plain box, so that which way up can be seen. When a tool lies there exactly right its mark goes away; when it is only turned wrongly, arrows say so.
+A lamp that is followed to the letter must always win: a test turns every tool over and checks it.
 Hints cost nothing: the challenge is the player's own.
