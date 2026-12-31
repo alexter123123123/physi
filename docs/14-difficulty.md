@@ -16,7 +16,7 @@ For each tool, with the others where the answer has them, try random places and 
 npm run measure-levels          # the levels that changed; add "-- all" for every level
 ```
 
-It writes `src/levels/curve.json`. Two measurements of one level differ by up to 1 bit.
+It writes `src/levels/curve.json`. Two measurements of one level differ by up to 1 bit. Lakes are slow, so every tool gets at least 600 tries.
 
 **How far to trust it.** On average it is right, for one level it can be far off. In the player's notes on 35 levels they needed 0.6 minutes
 up to the first win below 8 bits, 1.2 minutes from 8 to 12, and 2.0 minutes above 12. But bits and minutes level by level only go together loosely (0.3, where 1
@@ -55,6 +55,7 @@ What makes a level harder, from good to bad:
 - **On average chapters climb too, but slower**: chapters 4 to 6 are about level, because each starts easy again with new objects. The next levels for them
   should be hard ones.
 - **No jumps.** No level is more than 6 bits above the hardest one before it.
+- **Chapter X** is harder on average than the hardest regular level, and no level in it is under the average of the last regular chapter.
 
 ## The life of an object
 
@@ -117,12 +118,30 @@ Played: won on the 16th try after about 7 minutes, 11 ideas, with the lamp, 3 st
 It took the place of **Handle with Care (88)**: the bowling ball small and slow over a glass floor, the basketball fast enough to break it. Played: 3 stars, "Fun", and "weaker than the others". The popcorn
 showed where the hot plate goes, and a narrow neck where the funnel goes. Both were found in half a minute and hardly moved again. It measured 24.3 bits. See the two rules below.
 
-**X5. Hard Water (89).** The lake freezes, and it is a lid over the barrel. Ice never breaks. The thought is *before*: whatever stands in the water when it freezes keeps its place free.
-So the bowling ball has to stand there, and it has to be big, or the water closes over it. When it drops out of its bed it leaves a hole, right above the barrel. But then it sits on the
-barrel like a plug, so a magnet has to pull it aside, and there it lets the basketball go. With the funnel upside down everything runs the same, only the ball drowns and the ice
-closes above it: one tool turned over is the whole answer. The water is the clock: the basketball floats on it, and only when the last of it is gone does it come down on the frost button.
-Played: not solved, 17 tries, 7 minutes, "no idea what to do". The lamp was asked for everything and all four tools were put exactly where it said, but the funnel upside down: the lamp drew
-it as a plain box, the same either way up. So this says nothing about the level yet. The lamp now shows the tool itself, and arrows when it lies in its place turned wrongly.
+**Hard Water (89)** was X5, and is not used any more. The lake freezes, and the ice is a lid over the barrel; whatever stands in the water before that keeps its place free. Played: solved in the end, with the lamp,
+"OK, maybe more", while X1 to X4 all got "Wow". It had a good fact about ice and four tools to line up around it, but no moment where everything turns around. So it was replaced, and the next six
+were picked by one question: **can the player tell a friend in one sentence what was mad about it?**
+
+**X5. No Parking (94).** The ball gets to its window long before the balloon has opened it, and there is no floor to wait on. The thought: *something can wait without standing still*. Between two teleports one above
+the other the ball falls for ever, and leaves when the window opens. The window is a locked door at the foot of the board, so nothing can lie on it, and the balloon's button hangs at the end of a long narrow chimney,
+so a balloon is never early. It measures only 17.7 bits, because the teleports may stand nearly anywhere in the shaft: one hard thought, easy hands.
+
+**X6. Ship in a Bottle (93).** The barrel stands on the floor of a full tank, and the ball floats. X2 took the water away, and here the water stays: the world turns over and *the ball floats down*. The bottle has to be
+open to let the ball in and closed before the water falls out, so the balloon goes through the neck and is a cork there, once a funnel has made it big. 400 drops, the most of any level.
+
+**X7. Mix-Up (91).** Two balls, two roads, one switch, and each ball needs the road of the other one. They cross at the switch: yours hovers in the wind until the bowling ball has fallen past it. The bowling ball turns the
+switch, and that shuts off the wind too.
+
+**X8. Potholes (95).** Roads with holes that one ball can only fall into, and a last wall that no ball can climb. The thought is *lose some*: the wind throws a ball against a slanted ceiling, it falls back through the times two
+line and rolls down into the wind again, so one ball goes round for ever and doubles each time, up to 36. The heap itself presses the button, the first ones out fill the holes, and the rest roll over them. The holes and the wall can be
+read, the crowd is the surprise. The funnel comes last, because big balls are too heavy for the wind, and only big ones fill the last room to the top. A run takes 25 to 30 seconds, so the level has its own time limit (`seconds`).
+
+**X9. Return to Sender (92).** Traps of three sizes on one road. The ball has to fall into each of them once and into none of them twice, so it goes round three times: small, itself, big. One funnel does it all, because
+from the right it makes things smaller and from the left bigger. The teleport is what makes the ball come back. The middle trap is there twice, one step lower each time: a ball that hops over the first one falls into the second.
+
+**X10. Three Left Feet (96).** Three rooms, and in each somebody who can only walk when the world turns over. Nobody can do it alone: the button is always in the room of somebody else. The ball lifts the bowling ball, the bowling ball
+drops the ball, and then both are stuck and everything is still, except the balloon, because it moves when they rest. The board has a piece of ceiling that slopes the wrong way, and the planks
+are ceilings, never floors.
 
 What building these taught:
 
@@ -137,16 +156,29 @@ What building these taught:
   stays under it and freezes in the ball's way.
 - **A full wall is the best lock.** With a board cut in two there is hardly any way around: everything on the right has to be made there.
 - **Let no two helpers race.** In the first draft one bowling ball opened a trap that the other had yet to cross. A door should be opened by whoever comes by last.
-- **Wind goes through a closed door.** A fan below the ball blew it out of its open cage, and half of the machine was not needed. Only the longest hunt found it. A cage needs a roof.
+- **Wind stops at a closed door** and at a pane that is still whole, since X5 to X10. Before that a fan below the ball blew it out of its cage through the door, and nobody expects that.
 - **Solve the first half, then hunt.** The shortcut hunt rarely gets past two tools. Fixing half the answer and trying one tool everywhere in the rest found 20 ways around it had missed.
 
 - **Never let a tool stand low enough to do two jobs.** In Handle with Care the funnel, slanted and right above the glass, made the ball small and slow at once, and the plank was not
-  needed. The long hunt found it on the second run. No floor could stop it. A neck above that place did, because only a small ball fits through. X5 had the same: a slanted funnel
+  needed. The long hunt found it on the second run. No floor could stop it. A neck above that place did, because only a small ball fits through. Hard Water had the same: a slanted funnel
   high up made the ball big and threw it on the first button. A narrow gap *above* the button did not help, the funnel just moved below it. *Under* the button it does: a ball that is big
   already gets stuck there. The gate belongs after the place where the second job is done.
-- **Shake the water too.** X5 won 95 of 96 tries with the tools moved, and 33 of 60 with the lake moved by a twentieth of a pixel. A meter that leaves something out says all is well.
+- **Shake the water too.** Hard Water won 95 of 96 tries with the tools moved, and 33 of 60 with the lake moved by a twentieth of a pixel. A meter that leaves something out says all is well.
 - **The last drops decide.** They float a ball above its button, they freeze into a lid. A drain belongs right under the thing that has to come down.
-- **After every change of the board, hunt again.** X5 had 23,000 runs without a way around it. Then the drain moved, and the next 20,000 found 420: a plank on end beside the lake kept a corner free of water.
+- **Leave out each tool, every time.** In Three Left Feet one plank did nothing at first, then the other one did nothing, and twice the balloon was not needed. The answer won 48 of 48 each time. A tool without a job gets a new job,
+  or goes.
+- **Put one tool everywhere and leave out another.** The random hunt found 4 ways in 211,714 tries in Return to Sender and 19 in 180,568 in Three Left Feet. Nearly all were one place each, sure every time: a teleport flat
+  against a thin wall let the ball out on the other side (a fault of the engine, now fixed for every level), and an open space over a tooth let the ball skip a room. Going through the board tool by tool, with each of the others missing,
+  finds such a place in minutes.
+- **Leave a tool out 200 times, not once.** Ship in a Bottle lost without its funnel in the test, and won 6 of 80 times when everything moved by a hair: the ball slipped in with the last of the water. Ten more units of board made it 0 of 200.
+- **An open space without a job is a way around.** Close it before looking for anything cleverer.
+- **What nearly works for one ball can be sure with thirty.** One ball over a wall is luck, and a room that fills up is not. But look at the last step: big balls got stuck between the barrel and the wall beside it.
+- **Move every tool at once.** Each tool alone could be 10 off and still win, and the robot, 10 off with two of them, lost every time. In Potholes 21 of 100 such runs won at first, in Return to Sender 14. A wider place for the fan, a second trap and
+  an answer in the middle of its own room made 79 and 58 of them. Fussy hands are no part of a hard level.
+- **An engine that keeps moving beats one that keeps still.** A ball that hovers right on the times two line doubles too, but two of them come to rest side by side, and that is the end of it. Round and round never stops.
+- **A crowd jams like sand.** Any gap under three balls wide holds up a heap. Give it more room than it seems to need.
+- **Turn a wedge into a chute.** Wherever two round things can lean on each other they will. Fill the gap beside the barrel.
+- **After every change of the board, hunt again.** Hard Water had 23,000 runs without a way around it. Then the drain moved, and the next 20,000 found 420: a plank on end beside the lake kept a corner free of water.
   What closed it was a simpler board: the basketball, the hole and the barrel on one straight line, so that every other place is no use.
   Then only the still water was put right, and the hunt after that found a funnel leaning in the opening to the lake, where the lower plank should have been. A wedge on the wall above
   throws the ball away from there: 350 of 6,400 funnels got it across before, 0 of 6,900 after.
@@ -239,7 +271,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 28.4 on average
+**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 27.3 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -247,14 +279,19 @@ Measured. "Meets" is what the player sees for the first time.
 | X2 | Sink or Swim (86) | 24.3 | 2 | 4 |  |
 | X3 | The Other Side (87) | 33.1 | 2.1 | 4 |  |
 | X4 | Bad Timing (90) | 23.9 | 2.3 | 4 |  |
-| X5 | Hard Water (89) | 29.1 | 2.3 | 4 |  |
+| X5 | No Parking (94) | 17.7 | 2.3 | 4 |  |
+| X6 | Ship in a Bottle (93) | 19.5 | 2.2 | 4 |  |
+| X7 | Mix-Up (91) | 32.4 | 2.6 | 4 |  |
+| X8 | Potholes (95) | 31.4 | 2.5 | 4 |  |
+| X9 | Return to Sender (92) | 32.6 | 2 | 4 |  |
+| X10 | Three Left Feet (96) | 26.1 | 2 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
 Hot Pursuit measures 22, and took 2 tries: watch it in the next round.
 Chain Reaction measures 12, and took them 39, because it was fussy (see below).
 
-Not used any more: Wrong Side (53), a second level about belts.
+Not used any more: Wrong Side (53), a second level about belts, and Handle with Care (88) and Hard Water (89) from chapter X.
 
 ## The new levels
 
@@ -271,7 +308,7 @@ Not used any more: Wrong Side (53), a second level about belts.
 
 ## Before a new level goes in
 
-- [ ] Its row in the table exists first: chapter, place, bits, objects, pair (in chapter X, where the thought is what is new, three objects that never met will do)
+- [ ] Its row in the table exists first: chapter, place, bits, objects, pair (in chapter X the thought is what is new, so there no other level may have the same set of objects)
 - [ ] The checklist in [level design](4-level-design.md)
 - [ ] `npm run find-shortcuts -- <id>` finds no win without all tools, again after **every** change to the level
 - [ ] The answer wins 40 of 40 when everything starts a hair off

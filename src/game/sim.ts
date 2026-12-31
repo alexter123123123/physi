@@ -2,10 +2,10 @@ import { Box, Chain, Circle, Polygon, PrismaticJoint, RevoluteJoint, Vec2, World
 
 import {
   airLanes, BALL_RADIUS, BALLOON_RADIUS, BASKET, basketParts, BELT, BOMB, COPIER, CORN, CRATE, SIZER, STOVE, MAGNET, BUCKET, BUTTON, facing, FAN, FLAP_THICKNESS, flapAngle, GATE, GLASS_THICKNESS, IRON_RADIUS, LEVER,
-  MARBLE_RADIUS, PLANK, RING, ringsOf, rowOf, SEESAW, seesawAngle, SHELF_THICKNESS, TRAMPOLINE, windbreaks,
+  MARBLE_RADIUS, PLANK, RING, ringsOf, rowOf, SEESAW, seesawAngle, paneShape, SHELF_THICKNESS, TRAMPOLINE, windbreaks, woodShape,
 } from './shapes';
 import { Water, WATER } from './water';
-import { BOARD, levelHeight, type Belt, type Button, type Copier, type Flap, type Hit, type Hoist, type Level, type Lever, type Placed, type SimEvent, type Spot, type Stove, type Surface, type Tap, type Wood } from './types';
+import { BOARD, levelHeight, type Belt, type Button, type Copier, type Flap, type Hit, type Hoist, type Level, type Lever, type Placed, type Point, type SimEvent, type Spot, type Stove, type Surface, type Tap, type Wood } from './types';
 
 /**
  * The run always advances in fixed steps, so the same setup always gives the same result.
@@ -143,6 +143,8 @@ export class Sim {
   private readonly dt: number;
   private readonly floor: number;
   private winds: { fan: Spot; lanes: number[] }[];
+  /** What stops the air and never moves. */
+  private stops: Point[][];
   private events: SimEvent[] = [];
   /** Bowling balls that have been on a trampoline, and the push the last step still owes them. */
   private sprung = new Set<Body>();
@@ -217,8 +219,9 @@ export class Sim {
     for (const m of this.magnets) this.solid('iron', m, 0.05, [box(MAGNET.width, MAGNET.height)]);
     this.copiers = [...(level.copiers ?? []), ...placed.filter((p) => p.kind === 'copier').map((p) => ({ ...p, width: COPIER.tool }))];
     for (const c of this.copiers) this.solid('wood', c, 0.1, [-1, 1].map((k) => box(COPIER.post, COPIER.height, (k * (c.width - COPIER.post)) / 2)));
-    const stops = windbreaks(level, placed);
-    this.winds = fans.map((fan) => ({ fan, lanes: airLanes(fan, stops) }));
+    this.stops = windbreaks(level, placed);
+    this.winds = fans.map((fan) => ({ fan, lanes: [] }));
+    this.air();
 
     if (level.seesaw) this.tipper = this.buildSeesaw(level.seesaw);
     this.body = this.round(level.ball, BALL_RADIUS, 1, 0, 'ball'); // each surface decides how bouncy it is
@@ -415,7 +418,7 @@ export class Sim {
       this.stillFor = this.allStill() ? this.stillFor + this.dt : 0;
 
       if (this.inBasketFor > 0.3) this.finish('win');
-      else if (this.stillFor > 0.5 || ((this.belts.size || (this.water && this.calm) || this.corn.length) && !this.cooking && this.time - this.last > 1.2) || ((this.water || this.corn.length) && !this.cooking && this.time - this.news > NOTHING_NEW) || (this.warps > 24 && !(this.corn.length && this.time - this.news < 4)) || this.time > (this.water || this.corn.length || this.tiles.length || this.beads.length || this.doors.length || this.made.length ? MAX_SECONDS_CHAIN : MAX_SECONDS)) {
+      else if (this.stillFor > 0.5 || ((this.belts.size || (this.water && this.calm) || this.corn.length) && !this.cooking && this.time - this.last > 1.2) || ((this.water || this.corn.length) && !this.cooking && this.time - this.news > NOTHING_NEW) || (this.warps > 24 && !(this.corn.length && this.time - this.news < 4)) || this.time > (this.made.length && this.level.seconds ? this.level.seconds : this.water || this.corn.length || this.tiles.length || this.beads.length || this.doors.length || this.made.length ? MAX_SECONDS_CHAIN : MAX_SECONDS)) {
         this.finish('miss');
       }
     }
@@ -445,6 +448,14 @@ export class Sim {
       this.irons.every(({ body }) => still(body) || gone(body)) &&
       (!this.tipper || still(this.tipper))
     );
+  }
+
+  /** How far the air of each fan gets. A door that is there and glass that is whole stop it too. */
+  private air() {
+    if (!this.winds.length) return;
+    const { doors = [], panes = [] } = this.level;
+    const stops = [...this.stops, ...doors.filter((_, i) => this.doors[i].body.isActive()).map(woodShape), ...panes.filter((_, i) => !this.panes[i].broken).map(paneShape)];
+    for (const w of this.winds) w.lanes = airLanes(w.fan, stops);
   }
 
   /** Moving air pulls a ball towards its own speed. The same push hardly moves something heavy. */
@@ -486,6 +497,7 @@ export class Sim {
           this.world.setGravity(new Vec2(0, this.up ? -GRAVITY : GRAVITY));
           this.events.push({ type: 'flip', up: this.up });
         }
+        this.air();
         if (b.cold) this.freeze();
         for (const p of this.pieces) p.body.setAwake(true);
         for (const c of this.corn) c.body.setAwake(true);
@@ -500,12 +512,14 @@ export class Sim {
       })) continue;
       d.waits = false;
       d.body.setActive(true);
+      this.air();
     }
     for (const b of this.bombs) if (this.time >= b.at && b.body.isActive()) this.explode(b);
     for (const p of this.panes) {
       if (!p.broken) continue;
       if (p.broken === this.dt) {
         p.body.setActive(false);
+        this.air();
         for (const q of this.pieces) q.body.setAwake(true);
       }
       p.broken += this.dt;
@@ -850,7 +864,9 @@ export class Sim {
   /** Something fixed stands so close in front of a teleport that nothing fits in between. It would come out behind it. */
   private shut(ring: Spot, out: { x: number; y: number }, far: number) {
     let shut = false;
-    this.world.rayCast(v(ring.x + out.x * (RING.height / 2 + 1), ring.y + out.y * (RING.height / 2 + 1)), v(ring.x + out.x * far, ring.y + out.y * far), (f) => {
+    // From just inside the teleport: a line that starts in the wood does not see it, and a teleport may touch a wall.
+    const near = RING.height / 2 - 1;
+    this.world.rayCast(v(ring.x + out.x * near, ring.y + out.y * near), v(ring.x + out.x * far, ring.y + out.y * far), (f) => {
       if (!f.getBody().isStatic()) return -1;
       shut = true;
       return 0;

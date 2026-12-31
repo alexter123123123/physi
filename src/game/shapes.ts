@@ -206,10 +206,17 @@ export function airLanes(fan: Spot, solids: readonly Point[][]): number[] {
   });
 }
 
-/** Everything that stops air: fixed wood, glass, teleports, and the player's planks and trampolines. */
-export const windbreaks = ({ wood, panes, rings }: { wood: readonly Wood[]; panes?: readonly Wood[]; rings?: readonly Spot[] }, placed: readonly Placed[]) => [
+/** Everything that stops air and is always there: fixed wood, teleports, and the player's planks and trampolines. */
+export const windbreaks = ({ wood, rings }: { wood: readonly Wood[]; rings?: readonly Spot[] }, placed: readonly Placed[]) => [
   ...wood.map(woodShape),
-  ...(panes ?? []).map(paneShape),
   ...(rings ?? []).map(ringShape),
   ...placed.filter((p) => p.kind === 'plank' || p.kind === 'trampoline').flatMap(toolShapes),
 ];
+
+/** A fan's air: how far it gets, and how far with each door or pane that can be in its way. Only those that make a difference. */
+export type Wind = { reach: number[]; doors: { index: number; reach: number[] }[]; panes: { index: number; reach: number[] }[] };
+export function windOf(fan: Spot, level: { doors?: readonly Wood[]; panes?: readonly Wood[] }, stops: readonly Point[][]): Wind {
+  const reach = airLanes(fan, stops);
+  const shorter = (shapes: Point[][]) => shapes.map((shape, index) => ({ index, reach: airLanes(fan, [shape]) })).filter((s) => s.reach.some((far, i) => far < reach[i]));
+  return { reach, doors: shorter((level.doors ?? []).map(woodShape)), panes: shorter((level.panes ?? []).map(paneShape)) };
+}

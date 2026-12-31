@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Try } from '../playtest/types';
 import { fits } from '../game/placement';
-import { airLanes, BELT, canTurn, COPIER, comesLoose, STOVE, windbreaks } from '../game/shapes';
+import { BELT, canTurn, COPIER, comesLoose, STOVE, windbreaks, windOf, type Wind } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import { label } from '../levels';
 import {
@@ -169,8 +169,8 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
   const reaches = useMemo(() => {
     const stops = windbreaks(level, inAir);
     return {
-      scene: (level.fans ?? []).map((f) => airLanes(f, stops)),
-      tools: Object.fromEntries(inAir.filter((p) => p.kind === 'fan').map((p) => [p.id, airLanes(p, stops)])),
+      scene: (level.fans ?? []).map((f) => windOf(f, level, stops)),
+      tools: Object.fromEntries(inAir.filter((p) => p.kind === 'fan').map((p) => [p.id, windOf(p, level, stops)])),
     };
   }, [inAir, level]);
 
@@ -190,7 +190,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
 
   const sprite = (t: ToolState, on: boolean, fixed: boolean) => (
     <ToolSprite
-      key={t.id} sheet={sheet} tool={t} sag={run.sag} flow={flow} flash={run.flash} reach={reaches.tools[t.id]}
+      key={t.id} sheet={sheet} tool={t} sag={run.sag} flow={flow} flash={run.flash} reach={reaches.tools[t.id]} standing={run.scene.standing} broken={run.scene.broken}
       nail={phase === 'edit' && (on || held?.id === t.id)} docked={!on && held?.id !== t.id} view={fixed ? camera.y : undefined}
     />
   );
@@ -208,7 +208,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
               {ghostOn && run.trail && phase !== 'run' && <Trail dots={run.trail} />}
               {level.fans?.map((f, i) => (
                 <Group key={i} transform={[{ translateX: f.x }, { translateY: f.y }, { rotate: rad(f.angle) }]}>
-                  <Air sheet={sheet} reach={reaches.scene[i]} flow={flow} />
+                  <Air sheet={sheet} wind={reaches.scene[i]} flow={flow} standing={run.scene.standing} broken={run.scene.broken} />
                   <Fan spin={flow} fixed />
                 </Group>
               ))}
@@ -409,10 +409,10 @@ function useFlow(on: boolean) {
 
 const LOOSE_BELT = { x: 0, y: 0, width: BELT.tool };
 
-type SpriteProps = { sheet: Sheet; tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; reach?: number[]; nail: boolean; /** In the tray. */ docked: boolean; view?: SharedValue<number> };
+type SpriteProps = { sheet: Sheet; tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; reach?: Wind; standing: SharedValue<number[]>; broken: SharedValue<number[]>; nail: boolean; /** In the tray. */ docked: boolean; view?: SharedValue<number> };
 
 /** `view` is given for a tool drawn above the bench, which does not slide with the board: in the tray or in the hand. */
-function ToolSprite({ sheet, tool, sag, flow, flash, reach, nail, docked, view }: SpriteProps) {
+function ToolSprite({ sheet, tool, sag, flow, flash, reach, standing, broken, nail, docked, view }: SpriteProps) {
   const { kind } = tool;
   const loose = comesLoose(kind);
   const transform = useDerivedValue(() => [
@@ -439,7 +439,7 @@ function ToolSprite({ sheet, tool, sag, flow, flash, reach, nail, docked, view }
       {kind === 'iron' && <Iron turn={tool.turn} />}
       {kind === 'balloon' && nail && <Peg />}
       {kind === 'balloon' && <Balloon />}
-      {kind === 'fan' && reach && <Air sheet={sheet} reach={reach} flow={flow} />}
+      {kind === 'fan' && reach && <Air sheet={sheet} wind={reach} flow={flow} standing={standing} broken={broken} />}
       {kind === 'fan' && <Fan spin={flow} />}
       <Path path={OUTLINES[kind]} color="#c8432b" opacity={useDerivedValue(() => tool.blocked.value * 0.7)} />
     </Group>

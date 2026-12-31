@@ -18,9 +18,10 @@ import { label, LEVELS } from '../src/levels';
 import { legal, put } from '../src/levels/check';
 import { fingerprint, type Curve } from '../src/levels/curve';
 
-/** Enough wins for half a bit of noise, or this many seconds. */
+/** Enough wins for half a bit of noise, or this many seconds. Lakes are slow, so there are always at least this many tries. */
 const WINS = 25;
 const SECONDS = 80;
+const TRIES = 600;
 const file = join(__dirname, '../src/levels/curve.json');
 
 function share(id: number, tool: number) {
@@ -37,7 +38,7 @@ function share(id: number, tool: number) {
     angle: canTurn(level.tools[tool].kind) ? Math.floor(random() * 72) * 5 - 180 : 0,
   });
   let [tried, won] = [0, 0];
-  for (const end = Date.now() + SECONDS * 1000; won < WINS && Date.now() < end;) {
+  for (const end = Date.now() + SECONDS * 1000; won < WINS && (Date.now() < end || tried < TRIES);) {
     const placed = put(level, level.solution.map((s, i) => (i === tool ? spot() : s)));
     if (!legal(level, placed)) continue;
     tried++;

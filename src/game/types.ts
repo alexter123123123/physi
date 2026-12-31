@@ -64,6 +64,8 @@ export type LevelPlan = {
   id: number;
   /** Taller than one screen: the player slides the board up and down. */
   height?: number;
+  /** How long a chain may run before it counts as a miss, when 25 seconds are too few. */
+  seconds?: number;
   name: string;
   /** The one thing this level shows that no earlier level did. Every level needs its own. */
   idea: string;

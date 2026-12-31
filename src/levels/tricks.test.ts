@@ -199,8 +199,8 @@ test('Better Half: your own ball presses the button, and its twin gets home', ()
 });
 
 test('the answers need the water', () => {
-  // In Sink or Swim and Hard Water the water is what is in the way.
-  for (const level of LEVELS) if ((level.taps || level.pools) && !['Sink or Swim', 'Hard Water'].includes(level.name)) assert.equal(simulate(dry(level), put(level, level.solution)).result, 'miss', level.name);
+  // In Sink or Swim and Ship in a Bottle the water is what is in the way.
+  for (const level of LEVELS) if ((level.taps || level.pools) && !['Sink or Swim', 'Ship in a Bottle'].includes(level.name)) assert.equal(simulate(dry(level), put(level, level.solution)).result, 'miss', level.name);
 });
 
 test('Sink or Swim: only the lake keeps the ball out, and it has to freeze before the world turns back', () => {
@@ -394,14 +394,59 @@ test('Bad Timing: everything works too early, unless a closed door holds it', ()
   assert.ok(free.all.indexOf('warp') < free.all.indexOf('press 2'));
 });
 
-test('Hard Water: what stands in the lake when it freezes leaves a hole over the barrel', () => {
-  const level = named('Hard Water');
+/** The answer with one tool somewhere else, or left out. */
+const without = (level: Level, index: number) => simulate(level, put(level, level.solution).filter((_, i) => i !== index)).result;
+const steps = (all: string[], what: RegExp) => all.filter((e) => what.test(e));
+
+test('Mix-Up: each ball ends on the road of the other one', () => {
+  const level = named('Mix-Up');
   const { sim, all } = events(level);
   assert.equal(sim.result, 'win');
-  assert.ok(all.indexOf('size up') < all.indexOf('freeze') && all.indexOf('freeze') < all.indexOf('press 2'));
-  // Too small, it goes the same way and drowns. The lake freezes above it, before the run is over, so the player sees the lid.
-  const small = events(level, level.solution.map((s, i) => (level.tools[i].kind === 'sizer' ? { ...s, angle: 0 } : s)));
-  assert.ok(small.all.includes('freeze') && small.sim.result === 'miss' && small.sim.pressed[2] === 0);
-  // The magnet is what keeps the barrel free.
-  assert.equal(simulate(level, put(level, level.solution).filter((p) => p.kind !== 'magnet')).result, 'miss');
+  assert.deepEqual(steps(all, /^press/), ['press 0', 'press 1']);
+  // Without the wind, the ball does not wait for the switch.
+  assert.equal(without(level, 0), 'miss');
+});
+
+test('Return to Sender: one funnel, smaller from one side and bigger from the other', () => {
+  const level = named('Return to Sender');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.deepEqual(steps(all, /^(size|press|warp)/), ['size down', 'press 0', 'warp', 'size up', 'press 1', 'warp', 'size up']);
+});
+
+test('Ship in a Bottle: the world turns over, and the balloon that grew is the cork', () => {
+  const level = named('Ship in a Bottle');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.ok(all.indexOf('size up') < all.indexOf('press 0'));
+  // The balloon as it is falls through the neck, and the water comes down with it.
+  assert.equal(without(level, 3), 'miss');
+  assert.equal(without(level, 2), 'miss');
+});
+
+test('No Parking: the ball falls round and round until the way is open', () => {
+  const level = named('No Parking');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.ok(steps(all.slice(0, all.indexOf('press 0')), /^warp/).length >= 5);
+});
+
+test('Potholes: a crowd fills the holes, and has to grow to get over the last wall', () => {
+  const level = named('Potholes');
+  const { sim } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.equal(sim.copies.length, 36);
+  assert.equal(without(level, 2), 'miss');
+  // On its own, the ball stays in the first room.
+  assert.equal(without(level, 1), 'miss');
+});
+
+test('Three Left Feet: they turn the world over for each other, in turn', () => {
+  const level = named('Three Left Feet');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  // Ball, bowling ball, balloon, bowling ball, ball, bowling ball.
+  assert.deepEqual(steps(all, /^press/), ['press 0', 'press 2', 'press 5', 'press 3', 'press 1', 'press 4']);
+  // Right next to its button, the balloon is too early.
+  assert.equal(events(level, level.solution.map((spot, i) => (level.tools[i].kind === 'balloon' ? { x: 240, y: 810, angle: 0 } : spot))).sim.result, 'miss');
 });

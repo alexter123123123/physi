@@ -73,6 +73,12 @@ test('a teleport keeps the speed and lets things out straight ahead, both ways',
   }
 });
 
+test('nothing comes out of a teleport that stands against a wall, not even when the two touch', () => {
+  // The teleport is 16 thick, so at x 30 it touches the wall and at x 22 it does not.
+  const wood = [{ x: 43, y: 300, width: 10, height: 400 }];
+  for (const x of [30, 22]) assert.equal(run(board({ ball: { x: 200, y: 100 }, wood, rings: [{ x: 200, y: 300, angle: 0 }, { x, y: 250, angle: 90 }] })).count('warp'), 0, `${x}`);
+});
+
 test('one teleport alone does nothing', () => {
   assert.equal(run(board({ ball: { x: 200, y: 100 }, rings: [{ x: 200, y: 300, angle: 0 }] })).count('warp'), 0);
 });

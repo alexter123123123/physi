@@ -3,7 +3,7 @@ import { memo, useCallback } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 
 import { GRAIN, TWIN } from '../game/recorder';
-import { BELT, CORN, DOMINO, FAN } from '../game/shapes';
+import { BELT, CORN, DOMINO, FAN, type Wind } from '../game/shapes';
 import { COPIES, COPY_KINDS } from '../game/sim';
 import { BIG, Sprites, type Put, type Sheet } from './sprites';
 
@@ -89,13 +89,17 @@ export const Ridges = memo(function Ridges({ sheet, width, flow, way }: { sheet:
 
 const GAP = 24; // units between two dashes of air
 
-/** The fan's air, one line of dashes for each lane. A line ends where something solid stops the air. */
-export const Air = memo(function Air({ sheet, reach, flow }: { sheet: Sheet; reach: number[]; flow: SharedValue<number> }) {
+/** The fan's air, one line of dashes for each lane. A line ends where something solid stops the air, and doors come and go. */
+export const Air = memo(function Air({ sheet, wind, flow, standing, broken }: { sheet: Sheet; wind: Wind; flow: SharedValue<number>; standing: SharedValue<number[]>; broken: SharedValue<number[]> }) {
+  const { reach, doors, panes } = wind;
   const draw = useCallback((put: Put) => {
     'worklet';
     for (let lane = 0; lane < reach.length; lane++) {
-      for (let far = 8 + flow.value * GAP; far < reach[lane] - 5; far += GAP) put(`air${Math.min(3, Math.floor((far / FAN.reach) * 4))}`, FAN.depth / 2 + far, FAN.lanes[lane], 0, 1);
+      let end = reach[lane];
+      for (let i = 0; i < doors.length; i++) if (standing.value[doors[i].index] > 0.5) end = Math.min(end, doors[i].reach[lane]);
+      for (let i = 0; i < panes.length; i++) if (!broken.value[panes[i].index]) end = Math.min(end, panes[i].reach[lane]);
+      for (let far = 8 + flow.value * GAP; far < end - 5; far += GAP) put(`air${Math.min(3, Math.floor((far / FAN.reach) * 4))}`, FAN.depth / 2 + far, FAN.lanes[lane], 0, 1);
     }
-  }, [flow, reach]);
+  }, [broken, doors, flow, panes, reach, standing]);
   return <Sprites sheet={sheet} most={FAN.lanes.length * Math.ceil(FAN.reach / GAP)} draw={draw} />;
 });
