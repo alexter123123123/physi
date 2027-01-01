@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
 import { makeMutable, withSpring, withTiming } from 'react-native-reanimated';
 
@@ -304,7 +304,22 @@ export function useTools(level: Level, layout: Layout, camera: Camera, feedback:
     return passing ? [...others, passing] : held.how === 'turn' ? placed : others;
   }, [held, passing, placed]);
 
-  return { tools, placed, inAir, held, selected, hasTurned, gesture, homes };
+  /** Everything back into the tray. */
+  const clear = useCallback(() => {
+    tools.forEach((t, i) => {
+      t.docked.value = 1;
+      t.x.value = homes[i].x;
+      t.y.value = homes[i].y;
+      t.scale.value = trayScale;
+      t.turn.value = 0;
+      t.blocked.value = 0;
+    });
+    placedRef.current = [];
+    setPlaced([]);
+    setSelected(null);
+  }, [homes, tools, trayScale]);
+
+  return { tools, placed, inAir, held, selected, hasTurned, gesture, homes, clear };
 }
 
 export type ToolState = ReturnType<typeof useTools>['tools'][number];

@@ -116,8 +116,8 @@ function makePen(level: Level, had: number | undefined) {
       clearTimeout(later);
       later = setTimeout(save, CALM);
     },
-    hint() {
-      if (visit) edit({ hints: visit.hints + 1, hintAfter: visit.hintAfter ?? visit.tries.length });
+    hint(tool = false) {
+      if (visit) edit({ hints: visit.hints + 1, hintAfter: visit.hintAfter ?? visit.tries.length, ...(tool ? { shown: (visit.shown ?? 0) + 1 } : {}) });
     },
     /** On the way out: where to, and why if it was not won. */
     leave(to: 'next' | 'menu', why?: string) {

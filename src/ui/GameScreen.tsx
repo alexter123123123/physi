@@ -15,6 +15,7 @@ import { fits } from '../game/placement';
 import { BELT, canTurn, COPIER, comesLoose, STOVE, windbreaks, windOf, type Wind } from '../game/shapes';
 import { BOARD, levelHeight, type Level, type Point, type ToolKind } from '../game/types';
 import { label } from '../levels';
+import { starsFor } from '../levels/progress';
 import {
   Ball, Balloon, BasketFront, Fan, Iron, Nail, OUTLINES, Peg, Plank, RoundShade, Trampoline, trampolineOutline,
 } from './art';
@@ -52,13 +53,16 @@ type Props = {
   done: boolean;
   /** Most stars won here before. */
   had?: number;
+  /** The lamp has shown a tool here since the last win. */
+  helped: boolean;
+  onHelp: (id: number) => void;
   onWon: (id: number, stars: number) => void;
   onMenu: () => void;
   /** Left out in the last level. */
   onNext?: () => void;
 };
 
-export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
+export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, onNext }: Props) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const L = useMemo(
@@ -99,7 +103,9 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
   const { phase, reset } = run;
   const [touched, setTouched] = useState(false);
   const hint = useHint(level, run.misses, phase === 'edit');
-  const { close: closeHint } = hint;
+  const { close: closeHint, forget } = hint;
+  /** Help costs a star in the next win. Kept here as well, because the win itself wipes it from what is saved. */
+  const [paid, setPaid] = useState(helped);
   const demo = done ? undefined : level.demo;
 
   // Picking up a tool mid-run stops the run, so a player never has to wait to try again.
@@ -110,11 +116,12 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
     closeHint();
     if (phaseRef.current !== 'edit') reset();
   }, [closeHint, reset]);
-  const { tools, placed, inAir, held, selected, hasTurned, gesture, homes } = useTools(level, L, camera, feedback, phase === 'edit', onGrab);
+  const { tools, placed, inAir, held, selected, hasTurned, gesture, homes, clear } = useTools(level, L, camera, feedback, phase === 'edit', onGrab);
 
   const pressed = useSharedValue(1);
   const won = phase === 'won';
   const { got, prepare } = run;
+  const earned = starsFor(got, paid);
   const area = useMemo(() => ({ left: L.left, top: L.top, right: L.right, bottom: levelHeight(level) }), [L, level]);
 
   // While the player looks at the board, the run is already being worked out.
@@ -126,8 +133,16 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
   const wordsIn = useAnimatedStyle(() => ({ opacity: words.value }));
 
   useEffect(() => {
-    if (won) onWon(level.id, got);
-  }, [got, level.id, onWon, won]);
+    if (won) onWon(level.id, earned);
+  }, [earned, level.id, onWon, won]);
+  /** After a win with help the tools go back as well. Otherwise one tap would win the star back. */
+  const again = useCallback(() => {
+    reset();
+    if (!paid) return;
+    clear();
+    forget();
+    setPaid(false);
+  }, [clear, forget, paid, reset]);
   const onPlay = () => {
     closeHint();
     if (phase === 'edit') run.start(placed, tools);
@@ -157,9 +172,13 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
     hint.toggle();
   };
   const onMoreHint = () => {
-    notes.hint();
+    notes.hint(hint.next === 'tool');
     feedback.pickUp();
     const spot = level.solution[hint.more()];
+    if (spot && !paid) {
+      setPaid(true);
+      onHelp(level.id);
+    }
     if (spot && tall) camera.glide(spot.y, 500);
   };
 
@@ -246,7 +265,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
               {level.stars.map((_, i) => (
                 <HeaderStar key={i} x={starAt(i)} y={L.headerY} taken={run.taken[i]} />
               ))}
-              {hint.offered && !won && <Lamp x={LAMP} y={L.headerY} lit={hint.open} />}
+              {hint.offered && !won && <Lamp x={LAMP} y={L.headerY} lit={hint.open} paid={paid} />}
               <PlayButton L={L} icon={phase} pressed={pressed} nudge={!!demo && phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
               {run.trail && !won && <GhostIcon {...L.ghost} on={ghostOn} />}
               {phase === 'run' && <SkyMarker ball={run.scene.ball} sky={tall ? L.sky : L.top} cameraY={camera.y} />}
@@ -303,7 +322,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
           <View style={styles.choices}>
             {hint.next && (
               <Pressable accessibilityRole="button" onPress={onMoreHint} style={({ pressed: down }) => [styles.choice, down && styles.down]}>
-                <Text style={styles.choiceText} maxFontSizeMultiplier={1.2}>{hint.next === 'words' ? 'Tell me more' : hint.shown ? 'Show the next tool' : level.solution.length > 1 ? 'Show one tool' : 'Show where it goes'}</Text>
+                <Text style={styles.choiceText} maxFontSizeMultiplier={1.2}>{hint.next === 'words' ? 'Tell me more' : `${hint.shown ? 'Show the next tool' : level.solution.length > 1 ? 'Show one tool' : 'Show its place'}${paid ? '' : ' for 1 star'}`}</Text>
               </Pressable>
             )}
             <Pressable accessibilityRole="button" onPress={closeHint} style={({ pressed: down }) => [styles.choice, styles.main, down && styles.down]}>
@@ -333,7 +352,7 @@ export function GameScreen({ level, done, had, onWon, onMenu, onNext }: Props) {
         onPress={onPlay}
         style={[styles.play, px(L.play.x - 46, L.play.y - 46), { width: 92 * L.scale, height: 92 * L.scale }]}
       />
-      {(drawn || won) && <Party open={won} level={level} got={got} feedback={feedback} onNext={onNext && goNext} onAgain={run.reset} onMenu={goMenu} />}
+      {(drawn || won) && <Party open={won} level={level} got={earned} had={had} helped={paid} feedback={feedback} onNext={onNext && goNext} onAgain={again} onMenu={goMenu} />}
       {(asking === 'next' || asking === 'menu') && <AskAfterWin level={level} to={asking} onDone={() => leave(asking)} />}
       {asking === 'why' && <AskWhy onBack={() => setAsking(null)} onDone={(why) => leave('menu', why)} />}
     </View>

@@ -77,4 +77,9 @@ These levels are hard, and a level that cannot be passed ends the game for that 
 header, in every chapter. The first tap shows the idea in words. Every further tap shows where one more tool goes.
 It shows the tool as it is, not a plain box, so that which way up can be seen. When a tool lies there exactly right its mark goes away; when it is only turned wrongly, arrows say so.
 A lamp that is followed to the letter must always win: a test turns every tool over and checks it.
-Hints cost nothing: the challenge is the player's own.
+Words are free. **Where a tool goes costs one star**, once, however many tools are shown, and the button says so first. The player asked for this: three stars should mean that they did it themselves.
+
+- The price belongs to the level until it is won, also when the player leaves and comes back. Stars from before are never lost.
+- The lamp wears a small "-1" from then on, and in the party it sits in the place of the star it took.
+- "Replay" after such a win puts the tools back into the tray and the lamp back to its first words. Otherwise one tap would win the star back.
+- A win always opens the next level, also with no star at all.

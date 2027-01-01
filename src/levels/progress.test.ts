@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { CHAPTERS, LEVELS } from './index';
-import { isOpen, tally, upNext, type Best } from './progress';
+import { isOpen, isWon, starsFor, tally, upNext, withHelp, withWin, type Best } from './progress';
 
 const upTo = (count: number, stars = 3): Best => Object.fromEntries(LEVELS.slice(0, count).map((l) => [l.id, stars]));
 const open = (best: Best) => LEVELS.filter((_, i) => isOpen(best, i)).map((l) => l.number);
@@ -67,4 +67,17 @@ test('the lamp says one short sentence at a time', () => {
       assert.match(tip, /^[^.?!]+[.?!]$/, `level ${number}: "${tip}" is not one sentence`);
     }
   }
+});
+
+test('the lamp costs one star of the next win, and no more', () => {
+  assert.deepEqual([3, 2, 1, 0].map((n) => starsFor(n, true)), [2, 1, 0, 0]);
+  assert.equal(starsFor(3, false), 3);
+  const [a, b] = LEVELS.map((l) => l.id);
+  const start = { best: { [a]: 3 }, helped: [] };
+  const helped = withHelp(withHelp(withHelp(start, a), b), b);
+  assert.deepEqual(helped.helped, [a, b]);
+  const won = withWin(withWin(helped, a, 2), b, 2);
+  assert.deepEqual(won, { best: { [a]: 3, [b]: 2 }, helped: [] }, 'stars from before stay, and the price is paid');
+  assert.equal(withWin(won, b, 3).best[b], 3, 'a win without the lamp gets the star back');
+  assert.ok(isWon(withWin(start, b, 0).best, 1), 'a win without a star still counts');
 });

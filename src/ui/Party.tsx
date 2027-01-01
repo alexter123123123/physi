@@ -13,6 +13,7 @@ import { C, FONT } from './theme';
 const STAR = require('../../assets/menu/star-big.png');
 const EMPTY = require('../../assets/menu/star-big-empty.png');
 const REPLAY = require('../../assets/menu/replay.png');
+const LAMP = require('../../assets/menu/lamp.png');
 const RAYS = require('../../assets/menu/rays.png');
 
 const PERFECT = ['A perfect run!', 'Not one star left behind!', 'The whole workshop is cheering!', 'Smooth as fresh paint!', 'What a machine!'];
@@ -20,13 +21,14 @@ const FIRST_STAR = 350; // milliseconds after the card appears
 const STAR_GAP = 260;
 const LASTS = 4.6; // seconds of confetti
 
-type Props = { open: boolean; level: Level; got: number; feedback: Feedback; onNext?: () => void; onAgain: () => void; onMenu: () => void };
+/** `got` is what this win is worth, `had` the most ever won here. `helped`: the lamp has shown a tool, and that cost a star. */
+type Props = { open: boolean; level: Level; got: number; had?: number; helped: boolean; feedback: Feedback; onNext?: () => void; onAgain: () => void; onMenu: () => void };
 
 /**
  * The party after a win: confetti, the stars one by one, and where to go next.
  * It is built while the level is being played and waits, unseen, so it can start without a hitch.
  */
-export const Party = memo(function Party({ open, level, got, feedback, onNext, onAgain, onMenu }: Props) {
+export const Party = memo(function Party({ open, level, got, had = 0, helped, feedback, onNext, onAgain, onMenu }: Props) {
   const { width } = useWindowDimensions();
   const still = useReducedMotion();
   const total = level.stars.length;
@@ -48,7 +50,9 @@ export const Party = memo(function Party({ open, level, got, feedback, onNext, o
   const dim = useAnimatedStyle(() => ({ opacity: Math.min(1, show.value) }));
   const rise = useAnimatedStyle(() => ({ opacity: Math.min(1, show.value * 1.5), transform: [{ scale: 0.8 + 0.2 * show.value }] }));
 
-  const line = left === 0
+  const line = helped
+    ? had > got ? `Your best here is still ${had} stars.` : 'Win without the lamp to get it back.'
+    : left === 0
     ? PERFECT[level.number % PERFECT.length]
     : left === 1 ? 'One star is still up there.' : `${left} stars are still up there.`;
   return (
@@ -58,14 +62,14 @@ export const Party = memo(function Party({ open, level, got, feedback, onNext, o
       <View style={styles.middle} pointerEvents={open ? 'box-none' : 'none'}>
         <Animated.View style={[styles.card, { width: Math.min(width - 48, width >= 700 ? 440 : 350) }, rise]}>
           <View style={styles.stars} accessible accessibilityLabel={`${got} of ${total} stars`}>
-            {level.stars.map((_, i) => <BigStar key={i} index={i} won={open && i < got} raised={i === 1} still={still} />)}
+            {level.stars.map((_, i) => <BigStar key={i} index={i} won={open && i < got} lamp={open && helped && i === got} raised={i === 1} still={still} />)}
           </View>
           <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2} accessibilityRole="header">
             {last ? `Chapter ${label(chapter)} complete!` : 'Congratulations!'}
           </Text>
           <Text style={styles.count} maxFontSizeMultiplier={1.2}>{got} of {total} stars</Text>
           <Text style={styles.line} maxFontSizeMultiplier={1.2}>
-            {following ? `Next up: ${following.name}` : last ? 'That was the last level so far.' : line}
+            {helped ? line : following ? `Next up: ${following.name}` : last ? 'That was the last level so far.' : line}
           </Text>
           <Pressable accessibilityRole="button" disabled={!open} onPress={onNext ?? onMenu} style={({ pressed }) => [styles.main, pressed && styles.down]}>
             <Text style={styles.mainText} maxFontSizeMultiplier={1.2}>{!onNext ? 'Levels' : following ? 'Next chapter' : 'Next level'}</Text>
@@ -115,17 +119,17 @@ function Rays({ on }: { on: boolean }) {
   );
 }
 
-/** Falls onto its place from close to the eye. */
-function BigStar({ index, won, raised, still }: { index: number; won: boolean; raised: boolean; still: boolean }) {
+/** Falls onto its place from close to the eye. The lamp does the same in place of the star that it took. */
+function BigStar({ index, won, lamp, raised, still }: { index: number; won: boolean; lamp: boolean; raised: boolean; still: boolean }) {
   const pop = useSharedValue(0);
   useEffect(() => {
-    pop.value = !won ? 0 : still ? 1 : withDelay(FIRST_STAR + index * STAR_GAP, withSpring(1, { mass: 1, damping: 9, stiffness: 260 }));
-  }, [index, pop, still, won]);
+    pop.value = !won && !lamp ? 0 : still ? 1 : withDelay(FIRST_STAR + index * STAR_GAP, withSpring(1, { mass: 1, damping: 9, stiffness: 260 }));
+  }, [index, lamp, pop, still, won]);
   const style = useAnimatedStyle(() => ({ opacity: Math.min(1, pop.value * 4), transform: [{ rotate: `${(1 - pop.value) * -1.2}rad` }, { scale: 1 + (1 - pop.value) * 1.8 }] }));
   return (
     <View style={raised ? styles.raised : styles.star}>
       <Image source={EMPTY} style={styles.picture} fadeDuration={0} />
-      <Animated.Image source={STAR} style={[styles.picture, style]} fadeDuration={0} />
+      <Animated.Image source={lamp ? LAMP : STAR} style={[styles.picture, lamp && styles.lamp, style]} fadeDuration={0} />
     </View>
   );
 }
@@ -204,6 +208,7 @@ const styles = StyleSheet.create({
   squares: { width: 24, height: 24, flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignContent: 'center', justifyContent: 'center' },
   square: { width: 8, height: 8, borderRadius: 2, backgroundColor: C.ink },
   picture: { ...StyleSheet.absoluteFill, width: 80, height: 80 },
+  lamp: { width: 46, height: 46, left: 17, top: 19 },
   /** Out of reach as well as unseen: in a browser, pictures inside still caught the finger. */
   away: { opacity: 0, transform: [{ translateX: 5000 }] },
   down: { opacity: 0.75 },

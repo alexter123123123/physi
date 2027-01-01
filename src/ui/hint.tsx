@@ -26,6 +26,8 @@ export function useHint(level: Level, misses: number, looking: boolean) {
     next: step >= last ? null : step < words.length - 1 ? 'words' as const : 'tool' as const,
     toggle: () => setOpen((now) => !now),
     close: useCallback(() => setOpen(false), []),
+    /** Back to the first words, as if it had said nothing. */
+    forget: useCallback(() => { setStep(0); setOpen(false); }, []),
     /** One step further. Where a tool goes can only be seen on the board, so then the card makes room. Says which tool it is, or -1. */
     more() {
       const to = Math.min(last, step + 1);
@@ -37,8 +39,8 @@ export function useHint(level: Level, misses: number, looking: boolean) {
   };
 }
 
-/** A small lamp in the header. It nods a few times when it arrives. */
-export const Lamp = memo(function Lamp({ x, y, lit }: { x: number; y: number; lit: boolean }) {
+/** A small lamp in the header. It nods a few times when it arrives. `paid`: it has shown a tool, which costs a star. Then it wears a small "-1". */
+export const Lamp = memo(function Lamp({ x, y, lit, paid }: { x: number; y: number; lit: boolean; paid: boolean }) {
   const still = useReducedMotion();
   const sway = useSharedValue(0);
   useEffect(() => {
@@ -52,6 +54,12 @@ export const Lamp = memo(function Lamp({ x, y, lit }: { x: number; y: number; li
       {lit && <Circle r={16} color="rgba(255,197,63,0.4)" />}
       <Path path="M-4 7C-4 3 -9 1 -9 -4A9 9 0 0 1 9 -4C9 1 4 3 4 7Z" color="#ffd25e" />
       <Path path="M-4 7C-4 3 -9 1 -9 -4A9 9 0 0 1 9 -4C9 1 4 3 4 7ZM-3.5 10.5H3.5M-2 14H2" style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" color={C.ink} />
+      {paid && (
+        <Group transform={[{ translateX: 11 }, { translateY: 8 }]}>
+          <Circle r={8} color={C.ink} />
+          <Path path="M-5 0H-1M1 -2.2L3.2 -4V4" style="stroke" strokeWidth={1.8} strokeCap="round" strokeJoin="round" color="#fffaf0" />
+        </Group>
+      )}
     </Group>
   );
 });

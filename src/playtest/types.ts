@@ -40,6 +40,8 @@ export type Visit = {
   /** Taps on the hint lamp, and the number of tries before the first of them. */
   hints: number;
   hintAfter?: number;
+  /** Tools whose place the lamp has shown. The first one costs a star. */
+  shown?: number;
   /** Seconds of play, without the time the app was away. */
   seconds: number;
   /** Where the player went. Left out when the app was closed instead. */

@@ -72,7 +72,7 @@ Going back by a swipe from the edge is off, because players drag tools there.
 - The ball lands first. The window comes 0.7 seconds later, so nobody misses the catch.
 - The stars slam in one by one, each with its bell, and confetti flies. More stars, more confetti. With all three, light rays open behind the window.
 - "Next level" is the biggest button. "Replay" and "Levels" sit below it.
-- With a star missing, one short line says how many are left. With all three it is a cheer.
+- With a star missing, one short line says how many are left. With all three it is a cheer. When the [lamp](10-chapter-4.md) took one, it says so.
 - The last level of a chapter says so and names the next chapter.
 - With Reduce Motion on there is no confetti and the stars are simply there.
 
