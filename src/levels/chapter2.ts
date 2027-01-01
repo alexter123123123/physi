@@ -39,8 +39,8 @@ export const chapter2: readonly LevelPlan[] = [
   {
     id: 52,
     name: 'Mind the Gap',
-    clue: 'The gap is too wide to roll over. What here is long enough to cover it?',
-    idea: 'What stands in the way can fall down and become the way.',
+    clue: 'What here is long enough to cover the gap?',
+    idea: 'What stands in the way can fall and become the way.',
     ball: { x: 174, y: 185 },
     resting: true,
     basket: { x: 350, y: 490 },
@@ -65,7 +65,7 @@ export const chapter2: readonly LevelPlan[] = [
   {
     id: 51,
     name: 'Fresh Air',
-    clue: 'The button is up a chimney. What would go up there?',
+    clue: 'What would go up a chimney?',
     idea: 'Wind can steer a balloon around a corner.',
     ball: { x: 345, y: 60 },
     basket: { x: 345, y: 490 },
@@ -106,7 +106,7 @@ export const chapter2: readonly LevelPlan[] = [
   {
     id: 12,
     name: 'Chain Reaction',
-    idea: 'You can steer the helper: one thing sets off the next.',
+    idea: 'One thing sets off the next.',
     ball: { x: 41.4, y: 472.1 },
     resting: true,
     basket: { x: 325, y: 490 },
@@ -127,7 +127,7 @@ export const chapter2: readonly LevelPlan[] = [
   {
     id: 24,
     name: 'The Big One',
-    idea: 'A heavy landing on one end throws the other end into the air.',
+    idea: 'A heavy landing throws the other end into the air.',
     height: 1160,
     ball: { x: 203.21, y: 927.05 },
     resting: true,

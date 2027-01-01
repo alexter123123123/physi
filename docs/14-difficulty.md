@@ -134,13 +134,16 @@ the same circle. So this says something about the lamp, and not yet about the le
 
 **X7. Mix-Up (91).** Two balls, two roads, one switch, and each ball needs the road of the other one. They cross at the switch: yours hovers in the wind until the bowling ball has fallen past it. The bowling ball turns the
 switch, and that shuts off the wind too.
+Played: won after about 12 minutes in three visits, without the lamp, 3 stars, "OK", "just right". The quietest of the ten so far: the thought is there, the surprise is small.
 
 **X8. Potholes (95).** Roads with holes that one ball can only fall into, and a last wall that no ball can climb. The thought is *lose some*: the wind throws a ball against a slanted ceiling, it falls back through the times two
 line and rolls down into the wind again, so one ball goes round for ever and doubles each time, up to 36. The heap itself presses the button, the first ones out fill the holes, and the rest roll over them. The holes and the wall can be
 read, the crowd is the surprise. The funnel comes last, because big balls are too heavy for the wind, and only big ones fill the last room to the top. A run takes 25 to 30 seconds, so the level has its own time limit (`seconds`).
+Played: won in 11 minutes and 29 tries, with the lamp, 3 stars, "Good", "just right". It stuttered when the heap grew, and the tips were too long. Both are fixed.
 
 **X9. Return to Sender (92).** Traps of three sizes on one road. The ball has to fall into each of them once and into none of them twice, so it goes round three times: small, itself, big. One funnel does it all, because
 from the right it makes things smaller and from the left bigger. The teleport is what makes the ball come back. The middle trap is there twice, one step lower each time: a ball that hops over the first one falls into the second.
+Played: won in 6 minutes and 11 tries, with the lamp, 3 stars, "Wow", "just right", more like this. What they liked was the hidden rule underneath.
 
 **X10. Three Left Feet (96).** Three rooms, and in each somebody who can only walk when the world turns over. Nobody can do it alone: the button is always in the room of somebody else. The ball lifts the bowling ball, the bowling ball
 drops the ball, and then both are stuck and everything is still, except the balloon, because it moves when they rest. The board has a piece of ceiling that slopes the wrong way, and the planks

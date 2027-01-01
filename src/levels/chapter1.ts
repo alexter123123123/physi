@@ -9,7 +9,7 @@ export const chapter1: readonly LevelPlan[] = [
   {
     id: 46,
     name: 'Wake-Up Call',
-    clue: 'The bowling ball does all the work. Where does it have to land?',
+    clue: 'Where does the bowling ball have to land?',
     idea: 'One good bounce into the first bucket sets everything off.',
     ball: { x: 243, y: 322.6 },
     resting: true,
@@ -56,7 +56,7 @@ export const chapter1: readonly LevelPlan[] = [
   {
     id: 54,
     name: 'Deep End',
-    clue: 'Look at what the ball is lying on, and where the pipe goes.',
+    clue: 'Look at what the ball is lying on.',
     idea: 'A gate that shoots up can shoot the ball up with it.',
     ball: { x: 250, y: 380 },
     resting: true,
@@ -98,8 +98,8 @@ export const chapter1: readonly LevelPlan[] = [
   {
     id: 47,
     name: 'China Shop',
-    clue: 'The glass is the only way across. What would break it?',
-    idea: 'The thing that is in your way can do a job for you.',
+    clue: 'What could break the glass?',
+    idea: 'What is in your way can do a job for you.',
     ball: { x: 30, y: 60 },
     basket: { x: 120, y: 490 },
     irons: [{ x: 205, y: 50 }],
@@ -120,7 +120,7 @@ export const chapter1: readonly LevelPlan[] = [
   {
     id: 10,
     name: 'Crosswind',
-    idea: 'Wind carries the ball away, and a plank can block the wind.',
+    idea: 'A plank can block the wind.',
     ball: { x: 290, y: 64 },
     basket: { x: 110, y: 380 },
     wood: [{ x: 110, y: 422, width: 104 }, { x: 56, y: 345, width: 12, height: 135 }, { x: 382, y: 212, width: 10, height: 10 }, { x: 384, y: 262, width: 10, height: 10 }, { x: 346, y: 425, width: 12, height: 250 }],

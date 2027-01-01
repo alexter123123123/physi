@@ -135,7 +135,8 @@ export type Surface = 'mat' | 'wood' | 'basket' | 'bench' | 'iron' | 'belt' | 'g
 export type Hit = Point & { nx: number; ny: number };
 
 export type SimEvent =
-  | { type: 'bounce'; surface: Surface; speed: number; hit: Hit }
+  /** `twin` when it is a copy and not the ball itself. */
+  | { type: 'bounce'; surface: Surface; speed: number; hit: Hit; twin?: true }
   | { type: 'clank'; speed: number; hit: Hit }
   /** The bowling ball on a trampoline. */
   | { type: 'spring'; speed: number; hit: Hit }

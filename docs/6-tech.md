@@ -17,6 +17,9 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
   writes it down as rows of numbers. `usePlayer` reads those rows on the thread that draws. A slow moment in the physics or in React
   can no longer make the ball stutter. (In busy moments the physics alone took up to 19 of the 16 milliseconds there are, measured
   with the iPhone's engine on a computer.)
+- **Ask the engine only what is not plain.** A crowd of thirty balls took so long to work out that the run fell behind its own picture (X8, Potholes). Half of it was Planck asking, for each two
+  things that are close, when one would go through the other. `src/game/faster.ts` writes down the plain answers first. `faster.test.ts` proves that no number changes. It hangs on the inside of Planck, so look at it when Planck is updated.
+- **A crowd is heard as one.** Landings have a gap of 80 milliseconds, like marbles and popcorn, unless one is clearly harder. Before that a heap started seventy sounds a second.
 - **Never blend across a teleport.** `usePlayer` blends two rows, and halfway through a teleport there is no ball. When something moves
   more than 30 units from one row to the next, the new place is shown at once.
 - **Draw still things once.** `Backdrop` turns paper, shelves and hooks into one picture. Only `Machine` is drawn again in each frame.

@@ -7,8 +7,8 @@ export const chapter4: readonly LevelPlan[] = [
   {
     id: 61,
     name: 'Too Light',
-    clue: 'Two marbles do not move the bucket. Where could more of them come from?',
-    idea: 'A teleport feeds a times two line with what it has just made, over and over.',
+    clue: 'Where could more marbles come from?',
+    idea: 'A teleport can feed a times two line over and over.',
     ball: { x: 205, y: 211 },
     resting: true,
     basket: { x: 346, y: 490 },
@@ -31,8 +31,8 @@ export const chapter4: readonly LevelPlan[] = [
   {
     id: 59,
     name: 'Big Brother',
-    clue: 'Glass carries your ball. Who gets to it first?',
-    idea: 'A magnet takes the bowling ball away and leaves your ball alone.',
+    clue: 'Who gets to the glass first?',
+    idea: 'A magnet takes the bowling ball and leaves your ball alone.',
     ball: { x: 36, y: 153 },
     resting: true,
     basket: { x: 60, y: 490 },
@@ -54,8 +54,8 @@ export const chapter4: readonly LevelPlan[] = [
   {
     id: 77,
     name: 'Last Straw',
-    clue: 'One ball is too light, and two are still too light. What else could pull the bucket down?',
-    idea: 'A magnet under the shelf pulls the steel down, straight through the wood and the bucket.',
+    clue: 'What else could pull the bucket down?',
+    idea: 'A magnet pulls steel, even through wood.',
     ball: { x: 271.1, y: 257.3 },
     resting: true,
     basket: { x: 215, y: 490 },
@@ -74,8 +74,8 @@ export const chapter4: readonly LevelPlan[] = [
   {
     id: 50,
     name: 'Clockwork',
-    clue: 'Press play with nothing placed, and look at what the bowling ball leaves behind.',
-    idea: 'Send the bowling ball back to the top. Every trip changes the machine for the next one.',
+    clue: 'What does the bowling ball leave behind?',
+    idea: 'Send the bowling ball back to the top.',
     height: 1100,
     ball: { x: 206.8, y: 642 },
     resting: true,
@@ -112,7 +112,7 @@ export const chapter4: readonly LevelPlan[] = [
   {
     id: 60,
     name: 'Double Shift',
-    clue: 'The bucket and the button both wait for the bowling ball. Can it be in two places?',
+    clue: 'Can the bowling ball be in two places?',
     idea: 'A times two line makes one bowling ball do two jobs.',
     ball: { x: 350, y: 50 },
     basket: { x: 80, y: 490 },

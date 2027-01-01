@@ -7,7 +7,7 @@ export const chapter5: readonly LevelPlan[] = [
   {
     id: 62,
     name: 'New Rules',
-    clue: 'Watch your ball after the button goes down. Where does it need help then?',
+    clue: 'Where does your ball need help after the button?',
     idea: 'When gravity turns over, you build on the ceiling.',
     ball: { x: 190, y: 285 },
     resting: true,
@@ -29,7 +29,7 @@ export const chapter5: readonly LevelPlan[] = [
   {
     id: 64,
     name: 'Short Fuse',
-    clue: 'Nothing can fall on the dynamite under your ball. What else could set it off?',
+    clue: 'What else could set off the dynamite?',
     idea: 'Dynamite sets off dynamite, also through a wall.',
     ball: { x: 200, y: 420 },
     resting: true,
@@ -56,7 +56,7 @@ export const chapter5: readonly LevelPlan[] = [
   {
     id: 63,
     name: 'There and Back',
-    clue: 'One button turns the world over, the other turns it back. How does the bowling ball reach the second one?',
+    clue: 'How does the bowling ball reach the second button?',
     idea: 'With gravity over for a moment, a ball jumps a wall.',
     ball: { x: 212, y: 425 },
     resting: true,
@@ -84,7 +84,7 @@ export const chapter5: readonly LevelPlan[] = [
   {
     id: 65,
     name: 'Hang On',
-    clue: 'The magnet never lets go by itself. From which side does the bowling ball need a push?',
+    clue: 'From which side does the bowling ball need a push?',
     idea: 'A blast from the side tears something off a magnet.',
     ball: { x: 191, y: 302 },
     resting: true,
@@ -108,8 +108,8 @@ export const chapter5: readonly LevelPlan[] = [
   {
     id: 75,
     name: 'Round Trip',
-    clue: 'The ball needs the world to turn over, and then to turn back. Who presses the second button?',
-    idea: 'A balloon rises, and sinks when gravity is over. So one balloon presses both buttons.',
+    clue: 'Who presses the second button?',
+    idea: 'A balloon sinks when gravity is over.',
     ball: { x: 50, y: 440 },
     resting: true,
     basket: { x: 340, y: 490 },
@@ -127,8 +127,8 @@ export const chapter5: readonly LevelPlan[] = [
   {
     id: 66,
     name: 'Better Half',
-    clue: 'Your ball fits into both shafts, the bowling ball only into one. Who presses the button at the bottom?',
-    idea: 'One half of your ball turns the world over for the other half.',
+    clue: 'Who can press the button at the bottom?',
+    idea: 'One half of your ball can help the other half.',
     height: 1000,
     ball: { x: 140, y: 297 },
     resting: true,
@@ -160,8 +160,8 @@ export const chapter5: readonly LevelPlan[] = [
   {
     id: 76,
     name: 'Upstairs',
-    clue: 'The button that turns the world over is at the very bottom. What can get down there?',
-    idea: 'The bowling ball falls through the whole house to turn it over, and then everything falls up: the crates first, your ball last.',
+    clue: 'What can get down to the button?',
+    idea: 'Let the bowling ball fall through the whole house.',
     height: 1600,
     ball: { x: 200, y: 1027 },
     resting: true,

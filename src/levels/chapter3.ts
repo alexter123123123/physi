@@ -9,7 +9,7 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 34,
     name: 'Big Jump',
-    idea: 'Fall through the same hole again and again, and you get fast enough to break glass.',
+    idea: 'Falling through the same hole again and again makes you fast.',
     ball: { x: 40, y: 300 },
     basket: { x: 310, y: 490 },
     buttons: [{ x: 200, y: 250, angle: 0 }],
@@ -32,7 +32,7 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 41,
     name: 'Thin Ice',
-    idea: 'Glass holds when you slow the ball down long before it gets there.',
+    idea: 'Slow the ball down long before the glass.',
     ball: { x: 60, y: 40 },
     basket: { x: 352, y: 490 },
     panes: [{ x: 215, y: 387, width: 190, angle: 8 }],
@@ -52,8 +52,8 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 48,
     name: 'Tug of War',
-    clue: 'There are two buttons and only one balloon.',
-    idea: 'Underneath, a belt runs the other way. And a button can turn it around.',
+    clue: 'Two buttons, but only one balloon.',
+    idea: 'The underside of a belt runs the other way.',
     ball: { x: 32, y: 50 },
     basket: { x: 350, y: 490 },
     belts: [{ x: 195, y: 240, width: 200, left: true, button: 0 }],
@@ -74,8 +74,8 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 57,
     name: 'Long Way Home',
-    clue: 'Once the glass is gone, follow your ball all the way down. Where does it come out?',
-    idea: 'Your ball leaves by the same door the bowling ball came in.',
+    clue: 'Where does your ball come out at the bottom?',
+    idea: 'Your ball leaves by the door the bowling ball came in.',
     height: 1070,
     ball: { x: 110, y: 632 },
     resting: true,
@@ -101,8 +101,8 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 49,
     name: 'After You',
-    clue: 'The basketball cannot get through the glass, and not over the hole. Who can?',
-    idea: 'The belt carries the bowling ball too, if the basketball waits its turn.',
+    clue: 'Who can get through the glass for your ball?',
+    idea: 'The belt can carry the bowling ball too.',
     ball: { x: 104, y: 70 },
     basket: { x: 215, y: 490 },
     irons: [{ x: 40, y: 70 }],
@@ -127,7 +127,7 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 45,
     name: 'Master Class',
-    idea: 'Anything that stands in the gap can pass on a push, even a ball.',
+    idea: 'Anything in the gap can pass on a push, even a ball.',
     height: 1100,
     ball: { x: 326, y: 217 },
     resting: true,

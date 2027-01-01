@@ -4,6 +4,7 @@ import {
   airLanes, BALL_RADIUS, BALLOON_RADIUS, BASKET, basketParts, BELT, BOMB, COPIER, CORN, CRATE, SIZER, STOVE, MAGNET, BUCKET, BUTTON, facing, FAN, FLAP_THICKNESS, flapAngle, GATE, GLASS_THICKNESS, IRON_RADIUS, LEVER,
   MARBLE_RADIUS, PLANK, RING, ringsOf, rowOf, SEESAW, seesawAngle, paneShape, SHELF_THICKNESS, TRAMPOLINE, windbreaks, woodShape,
 } from './shapes';
+import { skipPlainCases } from './faster';
 import { Water, WATER } from './water';
 import { BOARD, levelHeight, type Belt, type Button, type Copier, type Flap, type Hit, type Hoist, type Level, type Lever, type Placed, type Point, type SimEvent, type Spot, type Stove, type Surface, type Tap, type Wood } from './types';
 
@@ -115,7 +116,7 @@ export class Sim {
   private beads: Body[] = [];
   private buckets: { body: Body; joint: PrismaticJoint; gate: Body; gateY: number }[] = [];
   /** Everything that can move, with where it began. Used to see how far the chain has got. */
-  private pieces: { body: Body; x: number; y: number; angle: number; moved: boolean; at?: { x: number; y: number }; been: { x: number; y: number }[]; places?: Set<number> }[] = [];
+  private pieces: { body: Body; x: number; y: number; angle: number; moved: boolean; at?: { x: number; y: number }; been: { x: number; y: number }[]; places?: Set<number>; place?: number }[] = [];
   private buttons: { body: Body; cap: Fixture; pressed: number; flip: boolean; cold: boolean }[] = [];
   private magnets: Spot[];
   private copiers: Copier[];
@@ -169,6 +170,7 @@ export class Sim {
 
   /** `settle` is only for `standingWater`: it lets the pools come to rest, which takes a while. */
   constructor(private level: Level, placed: readonly Placed[], settle = false) {
+    skipPlainCases(this.world);
     this.dt = 1 / stepsPerSecond(level);
     this.floor = levelHeight(level);
     this.stars = level.stars.map(() => false);
@@ -317,7 +319,10 @@ export class Sim {
 
   /** What the times two lines have made so far. */
   get copies() {
-    return this.made.map(({ kind, body }) => ({ kind, ...this.where(body), size: SIZER.by ** (this.grown.get(body) ?? 0) }));
+    return this.made.map(({ kind, body }) => {
+      const p = body.getPosition();
+      return { kind, x: p.x / M, y: p.y / M, angle: body.getAngle(), size: SIZER.by ** (this.grown.get(body) ?? 0) };
+    });
   }
 
   /** Where every drop of water is. Null in a level without. */
@@ -403,6 +408,8 @@ export class Sim {
       const { x, y } = p.body.getPosition();
       if (Math.abs(x - 1.95) >= 2.2 || y < -0.6 || y > (this.floor + 60) * M) continue;
       const place = Math.floor(x / PLACE) * 1000 + Math.floor(y / PLACE);
+      if (p.place === place) continue;
+      p.place = place;
       if ((p.places ??= new Set()).has(place)) continue;
       p.places.add(place);
       this.fresh = this.time;
@@ -468,15 +475,14 @@ export class Sim {
 
   /** Nothing is moving, or can still move, that could reach the ball. */
   private allStill() {
-    if ((this.water && !this.calm) || this.cooking) return false;
     const still = (b: Body) => b.getLinearVelocity().length() < 0.05 && Math.abs(b.getAngularVelocity()) < 0.1;
+    if (!still(this.body) || (this.water && !this.calm) || this.cooking) return false;
     const gone = (b: Body) => b.getPosition().x < -0.3 || b.getPosition().x > BOARD.width * M + 0.3 || b.getPosition().y < -0.6 || b.getPosition().y > (this.floor + 60) * M;
     const settled = (b: Body) => gone(b) || (b.getLinearVelocity().length() < 0.12 && Math.abs(b.getAngularVelocity()) < 1.5);
     if (![...this.tiles, ...this.beads, ...this.corn.map((c) => c.body)].every(settled) || !this.buckets.every((q) => still(q.body))) return false;
     if (!this.boards.every(still) || this.bombs.some((b) => b.at < Infinity && b.body.isActive())) return false;
     if (!this.made.every(({ body }) => settled(body))) return false;
     return (
-      still(this.body) &&
       this.irons.every(({ body }) => still(body) || gone(body)) &&
       (!this.tipper || still(this.tipper))
     );
@@ -495,13 +501,18 @@ export class Sim {
     for (const { fan, lanes } of this.winds) {
       const c = Math.cos(rad(fan.angle));
       const s = Math.sin(rad(fan.angle));
-      for (const b of [this.body, ...this.irons.map((q) => q.body), ...this.made.filter((m) => m.kind !== 'marble').map((m) => m.body)]) {
-        const r = Math.max(BALL_RADIUS * 0.6, this.radius(b));
-        const p = this.where(b);
-        const along = (p.x - fan.x) * c + (p.y - fan.y) * s - FAN.depth / 2;
-        const across = -(p.x - fan.x) * s + (p.y - fan.y) * c;
+      for (let k = -1 - this.irons.length; k < this.made.length; k++) {
+        if (k >= 0 && this.made[k].kind === 'marble') continue;
+        const b = k >= 0 ? this.made[k].body : k === -1 - this.irons.length ? this.body : this.irons[k + this.irons.length].body;
+        const at = b.getPosition();
+        const x = at.x / M - fan.x;
+        const y = at.y / M - fan.y;
+        const along = x * c + y * s - FAN.depth / 2;
         if (along < 0) continue;
-        const hit = lanes.filter((reach, i) => along < reach && Math.abs(FAN.lanes[i] - across) < r).length;
+        const r = Math.max(BALL_RADIUS * 0.6, this.radius(b));
+        const across = -x * s + y * c;
+        let hit = 0;
+        for (let i = 0; i < lanes.length; i++) if (along < lanes[i] && Math.abs(FAN.lanes[i] - across) < r) hit++;
         if (!hit) continue;
         const vel = b.getLinearVelocity();
         const air = AIR.speed * (1 - (0.75 * along) / FAN.reach);
@@ -670,12 +681,17 @@ export class Sim {
   /** What goes through a funnel towards its wide end gets bigger, and the other way smaller. Nothing gets more than one size bigger or smaller than it was. */
   private resize() {
     if (!this.sizers.length) return;
-    for (const body of [this.body, ...this.irons.map((q) => q.body), ...this.made.map((m) => m.body)]) {
-      const { x, y } = this.where(body);
-      const seen = this.passed.get(body) ?? this.sizers.map(() => 0);
-      this.passed.set(body, seen);
-      for (const [i, s] of this.sizers.entries()) {
-        const n = facing(s);
+    const ways = this.sizers.map(facing);
+    for (let k = -1 - this.irons.length; k < this.made.length; k++) {
+      const body = k >= 0 ? this.made[k].body : k === -1 - this.irons.length ? this.body : this.irons[k + this.irons.length].body;
+      const at = body.getPosition();
+      const x = at.x / M;
+      const y = at.y / M;
+      let seen = this.passed.get(body);
+      if (!seen) this.passed.set(body, seen = this.sizers.map(() => 0));
+      for (let i = 0; i < this.sizers.length; i++) {
+        const s = this.sizers[i];
+        const n = ways[i];
         const side = (x - s.x) * n.x + (y - s.y) * n.y > 0 ? 1 : -1;
         const was = seen[i];
         seen[i] = side;
@@ -706,12 +722,17 @@ export class Sim {
       ...this.made,
       ...this.corn.map(({ body }) => ({ kind: 'corn' as const, body })),
     ];
-    for (const { kind, body } of things) {
-      const { x, y } = this.where(body);
-      const seen = this.crossed.get(body) ?? this.copiers.map(() => 0);
-      this.crossed.set(body, seen);
-      for (const [i, c] of this.copiers.entries()) {
-        const n = facing(c);
+    const ways = this.copiers.map(facing);
+    for (let k = 0; k < things.length; k++) {
+      const { kind, body } = things[k];
+      const at = body.getPosition();
+      const x = at.x / M;
+      const y = at.y / M;
+      let seen = this.crossed.get(body);
+      if (!seen) this.crossed.set(body, seen = this.copiers.map(() => 0));
+      for (let i = 0; i < this.copiers.length; i++) {
+        const c = this.copiers[i];
+        const n = ways[i];
         const side = (x - c.x) * n.x + (y - c.y) * n.y > 0 ? 1 : -1;
         const along = (x - c.x) * -n.y + (y - c.y) * n.x;
         const was = seen[i];
@@ -980,7 +1001,7 @@ export class Sim {
       this.events.push({ type: 'tick', speed });
       return;
     }
-    this.events.push({ type: 'bounce', surface, speed, hit: spotOf(meeting, me) });
+    this.events.push({ type: 'bounce', surface, speed, hit: spotOf(meeting, me), ...(me === this.body ? {} : { twin: true as const }) });
     if (surface === 'bench') this.lose(me);
     if (surface === 'mat' && this.balls.length === 1) {
       // Bouncing on one spot goes nowhere. Three times is enough to see it; do not make the player wait.

@@ -16,6 +16,9 @@ export type Phase = 'edit' | 'run' | 'won';
 const DOT_EVERY = RATE / 24; // rows between trail dots, so wider gaps mean a faster ball
 const TICK_GAP = 90; // milliseconds between the small sounds of dominoes and marbles
 const POP_GAP = 55; // the same for popcorn
+/** And for landings. Thirty balls in a heap land seventy times a second, and each would be a sound, a tap of the motor and a puff. One that is clearly harder is always heard. */
+const LAND_GAP = 80;
+const HARDER = 1.5;
 
 /** Milliseconds a frame spent on working out a run: while the player looks at the board, and while the run is shown. */
 const BUDGET = { waiting: 5, running: 9 };
@@ -50,7 +53,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const chain = camera.travel > 0 || !!(level.hoists ?? level.dominoes ?? level.levers ?? level.flaps ?? level.buttons ?? level.belts ?? level.panes ?? level.rings ?? level.bombs ?? level.crates);
   const tape = useRef<{ key: string; recorder: Recorder } | null>(null);
   const work = useRef(0);
-  const heard = useRef({ events: 0, tick: 0, pop: 0 });
+  const heard = useRef({ events: 0, tick: 0, pop: 0, land: 0, hard: 0 });
   const putBack = useRef<() => void>(() => {});
   const running = useRef(false);
   const bombs = useRef<readonly ToolState[]>([]);
@@ -58,6 +61,13 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const onEvent = useCallback((e: SimEvent, row: number) => {
     const now = performance.now();
     const born = row / RATE;
+    /** Whether this landing is heard, or lost among the others. */
+    const lands = (speed: number) => {
+      if (now - heard.current.land < LAND_GAP && speed < heard.current.hard * HARDER) return false;
+      heard.current.land = now;
+      heard.current.hard = speed;
+      return true;
+    };
     const give = (speed: number) => {
       sag.value = withSequence(
         withTiming(Math.min(9, speed * 1.8), { duration: 45 }),
@@ -122,18 +132,21 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       feedback.bounce(Math.min(1, 0.35 + e.speed / 5));
       show.puff('dust', e.hit, Math.min(1.3, 0.6 + e.speed / 6), born);
     } else if (e.type === 'clank' || e.surface === 'iron') {
+      if (e.speed <= 0.4 || !lands(e.speed)) return;
       if (e.speed > 1) show.puff('spark', e.hit, Math.min(1.3, 0.5 + e.speed / 8), born);
-      if (e.speed > 0.4) feedback.clank(Math.min(0.8, e.speed / 5));
+      feedback.clank(Math.min(0.8, e.speed / 5));
     } else if (e.surface === 'mat') {
       give(e.speed);
+      if (!e.twin) show.squash(e.hit, e.speed);
+      if (!lands(e.speed)) return;
       feedback.bounce(Math.min(1, e.speed / 5));
-      show.squash(e.hit, e.speed);
       if (e.speed > 1.5) show.puff('dust', e.hit, Math.min(1.2, e.speed / 5), born);
     } else if (e.surface === 'glass') {
-      if (e.speed > 0.3) feedback.tick(Math.min(0.8, e.speed / 3));
+      if (e.speed > 0.3 && lands(e.speed)) feedback.tick(Math.min(0.8, e.speed / 3));
     } else if (e.surface !== 'bench' && e.speed > 0.4) {
+      if (!e.twin) show.squash(e.hit, e.speed * 0.8);
+      if (!lands(e.speed)) return;
       feedback.knock(Math.min(0.7, e.speed / 6));
-      show.squash(e.hit, e.speed * 0.8);
       if (e.speed > 1.2) show.puff('dust', e.hit, Math.min(1.25, 0.35 + e.speed / 6), born);
     }
   }, [burst, camera, chain, dip, feedback, flash, level, sag, scene, show, taken]);
@@ -212,7 +225,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
         tool.turn.value = 0;
       }
     };
-    heard.current = { events: 0, tick: 0, pop: 0 };
+    heard.current = { events: 0, tick: 0, pop: 0, land: 0, hard: 0 };
     running.current = true;
     setPhase('run');
     // The view may be at the other end of the machine: go back to the start first.

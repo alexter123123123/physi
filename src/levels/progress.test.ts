@@ -59,3 +59,12 @@ test('the switch in the settings opens everything and changes no stars', () => {
   assert.ok(LEVELS.every((_, i) => isOpen({}, i, true)));
   assert.deepEqual(CHAPTERS.map((c) => tally({}, c, true)), CHAPTERS.map((c) => ({ ...tally({}, c), open: true })));
 });
+
+test('the lamp says one short sentence at a time', () => {
+  for (const { number, clue, idea } of LEVELS) {
+    for (const tip of clue ? [clue, idea] : [idea]) {
+      assert.ok(tip.length <= 62, `level ${number}: "${tip}" is too long`);
+      assert.match(tip, /^[^.?!]+[.?!]$/, `level ${number}: "${tip}" is not one sentence`);
+    }
+  }
+});
