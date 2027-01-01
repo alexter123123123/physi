@@ -51,7 +51,7 @@ export const Party = memo(function Party({ open, level, got, had = 0, helped, fe
   const rise = useAnimatedStyle(() => ({ opacity: Math.min(1, show.value * 1.5), transform: [{ scale: 0.8 + 0.2 * show.value }] }));
 
   const line = helped
-    ? had > got ? `Your best here is still ${had} stars.` : 'Win without the lamp to get it back.'
+    ? had > got ? `Your best here is still ${had} ${had === 1 ? 'star' : 'stars'}.` : 'Win without the lamp to get it back.'
     : left === 0
     ? PERFECT[level.number % PERFECT.length]
     : left === 1 ? 'One star is still up there.' : `${left} stars are still up there.`;
