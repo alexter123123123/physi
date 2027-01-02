@@ -66,6 +66,7 @@ export const CROPS: Record<number, [x: number, y: number, width: number]> = {
   98: [18, 330, 290], // Mind Your Step
   99: [5, 168, 290], // Out of Order
   101: [5, 800, 290], // Man Overboard
+  100: [60, 90, 325], // Sit, Stay
 };
 
 /** Height divided by width. The last level of a chapter with an odd number of levels has a row of its own, so its picture is wide. */
