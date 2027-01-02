@@ -23,9 +23,6 @@ const HARDER = 1.5;
 /** Milliseconds a frame spent on working out a run: while the player looks at the board, and while the run is shown. */
 const BUDGET = { waiting: 5, running: 9 };
 
-/** Misses before a level offers any help. */
-export const HELP_AFTER = 3;
-
 const inOrder = (spots: readonly Placed[]) => [...spots].sort((a, b) => (a.id < b.id ? -1 : 1)); // the order they were placed in must not matter
 const keyOf = (placed: readonly Placed[]) => JSON.stringify(placed);
 
@@ -41,6 +38,10 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const scene = useMemo(() => makeScene(level), [level]);
   /** Goes from 0 to 1 when a star is taken. */
   const taken = useMemo(() => level.stars.map(() => makeMutable(0)), [level]);
+  /** The seats in the header fill from the left, in the order the stars are caught: how full each one is, and which seat each star flies to. */
+  const seats = useMemo(() => level.stars.map(() => makeMutable(0)), [level]);
+  const seatOf = useMemo(() => level.stars.map(() => makeMutable(0)), [level]);
+  const caught = useRef(0);
   const sag = useMemo(() => makeMutable(0), []);
   const burst = useMemo(() => makeMutable(0), []);
   /** Lights up the teleports when something goes through. */
@@ -75,7 +76,11 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       );
     };
     if (e.type === 'star') {
-      taken[e.index].value = withTiming(1, { duration: 640, easing: Easing.linear });
+      const fly = { duration: 640, easing: Easing.linear };
+      const seat = caught.current++;
+      seatOf[e.index].value = seat;
+      seats[seat].value = withTiming(1, fly);
+      taken[e.index].value = withTiming(1, fly);
       feedback.star();
     } else if (e.type === 'win') {
       feedback.win();
@@ -149,7 +154,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       feedback.knock(Math.min(0.7, e.speed / 6));
       if (e.speed > 1.2) show.puff('dust', e.hit, Math.min(1.25, 0.35 + e.speed / 6), born);
     }
-  }, [burst, camera, chain, dip, feedback, flash, level, sag, scene, show, taken]);
+  }, [burst, camera, chain, dip, feedback, flash, level, sag, scene, seatOf, seats, show, taken]);
 
   const ended = useRef<() => void>(() => {});
   const current = useRef<(n: number) => boolean>(() => false);
@@ -201,10 +206,11 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
     putBack.current();
     burst.value = 0;
     show.clear();
-    taken.forEach((t) => { t.value = 0; });
+    caught.current = 0;
+    for (const t of [...taken, ...seats]) t.value = 0;
     setGot(0);
     setPhase('edit');
-  }, [burst, feedback, level, player, scene, show, taken]);
+  }, [burst, feedback, level, player, scene, seats, show, taken]);
 
   const start = useCallback((spots: readonly Placed[], tools: readonly ToolState[]) => {
     prepare(spots);
@@ -278,5 +284,5 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
     feedback.pour(false);
   }, [feedback]);
 
-  return { phase, got, misses, trail, taken, scene, sag, burst, dip, flash, fx, prepare, start, reset };
+  return { phase, got, misses, trail, taken, seats, seatOf, scene, sag, burst, dip, flash, fx, prepare, start, reset };
 }

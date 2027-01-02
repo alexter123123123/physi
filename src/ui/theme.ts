@@ -1,5 +1,7 @@
 export const C = {
   sheet: '#e9e4d4',
+  /** Paper that lies on top of the drawing board. */
+  slip: '#fffaf0',
   gridMinor: 'rgba(111,147,168,0.28)',
   gridMajor: 'rgba(77,122,148,0.38)',
   dark: '#2b1b0e',

@@ -43,8 +43,7 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 - Any win opens the next level, with any number of stars. The challenge is in the stars, never in getting through:
   Cut the Rope found that people who got stuck left ([Game design](3-game-design.md)).
 - *Known risk:* there is no way past a level that a player cannot solve. An earlier version opened the next one after 5 misses.
-  Now a [hint lamp](10-chapter-4.md) comes after three misses. Each tap says a little more: the question (`clue`), the idea, then one
-  tool at a time. The card closes with "Got it" or by touching a tool. The red mark where a run stopped waits for the third miss too.
+  Now a [lamp](10-chapter-4.md) comes after three misses, and a tip is one sentence. See "The tip" below. The red mark where a run stopped waits for the third miss too.
 - A tool that turns may stick out half over the sides and the top. Balls may not, and nothing sticks out below.
 - The first landing of a bowling ball on a trampoline always gives a clear bounce, also after a short fall: it looked dead before.
 - The pictures come from the real game: run `scripts/level-pictures.mjs` after changing a level. A test complains when they are old.
@@ -67,12 +66,34 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 The header holds the way back to the levels, the name and the stars. There are no arrows to other levels.
 Going back by a swipe from the edge is off, because players drag tools there.
 
+## The tip
+
+The player asked for tips of one sentence, and hated the "-1" that the lamp used to wear. So nothing counts any more: **the star itself is the price, and it turns into the drawing.**
+
+| | What is there |
+| --- | --- |
+| Offered | After the third miss a glass bulb drops onto a nail beside the stars, swings twice and hangs still. It never moves by itself again |
+| Open | The bulb lights. A slip of paper with one sentence comes out under the header. One of the three stars falls out of its seat into a tab: "Show a place for" and then the star itself |
+| Closed again | By the lamp, the board, a tool or Play. The star flies home. There is no "Got it" |
+| Paid | The star flies to the board, bursts into brass dust and the drawing of the tool settles there. The same tool hops once in the tray. The lamp moves into the empty seat |
+| In the run | The first star flies into the lamp and lights it, the others fill the seats beside it. So the header always shows what the win is worth |
+| Replay | The lamp moves out again and the star has its seat back |
+
+- A level with a `clue` shows that first, and a quiet tab, "Tell me more", swaps in the idea. Words are always free.
+- On a tall board the view comes to rest before the star leaves, or it would land out of sight.
+- A touch never has to wait: if the player goes on while the star flies, it is there at once.
+- The ghost switch has the same corner and makes room.
+- Nothing that the player sees says "cost" or "lost". VoiceOver does say "Costs 1 star", because it cannot show the star.
+- With Reduce Motion everything fades in its place instead of flying.
+- It is in `src/ui/Tip.tsx`, and the drawing in `src/ui/hint.tsx`. Everything stays built and only moves or fades. The lamp is a picture: `scripts/lamp-art.mjs`.
+
 ## The party after a win
 
 - The ball lands first. The window comes 0.7 seconds later, so nobody misses the catch.
 - The stars slam in one by one, each with its bell, and confetti flies. More stars, more confetti. With all three, light rays open behind the window.
 - "Next level" is the biggest button. "Replay" and "Levels" sit below it.
-- With a star missing, one short line says how many are left. With all three it is a cheer. When the [lamp](10-chapter-4.md) took one, it says so.
+- With a star missing, one short line says how many are left. With all three it is a cheer.
+- After a tip that was paid for, the lamp hangs in the first seat, as in the header, and the line is "Win without the lamp for one more star." Or, if more was won before: "Your best here is still 3 stars."
 - The last level of a chapter says so and names the next chapter.
 - With Reduce Motion on there is no confetti and the stars are simply there.
 
@@ -92,6 +113,8 @@ Going back by a swipe from the edge is off, because players drag tools there.
 | Bowling ball lands | | Deep, heavy thud | Heavy tap |
 | Domino or marble knocks | | Tiny click, never more than about 11 a second | |
 | Star | Grows, spins and flies to its place at the top | Brass bell | Sharp tap |
+| The lamp opens | The bulb lights, the slip comes out | Click | Sharp tap |
+| A star lands on the board | Brass dust, the drawing settles | Tick | Tick |
 | Catch | Barrel dips, a ring and brass sparks | Rising chime | Success |
 | Party | Stars pop in one by one, confetti | A bell for each star | Sharp taps |
 | Miss | Ball returns, ghost trail stays | Soft thud | Soft tap |

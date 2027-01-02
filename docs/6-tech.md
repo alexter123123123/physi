@@ -44,6 +44,8 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
   one of the levels (contacts, friction, piles, a hinge) but is written for these few things only. It runs on the thread that draws and takes
   about 0.3 milliseconds a picture, and nothing when all lies still. A bowling ball and a seesaw in both engines give the same throw.
 - **In code that runs in every picture**, no `const [a, b] = [x, y]` and no `for (const x of list)`. The iPhone's engine is seven times faster without.
+- **The tip has its star, lamp and slip as plain views above the board**, because the star has to fly over both. They only move, turn and fade. Reanimated drops even a fade when Reduce Motion is on,
+  so `ease` in `Tip.tsx` asks it not to, and everything that moves asks for Reduce Motion itself.
 - **Star and phase changes must not redraw the screen** through React. They are shared values.
 - **Menus use plain images.** Each `Canvas` costs memory, so a page has one at most.
 - **Phones round a little differently**, and marbles make small differences grow. Each marble level has a test that nudges them.

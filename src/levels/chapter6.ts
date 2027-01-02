@@ -8,7 +8,7 @@ export const chapter6: readonly LevelPlan[] = [
     id: 71,
     name: 'Cold Feet',
     clue: 'What happens when the water stops?',
-    idea: 'Frost turns a stream in mid-air into a slide.',
+    idea: 'Frost turns a falling stream into a slide.',
     ball: { x: 106, y: 108 },
     basket: { x: 348, y: 430 },
     irons: [{ x: 218, y: 31.2, resting: true, small: true }],
@@ -104,8 +104,8 @@ export const chapter6: readonly LevelPlan[] = [
   {
     id: 81,
     name: 'Leaky Ceiling',
-    clue: 'Where does the water go when the world turns over?',
-    idea: 'A tub that hangs upside down holds water too.',
+    clue: 'Where does water go when the world flips?',
+    idea: 'An upside-down tub can hold water too.',
     height: 900,
     ball: { x: 105, y: 659 },
     resting: true,
@@ -128,7 +128,7 @@ export const chapter6: readonly LevelPlan[] = [
   {
     id: 82,
     name: 'Moving Day',
-    clue: 'The bucket is here, and the water is next door.',
+    clue: 'The bucket is here, the water is next door.',
     idea: 'A lake can fall up through a teleport.',
     height: 1100,
     ball: { x: 304.9, y: 844.9 },

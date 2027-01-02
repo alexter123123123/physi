@@ -9,7 +9,7 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 34,
     name: 'Big Jump',
-    idea: 'Falling through the same hole again and again makes you fast.',
+    idea: 'Each fall through the hole makes it faster.',
     ball: { x: 40, y: 300 },
     basket: { x: 310, y: 490 },
     buttons: [{ x: 200, y: 250, angle: 0 }],
@@ -53,7 +53,7 @@ export const chapter3: readonly LevelPlan[] = [
     id: 48,
     name: 'Tug of War',
     clue: 'Two buttons, but only one balloon.',
-    idea: 'The underside of a belt runs the other way.',
+    idea: 'The bottom of a belt runs the other way.',
     ball: { x: 32, y: 50 },
     basket: { x: 350, y: 490 },
     belts: [{ x: 195, y: 240, width: 200, left: true, button: 0 }],
@@ -74,8 +74,8 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 57,
     name: 'Long Way Home',
-    clue: 'Where does your ball come out at the bottom?',
-    idea: 'Your ball leaves by the door the bowling ball came in.',
+    clue: 'Where does your ball come out below?',
+    idea: "Your ball leaves by the bowling ball's door.",
     height: 1070,
     ball: { x: 110, y: 632 },
     resting: true,
@@ -101,7 +101,7 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 49,
     name: 'After You',
-    clue: 'Who can get through the glass for your ball?',
+    clue: 'Who can break the glass for your ball?',
     idea: 'The belt can carry the bowling ball too.',
     ball: { x: 104, y: 70 },
     basket: { x: 215, y: 490 },
@@ -127,7 +127,7 @@ export const chapter3: readonly LevelPlan[] = [
   {
     id: 45,
     name: 'Master Class',
-    idea: 'Anything in the gap can pass on a push, even a ball.',
+    idea: 'Even a ball in the gap can pass on a push.',
     height: 1100,
     ball: { x: 326, y: 217 },
     resting: true,

@@ -26,7 +26,7 @@ to put it. New is not the same as surprising. So a level now also needs:
 5. **Usually two tools,** which need each other.
 6. **A third star worth another go:** on a way that only one winning setup in five to ten takes.
 7. **A name that gives nothing away,** and a `clue`: the first thing the lamp says. It points at the question, not at the answer.
-   Each thing the lamp says is one short sentence, 62 letters at most. A test checks it. How a level works in full goes in a comment or in these notes.
+   Each thing the lamp says is one sentence on one line, 45 letters at most. A test checks it. How a level works in full goes in a comment or in these notes.
 
 Look for shortcuts with random setups anywhere on the board, and see which links of the machine each win went through. In the first
 draft of Wake-Up Call every single win skipped half of the machine, and it still looked right.

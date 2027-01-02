@@ -39,8 +39,8 @@ export const chapter2: readonly LevelPlan[] = [
   {
     id: 52,
     name: 'Mind the Gap',
-    clue: 'What here is long enough to cover the gap?',
-    idea: 'What stands in the way can fall and become the way.',
+    clue: 'What is long enough to cover the gap?',
+    idea: 'What blocks the way can become the way.',
     ball: { x: 174, y: 185 },
     resting: true,
     basket: { x: 350, y: 490 },
@@ -127,7 +127,7 @@ export const chapter2: readonly LevelPlan[] = [
   {
     id: 24,
     name: 'The Big One',
-    idea: 'A heavy landing throws the other end into the air.',
+    idea: 'A heavy landing throws the other end up.',
     height: 1160,
     ball: { x: 203.21, y: 927.05 },
     resting: true,

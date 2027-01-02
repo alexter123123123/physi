@@ -74,12 +74,14 @@ Notes from tuning:
 ## Getting stuck
 
 These levels are hard, and a level that cannot be passed ends the game for that player. After **three misses** a lamp appears in the
-header, in every chapter. The first tap shows the idea in words. Every further tap shows where one more tool goes.
-It shows the tool as it is, not a plain box, so that which way up can be seen. When a tool lies there exactly right its mark goes away; when it is only turned wrongly, arrows say so.
+header, in every chapter. It says the idea in one sentence, and it can show where a tool goes. How that looks: [The tip](5-ui-and-feel.md#the-tip).
+
+**The drawing** is the tool as it is, pale, with an ink line and four brass corners, so that which way up can be seen. When a tool lies there exactly right it goes away; when it is only turned wrongly, arrows say so.
+**A place that is already right is never sold:** the lamp shows the first tool that is not where it belongs. When all are, there is nothing to buy.
 A lamp that is followed to the letter must always win: a test turns every tool over and checks it.
-Words are free. **Where a tool goes costs one star**, once, however many tools are shown, and the button says so first. The player asked for this: three stars should mean that they did it themselves.
+Words are free. **Where a tool goes costs one star**, once, however many tools are shown, and the star hangs in the button that shows it. The player asked for this: three stars should mean that they did it themselves.
 
 - The price belongs to the level until it is won, also when the player leaves and comes back. Stars from before are never lost.
-- The lamp wears a small "-1" from then on, and in the party it sits in the place of the star it took.
-- "Replay" after such a win puts the tools back into the tray and the lamp back to its first words. Otherwise one tap would win the star back.
+  The lamp is in the seat of the star from the start then, and the first place is shown again for nothing.
+- "Replay" after such a win puts the tools back into the tray and takes the drawings away. Otherwise one tap would win the star back. The words stay, because they were free.
 - A win always opens the next level, also with no star at all.

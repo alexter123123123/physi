@@ -31,6 +31,9 @@ export function layoutFor(width: number, height: number, insets: { top: number; 
     trayScale: slot.scale,
     /** Size of the name under a tool. */
     label: slot.label,
+    /** Where the stars are in the header, across the board, and the lamp beside them. */
+    seats: [0, 1, 2].map((i) => BOARD.width - 84 + i * 30),
+    lamp: BOARD.width - 118,
     /** Sits under the stars, over the board. Levels keep that corner free. */
     ghost: { x: BOARD.width - 40, y: headerY + 52 },
   };

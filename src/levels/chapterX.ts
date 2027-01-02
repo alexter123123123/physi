@@ -8,9 +8,9 @@ export const chapterX: readonly LevelPlan[] = [
   {
     id: 85,
     name: 'So Close',
-    clue: 'What will your tools do when the ball falls up?',
+    clue: 'What do tools do when the ball falls up?',
     // How it works: Build the way down so that it is a way back up too. The world turns over at the bottom, and then the ball meets every tool again from the other side: the plank rolls it to the barrel, the funnel makes it big again, the belt pushes it left.
-    idea: 'Build the way down so that it is a way back up.',
+    idea: 'Build a way down that is also a way up.',
     height: 1650,
     ball: { x: 292, y: 60 },
     basket: { x: 213, y: 62, upside: true },
@@ -83,9 +83,9 @@ export const chapterX: readonly LevelPlan[] = [
   {
     id: 86,
     name: 'Sink or Swim',
-    clue: 'Where will everything be when the world has turned?',
+    clue: 'Where will it all be when the world turns?',
     // How it works: Everything has a place for later. The world turns over, the lake falls up and freezes on the ceiling, the world turns back, and the ball drops into the empty barrel. So the plank and the hot plate belong up where the grains will be.
-    idea: 'Put things where they will be needed later.',
+    idea: 'Put things where they are needed later.',
     height: 1110,
     ball: { x: 214, y: 359 },
     resting: true,
@@ -163,9 +163,9 @@ export const chapterX: readonly LevelPlan[] = [
   {
     id: 87,
     name: 'The Other Side',
-    clue: 'How else could something get past the fence?',
+    clue: 'How else could you get past the fence?',
     // How it works: A times two line reaches through the fence, so the copy comes out on the other side. Everything has to pass the same spot: the bowling ball and your ball from above, the balloon from below. Then each half does a job for the other side.
-    idea: 'A times two line reaches through the fence.',
+    idea: 'Times two reaches through the fence.',
     height: 1150,
     ball: { x: 70, y: 200 },
     resting: true,
@@ -272,7 +272,7 @@ export const chapterX: readonly LevelPlan[] = [
   {
     id: 90,
     name: 'Bad Timing',
-    clue: 'What if the bowling ball is at its button too soon?',
+    clue: 'What if the bowling ball is there too soon?',
     // How it works: Everything the player has would work too early, so each thing has to wait behind a closed door. The bowling ball starts in the room of the balloon, the balloon in the room of the bowling ball, with one door between them. And the teleport is pressed against the lid, where nothing can come out until it opens.
     idea: 'Let each thing wait behind a closed door.',
     height: 1240,
@@ -391,8 +391,8 @@ export const chapterX: readonly LevelPlan[] = [
     id: 93,
     name: 'Ship in a Bottle',
     // How it works: In a world that is upside down, a ball floats down. But the water has to stay in the bottle, and the ball has to get in first. So the cork comes by itself when the world turns over: a balloon under a board, which grows in the funnel on its way down.
-    idea: 'A big balloon can hold a board up like a cork.',
-    clue: 'What could close the bottle at the right moment?',
+    idea: 'A big balloon can hold a board like a cork.',
+    clue: 'What could close the bottle just in time?',
     height: 1210,
     ball: { x: 50, y: 60 },
     basket: { x: 120, y: 1156 },
@@ -448,7 +448,7 @@ export const chapterX: readonly LevelPlan[] = [
     name: 'Mix-Up',
     // How it works: Each ball takes the road of the other one. Hold yours up in the wind until the bowling ball has fallen past it: then the switch turns, and that shuts off the wind too. What the wind did for your ball on the first road, a magnet does for the bowling ball. On the other road the wind is only in the way.
     idea: 'Each ball takes the road of the other one.',
-    clue: 'Both balls get somewhere, so what is wrong?',
+    clue: 'Both balls arrive, so what is wrong?',
     height: 1430,
     ball: { x: 200, y: 60 },
     basket: { x: 327, y: 1388 },
@@ -511,7 +511,7 @@ export const chapterX: readonly LevelPlan[] = [
     id: 95,
     name: 'Potholes',
     // How it works: One ball is never enough here, so make a crowd. Thrown up by the wind, turned back by the ceiling and rolling down the floor again, one ball goes through the times two line for ever. The heap grows until it reaches the button, the first ones out fill the holes, and the rest roll over them. The funnel comes last, because a big ball is too heavy for the wind.
-    idea: 'Keep one ball going round through the times two line.',
+    idea: 'Keep one ball looping through times two.',
     clue: 'Who says it has to be one ball?',
     height: 1400,
     seconds: 45,
@@ -584,7 +584,7 @@ export const chapterX: readonly LevelPlan[] = [
     id: 92,
     name: 'Return to Sender',
     // How it works: Every trap on the road has to catch the ball once, and none of them twice. So the ball must be small on the first round, itself on the second and big on the third. One funnel does it all: thrown through it from the right the ball shrinks, and the teleport next to it sends it back from the left, a size bigger each time.
-    idea: 'The ball has to be a size bigger on every round.',
+    idea: 'Make the ball a size bigger every round.',
     clue: 'Why are the two traps not the same size?',
     height: 1100,
     ball: { x: 342, y: 60 },
@@ -638,8 +638,8 @@ export const chapterX: readonly LevelPlan[] = [
     id: 96,
     name: 'Three Left Feet',
     // How it works: Whoever lands on a button turns the world over for the others. The ball lifts the bowling ball, the bowling ball drops the ball, and when both are stuck only the balloon still moves, because it falls while they rest. Both planks are ceilings: one for the ball, one for the balloon.
-    idea: 'Whoever lands on a button moves the others.',
-    clue: 'When everybody stands still, who can still move?',
+    idea: 'Who lands on a button moves the others.',
+    clue: 'When all stand still, who can still move?',
     height: 1100,
     ball: { x: 34, y: 142 },
     basket: { x: 345, y: 370 },

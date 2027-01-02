@@ -218,11 +218,12 @@ export const BoardStar = memo(function BoardStar({ x, y, taken }: StarProps) {
   return <Group transform={[{ translateX: x }, { translateY: y }]}><Group transform={transform}><StarShape size={13} /></Group></Group>;
 });
 
-/** A taken star flies to its place in the header. */
-export const FlyingStar = memo(function FlyingStar({ x, y, taken, to, cameraY }: StarProps & { to: Point; cameraY: SharedValue<number> }) {
+/** A taken star flies to the next free seat in the header. */
+export const FlyingStar = memo(function FlyingStar({ x, y, taken, seat, seats, seatY, cameraY }: StarProps & { /** Which one it gets. */ seat: SharedValue<number>; /** How far across each one is. */ seats: readonly number[]; seatY: number; cameraY: SharedValue<number> }) {
   const transform = useDerivedValue(() => {
     const t = taken.value;
     if (t <= 0 || t >= 1) return HIDDEN;
+    const to = { x: seats[seat.value], y: seatY };
     const go = Math.max(0, (t - 0.25) / 0.75) ** 2;
     const pop = Math.min(1, t / 0.25);
     const from = y - cameraY.value;
@@ -236,17 +237,40 @@ export const FlyingStar = memo(function FlyingStar({ x, y, taken, to, cameraY }:
   return <Group transform={transform}><StarShape size={13} /></Group>;
 });
 
-export const HeaderStar = memo(function HeaderStar({ x, y, taken }: StarProps) {
+/** A seat in the header: an outline, or a star. `lent` is how far its star is away as the price of a tip, which leaves a dot, and `lamp` how far the lamp has taken the seat. */
+export const HeaderStar = memo(function HeaderStar({ x, y, taken, lent, lamp }: StarProps & { lent?: SharedValue<number>; lamp?: SharedValue<number> }) {
   const there = useDerivedValue(() => (taken.value >= 0.97 ? 1 : 0));
   const pop = useDerivedValue(() => withSpring(there.value, { mass: 1, damping: 9, stiffness: 300 }) as number);
-  const empty = useDerivedValue(() => 1 - there.value);
+  const free = useDerivedValue(() => 1 - Math.max(0, Math.min(1, lamp ? lamp.value * 2 : 0)));
+  const gone = useDerivedValue(() => (lent ? Math.min(1, lent.value * 4) : 0));
+  const full = useDerivedValue(() => there.value * free.value);
+  const empty = useDerivedValue(() => (1 - there.value) * free.value * (1 - gone.value));
+  const dot = useDerivedValue(() => free.value * gone.value);
   const transform = useDerivedValue(() => [{ scale: 0.4 + 0.6 * pop.value }]);
+  const back = useDerivedValue(() => [{ scale: lamp ? 1 - 0.6 * lamp.value : 1 }]);
   return (
     <Group transform={[{ translateX: x }, { translateY: y }]}>
-      <Group opacity={empty}><StarShape size={11} outline={C.ink} /></Group>
-      <Group opacity={there} transform={transform}><StarShape size={11} /></Group>
+      <Group opacity={empty} transform={back}><StarShape size={11} outline={C.ink} /></Group>
+      {lent && <Circle r={2.4} color={C.ink} opacity={dot} />}
+      <Group opacity={full} transform={transform}><StarShape size={11} /></Group>
     </Group>
   );
+});
+
+/** Brass dust where the star of a tip lands on the board. `go` runs from 0 to 1. */
+export const StarDust = memo(function StarDust({ sheet, at, go }: { sheet: Sheet; at?: Point; go: SharedValue<number> }) {
+  const draw = useCallback((put: Put) => {
+    'worklet';
+    const t = go.value;
+    if (!at || t <= 0 || t >= 1) return;
+    const out = 1 - (1 - t) ** 3;
+    for (let j = 0; j < 14; j++) {
+      const a = j * 2.4;
+      const far = (20 + ((j * 37) % 34)) * out;
+      put('brass', at.x + Math.cos(a) * far, at.y + Math.sin(a) * far + 30 * t * t, 0, (0.55 + (j % 3) * 0.2) * (1 - t) ** 0.8);
+    }
+  }, [at, go]);
+  return <Sprites sheet={sheet} most={14} draw={draw} />;
 });
 
 const UP = 'M0 -9L10 4H-10Z';

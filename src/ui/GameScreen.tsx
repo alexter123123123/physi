@@ -3,9 +3,9 @@ import {
 } from '@shopify/react-native-skia';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { GestureDetector } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  cancelAnimation, Easing, FadeInUp, FadeOut, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
+  cancelAnimation, Easing, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,16 +22,17 @@ import {
 import { AskAfterWin, AskWhy } from './Ask';
 import { Backdrop, Machine } from './Board';
 import { Air } from './crowds';
-import { BoardStar, Comet, FlyingStar, HeaderStar, Iris, Puffs, SkyMarker } from './effects';
+import { BoardStar, Comet, FlyingStar, HeaderStar, Iris, Puffs, SkyMarker, StarDust } from './effects';
 import { Belt, Bomb, Copier, Heat, Magnet, MagnetField, Ring, RingFlash, Sizer, Stove } from './gadgets';
 import { useFeedback } from './feedback';
-import { HintSpot, Lamp, useHint } from './hint';
-import { HEADER, layoutFor, type Layout } from './layout';
+import { HintSpot } from './hint';
+import { layoutFor, type Layout } from './layout';
 import { Flood } from './Flood';
 import { Party } from './Party';
 import { useSheet } from './sheet';
 import type { Sheet } from './sprites';
 import { C, FONT } from './theme';
+import { TipLayer, useCorner, useTip } from './Tip';
 import { useSettings } from './settings';
 import { useVisit } from './notebook';
 import { useCamera } from './useCamera';
@@ -42,8 +43,6 @@ const rad = (deg: number) => {
   'worklet';
   return (deg * Math.PI) / 180;
 };
-
-const LAMP = 272; // where the hint lamp is, across the board
 
 const NAMES: Record<ToolKind, string> = { trampoline: 'Trampoline', plank: 'Plank', iron: 'Bowling ball', fan: 'Fan', balloon: 'Balloon', ring: 'Teleport', belt: 'Belt', magnet: 'Magnet', copier: 'Times two', bomb: 'Dynamite', sizer: 'Funnel', stove: 'Hot plate' };
 
@@ -102,10 +101,6 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
   const run = useRun(level, camera, feedback, onTry);
   const { phase, reset } = run;
   const [touched, setTouched] = useState(false);
-  const hint = useHint(level, run.misses, phase === 'edit');
-  const { close: closeHint, forget } = hint;
-  /** Help costs a star in the next win. Kept here as well, because the win itself wipes it from what is saved. */
-  const [paid, setPaid] = useState(helped);
   const demo = done ? undefined : level.demo;
 
   // Picking up a tool mid-run stops the run, so a player never has to wait to try again.
@@ -113,10 +108,19 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
   phaseRef.current = phase;
   const onGrab = useCallback(() => {
     setTouched(true);
-    closeHint();
     if (phaseRef.current !== 'edit') reset();
-  }, [closeHint, reset]);
+  }, [reset]);
   const { tools, placed, inAir, held, selected, hasTurned, gesture, homes, clear } = useTools(level, L, camera, feedback, phase === 'edit', onGrab);
+
+  const [hadHelp] = useState(helped); // the win itself wipes it from what is saved
+  const tip = useTip({
+    level, L, camera, feedback, placed, tools, homes, helped: hadHelp, misses: run.misses, onGive: notes.hint, onPay: () => onHelp(level.id),
+  });
+  const { paid, moves, close: closeTip, forget } = tip;
+  const corner = useCorner(moves);
+  const cornerIn = useAnimatedStyle(() => ({ opacity: corner.value }));
+  /** Touching the board or a tool puts the slip away, and the same touch still does what it does. */
+  const touch = useMemo(() => Gesture.Simultaneous(gesture, Gesture.Manual().runOnJS(true).onTouchesDown(closeTip)), [closeTip, gesture]);
 
   const pressed = useSharedValue(1);
   const won = phase === 'won';
@@ -141,10 +145,9 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
     if (!paid) return;
     clear();
     forget();
-    setPaid(false);
   }, [clear, forget, paid, reset]);
   const onPlay = () => {
-    closeHint();
+    closeTip();
     if (phase === 'edit') run.start(placed, tools);
     else run.reset();
   };
@@ -166,22 +169,6 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
     else leave('menu');
   };
 
-  const onHint = () => {
-    if (!hint.open) notes.hint();
-    feedback.pickUp();
-    hint.toggle();
-  };
-  const onMoreHint = () => {
-    notes.hint(hint.next === 'tool');
-    feedback.pickUp();
-    const spot = level.solution[hint.more()];
-    if (spot && !paid) {
-      setPaid(true);
-      onHelp(level.id);
-    }
-    if (spot && tall) camera.glide(spot.y, 500);
-  };
-
   const windy = !!level.fans || level.tools.some((t) => t.kind === 'fan');
   const rolling = !!level.belts || level.tools.some((t) => t.kind === 'belt');
   const flow = useFlow((windy || rolling) && !won); // behind the party nothing moves, so all the speed goes to the confetti
@@ -195,7 +182,6 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
 
   /** What the player should look at first: the basket if the view starts there, or else what falls first. */
   const first = tall && !done ? { x: level.basket.x, y: Math.max(BOARD.height / 2, level.basket.y - camera.travel) } : tall ? level.irons?.[0] ?? level.ball : level.ball;
-  const starAt = (i: number) => BOARD.width - 84 + i * 30;
   const px = (x: number, y: number) => ({ left: L.originX + x * L.scale, top: L.originY + y * L.scale });
 
   const cameraY = camera.y;
@@ -218,7 +204,7 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
 
   return (
     <View style={styles.fill}>
-      <GestureDetector gesture={gesture}>
+      <GestureDetector gesture={touch}>
         <View style={styles.fill} collapsable={false}>
           <Canvas style={styles.fill}>
             <Group transform={[{ translateX: L.originX }, { translateY: L.originY }, { scale: L.scale }]}>
@@ -250,10 +236,11 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
                   </Group>
                 );
               })}
-              {phase === 'edit' && level.solution.slice(0, hint.shown).map((p, i) => {
-                const fit = fits(p, level.tools[i].kind, placed);
-                return fit !== 'yes' && <HintSpot key={i} spot={p} kind={level.tools[i].kind} turn={fit === 'turn'} />;
+              {phase === 'edit' && tip.shown.map((i) => {
+                const [spot, { kind }] = [level.solution[i], level.tools[i]];
+                return <HintSpot key={i} spot={spot} kind={kind} sheet={sheet} arrive={moves.arrive[i]} fit={fits(spot, kind, placed)} />;
               })}
+              {tip.offered && <StarDust sheet={sheet} at={level.solution[tip.shown[0]]} go={moves.spark} />}
               <Puffs sheet={sheet} fx={run.fx} basket={level.basket} burst={run.burst} />
               </Group>
               <Bench L={L} />
@@ -263,13 +250,12 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
               {tools.map((t) => (isOn(t) && !isCarried(t) ? null : sprite(t, isOn(t), true)))}
               {demo && !touched && phase === 'edit' && <Demo from={homes[0]} to={demo} />}
               {level.stars.map((_, i) => (
-                <HeaderStar key={i} x={starAt(i)} y={L.headerY} taken={run.taken[i]} />
+                <HeaderStar key={i} x={L.seats[i]} y={L.headerY} taken={run.seats[i]} lent={i ? undefined : moves.trip} lamp={i ? undefined : moves.seated} />
               ))}
-              {hint.offered && !won && <Lamp x={LAMP} y={L.headerY} lit={hint.open} paid={paid} />}
               <PlayButton L={L} icon={phase} pressed={pressed} nudge={!!demo && phase === 'edit' && placed.length > 0 && hasTurned && !run.trail && !held} />
-              {run.trail && !won && <GhostIcon {...L.ghost} on={ghostOn} />}
+              {run.trail && !won && <Group opacity={corner}><GhostIcon {...L.ghost} on={ghostOn} /></Group>}
               {phase === 'run' && <SkyMarker ball={run.scene.ball} sky={tall ? L.sky : L.top} cameraY={camera.y} />}
-              {level.stars.map((s, i) => <FlyingStar key={i} {...s} taken={run.taken[i]} to={{ x: starAt(i), y: L.headerY }} cameraY={camera.y} />)}
+              {level.stars.map((s, i) => <FlyingStar key={i} {...s} taken={run.taken[i]} seat={run.seatOf[i]} seats={L.seats} seatY={L.headerY} cameraY={camera.y} />)}
               <Iris L={L} at={first} ready={ready} />
             </Group>
           </Canvas>
@@ -277,7 +263,7 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
       </GestureDetector>
 
       <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, wordsIn]}>
-      <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: 4, right: hint.offered ? 168 : 130 }]}>
+      <View pointerEvents="box-none" style={[styles.header, styles.nav, { top: insets.top, left: 4, right: width - px(tip.offered && !paid ? L.lamp : L.seats[0], 0).left + 24 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Levels" onPress={onExit} style={styles.menu}>
           {[0, 1, 2, 3].map((i) => <View key={i} style={styles.square} />)}
         </Pressable>
@@ -287,7 +273,7 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
       </View>
       <View
         accessible
-        accessibilityLabel={`${got} of ${level.stars.length} stars`}
+        accessibilityLabel={`${earned} of ${level.stars.length} stars`}
         pointerEvents="none"
         style={[styles.header, { top: insets.top, right: 16, width: 100 }]}
       />
@@ -310,38 +296,23 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
       })}
       </Animated.View>
 
-      {hint.offered && !won && (
+      {run.trail && !won && (
         <Pressable
-          accessibilityRole="button" accessibilityLabel="Hint" onPress={onHint}
-          style={[styles.lamp, { left: L.originX + LAMP * L.scale - 22, top: insets.top + 4 }]}
-        />
-      )}
-      {hint.open && !won && (
-        <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOut.duration(120)} style={[styles.hint, { top: insets.top + HEADER + 6 }]} accessibilityLiveRegion="polite">
-          <Text style={styles.idea} maxFontSizeMultiplier={1.2}>{hint.text}</Text>
-          <View style={styles.choices}>
-            {hint.next && (
-              <Pressable accessibilityRole="button" onPress={onMoreHint} style={({ pressed: down }) => [styles.choice, down && styles.down]}>
-                <Text style={styles.choiceText} maxFontSizeMultiplier={1.2}>{hint.next === 'words' ? 'Tell me more' : `${hint.shown ? 'Show the next tool' : level.solution.length > 1 ? 'Show one tool' : 'Show its place'}${paid ? '' : ' for 1 star'}`}</Text>
-              </Pressable>
-            )}
-            <Pressable accessibilityRole="button" onPress={closeHint} style={({ pressed: down }) => [styles.choice, styles.main, down && styles.down]}>
-              <Text style={[styles.choiceText, styles.mainText]} maxFontSizeMultiplier={1.2}>Got it</Text>
-            </Pressable>
-          </View>
-        </Animated.View>
-      )}
-
-      {run.trail && !won && !hint.open && (
-        <Pressable
+          disabled={tip.open} aria-hidden={tip.open} pointerEvents={tip.open ? 'none' : 'auto'}
           accessibilityRole="switch"
           accessibilityState={{ checked: ghostOn }}
           accessibilityLabel="Ghost trail of your last try"
           onPress={() => toggle('ghost')}
           style={[styles.ghost, px(L.ghost.x - 34, L.ghost.y - 26), { width: 68 * L.scale, height: 58 * L.scale, paddingBottom: 0 }]}
         >
-          <Text style={[styles.ghostLabel, { fontSize: 12.5 * L.scale, color: C.ink }]} maxFontSizeMultiplier={1.2}>{ghostOn ? 'Ghost on' : 'Ghost off'}</Text>
+          <Animated.Text style={[styles.ghostLabel, { fontSize: 12.5 * L.scale, color: C.ink }, cornerIn]} maxFontSizeMultiplier={1.2}>{ghostOn ? 'Ghost on' : 'Ghost off'}</Animated.Text>
         </Pressable>
+      )}
+
+      {tip.offered && (
+        <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, wordsIn]}>
+          <TipLayer level={level} L={L} top={insets.top} width={width} tip={tip} arrives={!hadHelp} seats={run.seats} away={phase !== 'edit'} />
+        </Animated.View>
       )}
 
       <Pressable
@@ -352,7 +323,7 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
         onPress={onPlay}
         style={[styles.play, px(L.play.x - 46, L.play.y - 46), { width: 92 * L.scale, height: 92 * L.scale }]}
       />
-      {(drawn || won) && <Party open={won} level={level} got={earned} had={had} helped={paid} feedback={feedback} onNext={onNext && goNext} onAgain={again} onMenu={goMenu} />}
+      {(drawn || won) && <Party open={won} level={level} got={earned} caught={got} had={had} helped={paid} feedback={feedback} onNext={onNext && goNext} onAgain={again} onMenu={goMenu} />}
       {(asking === 'next' || asking === 'menu') && <AskAfterWin level={level} to={asking} onDone={() => leave(asking)} />}
       {asking === 'why' && <AskWhy onBack={() => setAsking(null)} onDone={(why) => leave('menu', why)} />}
     </View>
@@ -623,14 +594,5 @@ const styles = StyleSheet.create({
   slotLabel: { position: 'absolute', textAlign: 'center', fontFamily: FONT, fontSize: 14, color: C.cream },
   ghost: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6 },
   ghostLabel: { fontFamily: FONT, fontSize: 14, color: C.cream },
-  lamp: { position: 'absolute', width: 44, height: 44 },
-  hint: { position: 'absolute', left: 16, right: 16, alignSelf: 'center', maxWidth: 460, marginHorizontal: 'auto', backgroundColor: '#fffaf0', borderRadius: 12, borderWidth: 3, borderColor: C.brass[1], paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, gap: 10 },
-  choices: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
-  choice: { minHeight: 44, flexShrink: 1, paddingHorizontal: 14, borderRadius: 10, borderWidth: 2, borderColor: C.brass[1], alignItems: 'center', justifyContent: 'center' },
-  choiceText: { fontFamily: FONT, fontSize: 16, color: C.ink },
-  main: { backgroundColor: C.red, borderColor: C.red, minWidth: 88 },
-  mainText: { color: '#fff' },
-  down: { opacity: 0.7 },
-  idea: { fontFamily: FONT, fontSize: 18, lineHeight: 24, color: C.ink, textAlign: 'center' },
   play: { position: 'absolute' },
 });
