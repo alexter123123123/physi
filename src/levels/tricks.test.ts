@@ -485,3 +485,14 @@ test('Sorry, Taken: a magnet throws what it never gets, and holds what it gets',
   assert.deepEqual([held.result, held.pressed[0]], ['miss', 0]);
   assert.ok(held.loose.some((q) => q.y < 620 && q.x < 124));
 });
+
+test('Mind Your Step: every accident happens before the ball comes', () => {
+  const level = named('Mind Your Step');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.deepEqual(steps(all, /^(press|star|win)/).map((e) => e.replace(/ .*/, '')), ['press', 'press', 'press', 'press', 'press', 'star', 'star', 'star', 'win']);
+  // The last button is the one that lets the ball go.
+  assert.equal(steps(all, /^press/).at(-1), 'press 0');
+  // Where the bowling ball comes out of the chimney, a trampoline catches nothing. It has to be a lid.
+  assert.equal(events(level, level.bait!).sim.result, 'miss');
+});

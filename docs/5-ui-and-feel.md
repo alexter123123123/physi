@@ -45,6 +45,8 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 - *Known risk:* there is no way past a level that a player cannot solve. An earlier version opened the next one after 5 misses.
   Now a [lamp](10-chapter-4.md) comes after three misses, and a tip is one sentence. See "The tip" below. The red mark where a run stopped waits for the third miss too.
 - A tool that turns may stick out half over the sides and the top. Balls may not, and nothing sticks out below.
+- A button works once. Then it stays down and its sign fades away, so everybody can see that it is harmless now.
+- Teleports are blue. A second pair on the same board is amber: what goes in at one colour comes out at the same.
 - The first landing of a bowling ball on a trampoline always gives a clear bounce, also after a short fall: it looked dead before.
 
 ### Shelves and sheets

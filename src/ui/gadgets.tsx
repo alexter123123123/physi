@@ -43,46 +43,48 @@ export function Button({ level, spot, index, pressed }: { level: Level; spot: Bu
   const colors = flip ? C.flip : cold ? C.ice : link;
   const marks = useMemo(() => marksOf(index, w - 4, base + 1, 11), [base, index, w]);
   return (
-    <Group transform={at(spot)}>
-      <BarShade x={-w / 2} y={top + 4} w={w} h={base + cap.height - 4} />
-      <Group transform={sink}>
-        <RoundedRect x={-cap.width / 2} y={top} width={cap.width} height={cap.height + 5} r={5}>
-          <LinearGradient start={vec(0, top)} end={vec(0, top + cap.height + 4)} colors={colors} />
-        </RoundedRect>
-        <RoundedRect x={-cap.width / 2 + 5} y={top + 1.8} width={cap.width - 10} height={2} r={1} color="rgba(255,255,255,0.55)" />
+    <>
+      {(flip || cold) && <Sign level={level} index={index} pressed={pressed} />}
+      <Group transform={at(spot)}>
+        <BarShade x={-w / 2} y={top + 4} w={w} h={base + cap.height - 4} />
+        <Group transform={sink}>
+          <RoundedRect x={-cap.width / 2} y={top} width={cap.width} height={cap.height + 5} r={5}>
+            <LinearGradient start={vec(0, top)} end={vec(0, top + cap.height + 4)} colors={colors} />
+          </RoundedRect>
+          <RoundedRect x={-cap.width / 2 + 5} y={top + 1.8} width={cap.width - 10} height={2} r={1} color="rgba(255,255,255,0.55)" />
+        </Group>
+        {flip ? <Metal x={-w / 2} y={-base / 2} w={w} h={base} r={2.5} /> : (
+          <>
+            <RoundedRect x={-w / 2} y={-base / 2} width={w} height={base} r={2.5} color={link[1]} />
+            <Path path={marks} style="stroke" strokeWidth={2.4} strokeCap="round" color={PATTERN} />
+          </>
+        )}
       </Group>
-      {flip ? <Metal x={-w / 2} y={-base / 2} w={w} h={base} r={2.5} /> : (
-        <>
-          <RoundedRect x={-w / 2} y={-base / 2} width={w} height={base} r={2.5} color={link[1]} />
-          <Path path={marks} style="stroke" strokeWidth={2.4} strokeCap="round" color={PATTERN} />
-        </>
-      )}
+    </>
+  );
+}
+
+/** What a gravity or a frost button does. A button works once: then its sign is gone, and everybody can see that it is harmless. */
+function Sign({ level, index, pressed }: { level: Level; index: number; pressed: Many }) {
+  const spot = level.buttons![index];
+  const n = facing(spot);
+  const opacity = useDerivedValue(() => 1 - Math.min(1, pressed.value[index]));
+  // In front of the button, or for frost behind it where a star is in the way.
+  const far = spot.flip ? 32 : level.stars.some((s) => Math.hypot(s.x - spot.x - n.x * 34, s.y - spot.y - n.y * 34) < 34) ? -36 : 34;
+  return (
+    <Group transform={[{ translateX: spot.x + n.x * far }, { translateY: spot.y + n.y * far }]} opacity={opacity}>
+      <Circle r={spot.flip ? 13 : 14} color={spot.flip ? 'rgba(111,74,156,0.16)' : 'rgba(75,147,184,0.2)'} />
+      {spot.flip
+        ? <Path path="M-4.5 8V-7M-9 -3L-4.5 -8L0 -3M4.5 -8V7M0 3L4.5 8L9 3" style="stroke" strokeWidth={2.2} strokeCap="round" strokeJoin="round" color="rgba(80,50,120,0.75)" />
+        : <Path path={FLAKE} transform={[{ scale: 1.15 }]} style="stroke" strokeWidth={2} strokeCap="round" color="#2f7196" />}
     </Group>
   );
 }
 
-/** Everything about switches that never moves: the sign of a gravity or a frost button, and the outline of every board that can be there or not. */
+/** The outline of every board that can be there or not. */
 export function Wiring({ level }: { level: Level }) {
   return (
     <>
-      {level.buttons?.map((b, i) => b.flip && (
-        <Group key={`flip${i}`} transform={[{ translateX: b.x + facing(b).x * 32 }, { translateY: b.y + facing(b).y * 32 }]}>
-          <Circle r={13} color="rgba(111,74,156,0.16)" />
-          <Path path="M-4.5 8V-7M-9 -3L-4.5 -8L0 -3M4.5 -8V7M0 3L4.5 8L9 3" style="stroke" strokeWidth={2.2} strokeCap="round" strokeJoin="round" color="rgba(80,50,120,0.75)" />
-        </Group>
-      ))}
-      {level.buttons?.map((b, i) => {
-        if (!b.cold) return null;
-        // In front of the button, or behind it where a star is in the way.
-        const [front, back] = [34, -36].map((far) => ({ x: b.x + facing(b).x * far, y: b.y + facing(b).y * far }));
-        const { x, y } = level.stars.some((s) => Math.hypot(s.x - front.x, s.y - front.y) < 34) ? back : front;
-        return (
-          <Group key={`cold${i}`} transform={[{ translateX: x }, { translateY: y }]}>
-            <Circle r={14} color="rgba(75,147,184,0.2)" />
-            <Path path={FLAKE} transform={[{ scale: 1.15 }]} style="stroke" strokeWidth={2} strokeCap="round" color="#2f7196" />
-          </Group>
-        );
-      })}
       {level.doors?.map((d, i) => {
         const h = d.height ?? SHELF_THICKNESS;
         return (

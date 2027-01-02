@@ -154,6 +154,10 @@ so its catch must not arrive*. With a teleport in between, pull and teleport are
 pulls them up to the very edge and keeps them. It belongs *under* the teleport they fall into: pulled down, they fly out twice as high. They open the door, and your ball goes in where they came out. So what stood in the way opens the way,
 and the muzzle of the cannon is the door. Without the magnet under it the climb ends 80 short of what the wall asks for, with it 80 above, so there is room for easy hands: 100 of 100 with everything 8 and 5 degrees off.
 
+**X12. Mind Your Step (98).** Four purple buttons on the only road, and a ball that must not touch a live one. A button works once, so the accidents are had early. The bowling ball sets off the first, is thrown home, and the balloon
+falls down the same road to the next. They take turns until nothing is left to go off, the bowling ball gives the all-clear, and the ball rolls over four dead buttons. The funnel makes the two thin enough to pass each other. The trampoline
+throws nobody: it is a lid on the chimney.
+
 What building these taught:
 
 - **Nothing on the board may show where a tool goes.** A narrow neck asks for a funnel, a pile of popcorn for a hot plate. The bits do not see this. Before a level is done, look at the empty board
@@ -176,6 +180,7 @@ What building these taught:
   already gets stuck there. The gate belongs after the place where the second job is done.
 - **Shake the water too.** Hard Water won 95 of 96 tries with the tools moved, and 33 of 60 with the lake moved by a twentieth of a pixel. A meter that leaves something out says all is well.
 - **The last drops decide.** They float a ball above its button, they freeze into a lid. A drain belongs right under the thing that has to come down.
+- **A gap can lock a tool out.** In Mind Your Step the bowling ball could be put straight into the chimney, and then the funnel did as the lid and the trampoline was not needed. Now the chimney is a little too narrow for a ball that is not small yet.
 - **Leave out each tool, every time.** In Three Left Feet one plank did nothing at first, then the other one did nothing, and twice the balloon was not needed. The answer won 48 of 48 each time. A tool without a job gets a new job,
   or goes.
 - **Put one tool everywhere and leave out another.** The random hunt found 4 ways in 211,714 tries in Return to Sender and 19 in 180,568 in Three Left Feet. Nearly all were one place each, sure every time: a teleport flat
@@ -301,6 +306,7 @@ Measured. "Meets" is what the player sees for the first time.
 | X9 | Return to Sender (92) | 32.6 | 2 | 4 |  |
 | X10 | Three Left Feet (96) | 26.1 | 2 | 4 |  |
 | X11 | Sorry, Taken (97) | 33.1 | 2.1 | 4 |  |
+| X12 | Mind Your Step (98) | 29.6 | 2 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
