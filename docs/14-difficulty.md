@@ -291,7 +291,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 27.8 on average
+**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 27.9 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -306,7 +306,7 @@ Measured. "Meets" is what the player sees for the first time.
 | X9 | Return to Sender (92) | 32.6 | 2 | 4 |  |
 | X10 | Three Left Feet (96) | 26.1 | 2 | 4 |  |
 | X11 | Sorry, Taken (97) | 33.1 | 2.1 | 4 |  |
-| X12 | Mind Your Step (98) | 29.6 | 2 | 4 |  |
+| X12 | Mind Your Step (98) | 29.1 | 2 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
