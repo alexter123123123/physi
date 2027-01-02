@@ -534,3 +534,36 @@ test('Man Overboard: one goes under, and everybody else walks', () => {
   while (small.result === 'running') small.step();
   assert.deepEqual([small.result, small.pressed[1] > 0, small.pressed[2]], ['miss', true, 0]);
 });
+
+test('Sit, Stay: the world turns over, and only the balloon goes for a walk', () => {
+  const level = named('Sit, Stay');
+  const placed = put(level, level.solution);
+  const sim = new Sim(level, placed);
+  const pressed: number[] = [];
+  const held = { ball: 0, steel: 0 };
+  let seat: { x: number; y: number } | null = null;
+  while (sim.result === 'running') {
+    for (const e of sim.step()) if (e.type === 'press') pressed.push(e.index);
+    if (pressed.length !== 2) continue;
+    // While the balloon is on its way, your ball and the bowling ball in the cup hang upside down and do not stir.
+    const mine = sim.loose[0];
+    seat ??= { x: mine.x, y: mine.y };
+    held.ball = Math.max(held.ball, Math.hypot(sim.ball.x - level.ball.x, sim.ball.y - level.ball.y));
+    held.steel = Math.max(held.steel, Math.hypot(mine.x - seat.x, mine.y - seat.y));
+  }
+  assert.equal(sim.result, 'win');
+  assert.deepEqual(pressed, [0, 1, 2, 4]);
+  assert.ok(held.ball < 6 && held.steel < 2, `${held.ball} and ${held.steel}`);
+  const without = (kind: string) => {
+    const run = new Sim(level, placed.filter((p) => p.kind !== kind));
+    while (run.result === 'running') run.step();
+    return run;
+  };
+  // Without wind your ball turns the world back at once. Without the magnet the balloon falls into the cup, and so it does with the magnet over the blue button.
+  assert.ok(without('fan').pressed[3] > 0);
+  for (const run of [without('magnet'), events(level, level.bait!).sim]) {
+    assert.deepEqual([run.result, run.pressed[2]], ['miss', 0]);
+    const balloon = run.loose.at(-1)!;
+    assert.ok(balloon.x < 62 && balloon.y > 670);
+  }
+});

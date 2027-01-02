@@ -169,6 +169,11 @@ It opens the cage, and your ball goes the same way. The obvious place for the ma
 The plank is no bridge, it is too short for the lake and belongs up under the cage, and there is no room for the funnel at the last button, which a small ball rolls under, with three stars, past the barrel.
 Three tools work in the first three seconds and again at the end: the trampoline throws the bowling ball and then your ball. 195 of 200 with everything 8 and 5 degrees off.
 
+**X15. Sit, Stay (100).** The balloon has to come all the way down, so the world has to be upside down for five seconds, and everybody who flies away in that time spoils it. The thought: *hold each thing with its own glue, and turning the world over does
+nothing*. Wind from above pins your ball in its nest, right under a purple button that would turn the world back at once. A magnet under the cup pins the bowling ball that set it all off. The obvious place for the magnet is the blue button upstairs, where it
+does pull the two other bowling balls to where they should go. Then the balloon falls into the empty cup, and that is the end. What has to fly does: the two bowling balls in the drain shoot up to the top, a plank turns them aside, and when the world comes back they land on the button of
+the nest. Bowling ball, balloon and your ball all take the same road, and the last two go over the back of the first. 99 of 100 with everything 8 and 5 degrees off.
+
 What building these taught:
 
 - **Nothing on the board may show where a tool goes.** A narrow neck asks for a funnel, a pile of popcorn for a hot plate. The bits do not see this. Before a level is done, look at the empty board
@@ -223,6 +228,9 @@ What building these taught:
 - **Watch the obvious answer, not only the right one.** With the bowling ball too small, the run used to end half a second before the lake froze. The player would never have seen the lid, and the lid is the question.
 - **One more of something can be simpler than a tool that makes one.** The first draft of Man Overboard had one bowling ball and a times two line. Its two halves are 46 apart and drift, and one trampoline beside them had to throw the one and spare the other: 55 of 100
   at best. With two bowling balls, 82 apart, and a plank in the tray instead, it was 97.
+- **Let things that have to stay be stepped on.** In the first draft of Sit, Stay a plank was as good as the magnet: a lid over the pit, and the bowling ball fell back in by the time your ball came. Now the balloon walks over it while the world is still upside down, so it has
+  to be in its place the whole time.
+- **A lid on a button says "later".** The button of the nest was free at first, a bowling ball on it let your ball out at once, and your ball did the work of the bowling ball. Under a board that goes when the blue button is pressed it can only be reached in the right order, and it gives nothing away.
 - **Hunt the first step dry.** Water is most of the work of a run. Whether anything gets to the first button without a tool can be asked without water and stopped after five seconds, ten times as many places in the same time. What gets there is then run in full.
 
 ## The seven chapters
@@ -308,7 +316,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 35.6 at the peak, 28.2 on average
+**X. The impossible ones**: 31.6 at the start, 35.6 at the peak, 28.0 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -326,6 +334,7 @@ Measured. "Meets" is what the player sees for the first time.
 | X12 | Mind Your Step (98) | 29.1 | 2 | 4 |  |
 | X13 | Out of Order (99) | 23.8 | 2 | 4 |  |
 | X14 | Man Overboard (101) | 35.6 | 2 | 4 |  |
+| X15 | Sit, Stay (100) | 25.5 | 2 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
