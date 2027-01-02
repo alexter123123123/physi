@@ -18,7 +18,7 @@ const T = SHELF_THICKNESS / 2;
 const RAD = Math.PI / 180;
 
 const letters = (at: (i: number) => { x: number; y: number; turn?: number }): Thing[] => [0, 1, 2, 3, 4].map((i) => ({ kind: 'letter', ...at(i) }));
-const ball = (x: number, y = FLOOR - BALL_RADIUS, tint = 0): Thing => ({ kind: 'ball', x, y, tint });
+const ball = (x: number, y = FLOOR - BALL_RADIUS, tint?: number): Thing => ({ kind: 'ball', x, y, tint });
 const crate = (x: number, up: number): Thing => ({ kind: 'crate', x, y: FLOOR - CRATE / 2 - up * CRATE });
 /** A shelf from one end to the other, given by the middle of its top edge at both ends. */
 const from = (x1: number, y1: number, x2: number, y2: number) => {

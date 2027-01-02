@@ -20,7 +20,10 @@ export const lightAt = (hour: number): Light => (hour < 5 || hour >= 18 ? 'eveni
 
 const FLOOR = BOARD.height;
 const MID = BOARD.width / 2;
-const PAPER: Record<Light, string> = { morning: '#f0e6cf', day: C.sheet, evening: '#dfcfae' };
+const PAPER: Record<Light, string> = { morning: '#f0e6cf', day: C.sheet, evening: '#e6d3a8' };
+
+const VIGNETTE = ['rgba(120,84,40,0)', 'rgba(120,84,40,0.02)', 'rgba(96,62,26,0.24)'];
+const LAMP = ['rgba(255,214,130,0.5)', 'rgba(150,92,44,0.16)', 'rgba(48,24,20,0.78)'];
 
 type Props = { name: string; plan: Plan; room: Room; area: Area; light: Light };
 
@@ -86,22 +89,18 @@ function Paper({ area: { left, top, right, bottom }, light, top: ceiling }: { ar
         </Group>
       )}
       <Rect {...box}>
-        <RadialGradient c={vec(MID, ceiling + (bottom - ceiling) * 0.42)} r={far * 0.62} colors={['rgba(120,84,40,0)', 'rgba(120,84,40,0.02)', 'rgba(96,62,26,0.24)']} positions={[0, 0.5, 1]} />
+        <RadialGradient c={vec(MID, ceiling + (bottom - ceiling) * 0.42)} r={far * 0.62} colors={light === 'evening' ? LAMP : VIGNETTE} positions={[0, 0.5, 1]} />
       </Rect>
     </>
   );
 }
 
-/** A cabinet of dark wood around it all: the ceiling everything lands on when the phone is upside down. */
+/** The posts at the sides of a wide screen, and the shadow of the ceiling. */
 function Frame({ area, room }: { area: Area; room: Room }) {
   const wide = area.right - area.left;
   return (
     <>
       <Rect x={area.left} y={room.top} width={wide} height={16}><LinearGradient start={vec(0, room.top)} end={vec(0, room.top + 16)} colors={['rgba(43,27,14,0.38)', 'rgba(43,27,14,0)']} /></Rect>
-      <Rect x={area.left} y={area.top} width={wide} height={room.top - area.top}>
-        <LinearGradient start={vec(0, area.top)} end={vec(0, room.top)} colors={['#24160b', '#3a2413']} />
-      </Rect>
-      <Rect x={area.left} y={room.top - 5} width={wide} height={5}><LinearGradient start={vec(0, room.top - 5)} end={vec(0, room.top)} colors={['#a3703f', '#6b4128']} /></Rect>
       {[[area.left, room.left], [room.right, area.right]].map(([a, b], i) => b - a > 0.5 && (
         <Group key={i}>
           <Rect x={a} y={area.top} width={b - a} height={FLOOR - area.top} color="#2e1c0f" />
@@ -204,17 +203,29 @@ function Stand({ x, y }: { x: number; y: number }) {
   );
 }
 
+/** The beam everything lands on when the phone is upside down. Ropes end behind it. */
+function Ceiling({ area, top }: { area: Area; top: number }) {
+  const wide = area.right - area.left;
+  return (
+    <>
+      <Rect x={area.left} y={area.top} width={wide} height={top - area.top}><LinearGradient start={vec(0, area.top)} end={vec(0, top)} colors={['#24160b', '#3a2413']} /></Rect>
+      <Rect x={area.left} y={top - 5} width={wide} height={5}><LinearGradient start={vec(0, top - 5)} end={vec(0, top)} colors={['#a3703f', '#6b4128']} /></Rect>
+    </>
+  );
+}
+
 /** What stands in front of the loose things. */
 export const Front = memo(function Front({ name, plan, area, light, top }: { name: string; plan: Plan; area: Area; light: Light; top: number }) {
   const box = { x: area.left, y: area.top, width: area.right - area.left, height: area.bottom - area.top };
   return (
     <>
+      <Ceiling area={area} top={top} />
       {name === 'Hourglass' && <GlassFront {...middleOf(plan)} />}
       {name === 'Ball pit' && <CrateFront plan={plan} top={top} />}
       {light === 'evening' && (
-        // A lamp hangs somewhere above. Plain colour over everything, which costs next to nothing.
+        // The lamp lights the things as well as the wall. Plain colour over everything, which costs next to nothing.
         <Rect {...box}>
-          <RadialGradient c={vec(MID, top + (FLOOR - top) * 0.34)} r={(FLOOR - top) * 0.86} colors={['rgba(255,190,96,0.16)', 'rgba(120,62,30,0.12)', 'rgba(38,18,26,0.56)']} positions={[0, 0.45, 1]} />
+          <RadialGradient c={vec(MID, top + (FLOOR - top) * 0.34)} r={(FLOOR - top) * 0.95} colors={['rgba(255,196,104,0.12)', 'rgba(140,76,34,0.08)', 'rgba(60,26,20,0.26)']} positions={[0, 0.45, 1]} />
         </Rect>
       )}
     </>

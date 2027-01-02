@@ -173,7 +173,7 @@ export const HomeToy = memo(function HomeToy({ scene, mirror, set, light, width,
       s.tail = tail;
       fx.tail.value = tail;
       // Everything falls harder here than in a level, so it takes more to catch fire.
-      fx.heat.value = Math.max(0, Math.min(1, (best - 1 - HOT * 1.25 + 0.6) / 0.6));
+      fx.heat.value = Math.max(0, Math.min(1, (best - 1 - HOT * 1.5 + 0.6) / 0.6));
     }
     beat.value = s.clock;
   }, [beat, bobs, burst, dip, fx, hear, reading, star, state, there, tilt, toy]);
@@ -206,7 +206,8 @@ export const HomeToy = memo(function HomeToy({ scene, mirror, set, light, width,
   const skins = useMemo(() => skinsOf(plan, scene, set), [plan, scene, set]);
   const bolts = useMemo(() => (plan.pins ?? []).map((p) => (p.bolt ? { x: p.bolt.x, y: p.bolt.y, turn: p.bolt.turn * RAD } : null)), [plan]);
   const hinges = useMemo(() => (plan.boards ?? []).map((b) => (b.look === 'beam' ? 'hinge' : 'screw')), [plan]);
-  const most = useMemo(() => skins.reduce((n, s) => n + 1 + s.stamps.length, 0) + bolts.length + hinges.length + (plan.ropes ?? []).reduce((n, r) => n + Math.ceil(r.long / (CORD - 4)) + 1, 0), [bolts, hinges, plan, skins]);
+  const most = useMemo(() => skins.reduce((n, s) => n + 1 + s.stamps.length, 0) + bolts.length + hinges.length + (plan.ropes ?? []).reduce((n, r) => n + Math.ceil(r.long / (CORD / 2)) + 1, 0), [bolts, hinges, plan, skins]);
+  const { left, right, top } = room;
   const draw = useCallback((put: Put) => {
     'worklet';
     if (beat.value < 0) return;
@@ -237,14 +238,14 @@ export const HomeToy = memo(function HomeToy({ scene, mirror, set, light, width,
       const y2 = o.y + l.bx * Math.sin(o.turn) + l.by * Math.cos(o.turn);
       const far = Math.hypot(x2 - x1, y2 - y1);
       const bow = far < l.long - 2 ? Math.sqrt(0.375 * (l.long * l.long - far * far)) * 2 : 0;
-      const n = Math.ceil(l.long / (CORD - 4));
+      const n = Math.ceil(l.long / (bow ? CORD / 2 : CORD - 4)); // in a bow the pieces at the ends are longer
       let px = x1;
       let py = y1;
       for (let k = 1; k <= n; k++) {
         const u = k / n;
         const h = bow * 2 * u * (1 - u);
-        const qx = x1 + (x2 - x1) * u + Math.sin(way) * h;
-        const qy = y1 + (y2 - y1) * u + Math.cos(way) * h;
+        const qx = Math.min(right - 2, Math.max(left + 2, x1 + (x2 - x1) * u + Math.sin(way) * h));
+        const qy = Math.min(BOARD.height - 2, Math.max(top, y1 + (y2 - y1) * u + Math.cos(way) * h));
         put('cord', (px + qx) / 2, (py + qy) / 2, Math.atan2(qy - py, qx - px), 1);
         px = qx;
         py = qy;
@@ -259,7 +260,7 @@ export const HomeToy = memo(function HomeToy({ scene, mirror, set, light, width,
       const at = bolts[i];
       if (at) put('bolt', at.x, at.y, at.turn + (pins[i].on ? 0 : Math.PI / 2), 1);
     }
-  }, [beat, bolts, hinges, skins, tilt, toy]);
+  }, [beat, bolts, hinges, left, right, skins, tilt, top, toy]);
 
   const hangs = plan.bob;
   const drawBob = useCallback((put: Put) => {
