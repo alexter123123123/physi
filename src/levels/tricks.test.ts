@@ -468,3 +468,20 @@ test('Three Left Feet: they turn the world over for each other, in turn', () => 
   // Right next to its button, the balloon is too early.
   assert.equal(events(level, level.solution.map((spot, i) => (level.tools[i].kind === 'balloon' ? { x: 240, y: 810, angle: 0 } : spot))).sim.result, 'miss');
 });
+
+test('Sorry, Taken: a magnet throws what it never gets, and holds what it gets', () => {
+  const level = named('Sorry, Taken');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  // Nothing opens the door but a bowling ball over the wall.
+  assert.ok(all.indexOf('warp') < all.indexOf('press 0') && all.lastIndexOf('warp') > all.indexOf('press 0'));
+  // Without a teleport in between, the top one comes out of the barrel and stays on the magnet.
+  const caught = new Sim(level, put(level, level.solution).slice(0, 1));
+  while (caught.result === 'running') caught.step();
+  const [low, top] = caught.loose;
+  assert.ok(top.y < level.basket.y - 50 && low.y > top.y);
+  // Above the wall it is the same: up to the edge, and no further.
+  const held = events(level, level.bait!).sim;
+  assert.deepEqual([held.result, held.pressed[0]], ['miss', 0]);
+  assert.ok(held.loose.some((q) => q.y < 620 && q.x < 124));
+});

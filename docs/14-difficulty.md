@@ -149,6 +149,11 @@ Played: won in 6 minutes and 11 tries, with the lamp, 3 stars, "Wow", "just righ
 drops the ball, and then both are stuck and everything is still, except the balloon, because it moves when they rest. The board has a piece of ceiling that slopes the wrong way, and the planks
 are ceilings, never floors.
 
+**X11. Sorry, Taken (97).** The barrel is taken, twice, and it stands in a room without a way in. A magnet gets the bowling balls out of it and then hangs there holding them, right over the barrel. The thought: *a magnet never lets go,
+so its catch must not arrive*. With a teleport in between, pull and teleport are a cannon, and it shoots both balls up two screens. There they have to get over a wall, and the obvious place for the second magnet, above the wall,
+pulls them up to the very edge and keeps them. It belongs *under* the teleport they fall into: pulled down, they fly out twice as high. They open the door, and your ball goes in where they came out. So what stood in the way opens the way,
+and the muzzle of the cannon is the door. Without the magnet under it the climb ends 80 short of what the wall asks for, with it 80 above, so there is room for easy hands: 100 of 100 with everything 8 and 5 degrees off.
+
 What building these taught:
 
 - **Nothing on the board may show where a tool goes.** A narrow neck asks for a funnel, a pile of popcorn for a hot plate. The bits do not see this. Before a level is done, look at the empty board
@@ -189,6 +194,9 @@ What building these taught:
   What closed it was a simpler board: the basketball, the hole and the barrel on one straight line, so that every other place is no use.
   Then only the still water was put right, and the hunt after that found a funnel leaning in the opening to the lake, where the lower plank should have been. A wedge on the wall above
   throws the ball away from there: 350 of 6,400 funnels got it across before, 0 of 6,900 after.
+- **Look at it in the game before you fall in love with it.** The barrel is drawn in front of what is in it. The whole opening of Sorry, Taken, a barrel that is taken, could not be seen. A second bowling ball on top says it, and comes out as a surprise.
+- **A cage that fits the ball and nothing else** is the cheapest lock. In the first draft of Sorry, Taken the ball waited on a long shelf, and a teleport on that shelf took it straight to the barrel, where lying on a full one counts.
+- **Give a pull some way to work on.** A magnet under a teleport gives speed only to what falls towards it. On a flat floor the bowling ball rolled up, bumped and crept in. Above a deep pit it gains 170 units of height, every time.
 - **Luck must not press a button.** The last button of X5 hung so close to where the ball falls that a bounce could press it, and the magnet was not needed. Now it hangs where only the magnet
   brings the ball, and without the magnet the ball plugs the barrel, which asks the question.
 - **Count wins, not signs of a win.** A quick meter that looked for "button pressed and ball big" said 0 of 17,627 while 82 places under the gap won. One look around a single lucky win found them.
@@ -278,7 +286,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 27.3 on average
+**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 27.8 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -292,6 +300,7 @@ Measured. "Meets" is what the player sees for the first time.
 | X8 | Potholes (95) | 31.4 | 2.5 | 4 |  |
 | X9 | Return to Sender (92) | 32.6 | 2 | 4 |  |
 | X10 | Three Left Feet (96) | 26.1 | 2 | 4 |  |
+| X11 | Sorry, Taken (97) | 33.1 | 2.1 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
