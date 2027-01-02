@@ -69,13 +69,13 @@ const tower: Scene = {
   name: 'Tower',
   down: true,
   build: ({ left }) => {
-    const ramps = [[left, 222, 132, 250], [232, 318, 84, 350], [left, 420, 118, 462]] as const;
+    const ramp = [left, 206, 112, 234] as const;
     return {
-      wood: ramps.map((r) => from(...r)),
+      wood: [from(...ramp), from(206, 306, 74, 338), from(left, 412, 108, 454)],
       things: [
-        ...letters((i) => ({ x: 298, y: FLOOR - HALF - (4 - i) * BLOCK })),
-        { kind: 'iron', ...on(...ramps[0], 30, IRON_RADIUS) },
-        ball(356), ball(30),
+        ...letters((i) => ({ x: 262, y: FLOOR - HALF - (4 - i) * BLOCK })),
+        { kind: 'iron', ...on(...ramp, 30, IRON_RADIUS) },
+        ball(330), ball(366), ball(30),
       ],
       pins: [{ body: 5, lets: 1.8 }],
     };
@@ -116,7 +116,7 @@ const pit: Scene = {
       wood: [{ x: l - 5, y: door - 50, width: 10, height: 100 }, { x: r + 5, y: door - 50, width: 10, height: 100 }],
       things: [
         ...letters((i) => ({ x: MID + (i - 2) * 64, y: FLOOR - HALF })),
-        ...rows.flatMap((n, k) => Array.from({ length: n }, (_, i): Thing => ball(MID + (i - (n - 1) / 2) * 30.6, door - 5 - BALL_RADIUS - k * 26.4, (i * 2 + k * 3) % 5))),
+        ...rows.flatMap((n, k) => Array.from({ length: n }, (_, i): Thing => ball(MID + (i - (n - 1) / 2) * 30.6, door - 5 - BALL_RADIUS - k * 26.4, (i * 2 + k * 3) % 5)).map((b) => ({ ...b, grip: 0.15 }))),
       ],
       boards: [1, -1].map((k) => ({
         look: 'door', x: k > 0 ? l : r, y: door, turn: 0, low: k > 0 ? 0 : -86, high: k > 0 ? 86 : 0,
@@ -128,8 +128,14 @@ const pit: Scene = {
 };
 
 /** Where the beads lie in the upper half of the glass, seen from its middle. */
-const SAND: readonly (readonly [number, number])[] = [];
-export const GLASS = { half: 96, tall: 146, neck: 21, side: 62, throat: 12 } as const;
+const SAND: readonly (readonly [number, number])[] = [
+  [-52.5, -52.9], [-41.0, -41.8], [-29.6, -30.5], [-15.1, -24.0], [0.9, -24.0], [16.9, -24.0], [30.8, -31.7], [42.2, -42.9],
+  [53.6, -54.1], [-63.5, -64.4], [-36.6, -57.2], [-25.2, -45.9], [-10.7, -39.4], [5.3, -39.1], [20.5, -43.9], [31.9, -55.1],
+  [43.4, -66.2], [64.7, -65.6], [-74.8, -75.8], [-48.0, -68.4], [-25.8, -68.9], [-14.4, -57.7], [1.3, -54.6], [16.5, -59.4],
+  [27.9, -70.6], [39.0, -82.1], [54.4, -77.8], [-59.2, -79.8], [-37.2, -80.2], [-22.1, -85.5], [-10.7, -74.3], [4.7, -70.2],
+  [0.6, -85.6], [16.1, -81.4], [50.4, -93.3], [76.0, -76.9], [-70.5, -91.2], [-48.4, -91.6],
+];
+export const GLASS = { half: 96, tall: 146, neck: 24, side: 62, throat: 12 } as const;
 
 /** It runs when you come in. Turn the phone over, and it runs back. */
 const hourglass: Scene = {
@@ -138,7 +144,6 @@ const hourglass: Scene = {
     const y = FLOOR - 104 - GLASS.tall;
     const { half, tall, neck, side, throat } = GLASS;
     const wall = (x1: number, y1: number, x2: number, y2: number) => ({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, width: Math.hypot(x2 - x1, y2 - y1) + 4, angle: Math.atan2(y2 - y1, x2 - x1) / RAD, height: 8 });
-    const sand = SAND.length ? SAND : Array.from({ length: 32 }, (_, i) => [((i % 8) - 3.5) * 18 + (Math.floor(i / 8) % 2) * 6, -92 - Math.floor(i / 8) * 15] as const);
     return {
       wood: [-1, 1].map((k) => ({ x: MID, y: y + k * (tall + 7), width: 2 * half + 44, height: 14 })),
       glass: [-1, 1].flatMap((k) => [-1, 1].flatMap((d) => [
@@ -148,7 +153,7 @@ const hourglass: Scene = {
       things: [
         ...letters((i) => ({ x: MID + (i - 2) * 62, y: FLOOR - HALF })),
         ball(18), ball(372),
-        ...sand.map(([x, dy]): Thing => ({ kind: 'bead', x: MID + x, y: y + dy, sealed: true, grip: 0.05 })),
+        ...SAND.map(([x, dy]): Thing => ({ kind: 'bead', x: MID + x, y: y + dy, sealed: true, grip: 0.05 })),
       ],
     };
   },

@@ -142,8 +142,8 @@ const WEIGHT: Record<Exclude<Kind, 'board'>, number> = { letter: 0.6, ball: 1, i
 const BOUNCE: Record<Exclude<Kind, 'board'>, number> = { letter: 0.12, ball: 0.58, iron: 0.12, bead: 0.1, tile: 0.05, crate: 0.1, deck: 0.05, balloon: 0.45 };
 const GRIP: Record<Exclude<Kind, 'board'>, number> = { letter: 0.5, ball: 0.6, iron: 0.4, bead: 0.2, tile: 0.3, crate: 0.45, deck: 0.6, balloon: 0.3 };
 const RADIUS: Partial<Record<Kind, number>> = { ball: BALL_RADIUS, iron: IRON_RADIUS, bead: BEAD, balloon: BALLOON_RADIUS };
-/** Shelves are smooth enough for the letters to slide at about 15 degrees. */
-const SHELF_GRIP = 0.17;
+/** Shelves are smooth enough for the letters to slide when the phone is tilted by 12 degrees. */
+const SHELF_GRIP = 0.1;
 const RAD = Math.PI / 180;
 
 /** How large a thing is. `r` is 0 for a block. */
@@ -193,8 +193,8 @@ export function makeToy(plan: Plan, room: Room, calm = false): Toy {
   const bodies = [...loose, ...turning, body(0, 0, 0, 0)];
   const parts = [
     // The floor, the ceiling and the walls: thick, and as long as the room, so nothing finds a way around them.
-    part(ground, BOARD.width / 2, floor + 100, wide + 400, 200, 0.1, 0.2),
-    part(ground, BOARD.width / 2, room.top - 100, wide + 400, 200, 0.1, 0.2),
+    part(ground, BOARD.width / 2, floor + 100, wide + 400, 200, 0.1, 0.12),
+    part(ground, BOARD.width / 2, room.top - 100, wide + 400, 200, 0.1, 0.12),
     part(ground, room.left - 100, floor - tall / 2, 200, tall + 400, 0.1, 0.2),
     part(ground, room.right + 100, floor - tall / 2, 200, tall + 400, 0.1, 0.2),
     ...wood.map((w) => part(ground, w.x, w.y, w.width, w.height ?? SHELF_THICKNESS, 0.1, SHELF_GRIP, (w.angle ?? 0) * RAD, 0, WOOD)),
@@ -502,7 +502,10 @@ function step(toy: Toy, events: ToyEvent[]) {
     const { A, B, a, b } = pair;
     // Fast things are stopped right at the surface, not a little inside it.
     const near = NEAR + Math.min(15, (Math.abs(b.vx - a.vx) + Math.abs(b.vy - a.vy) + (A.r ? 0 : Math.abs(a.spin) * A.far) + (B.r ? 0 : Math.abs(b.spin) * B.far)) * STEP);
-    meet(pair, near);
+    const dx = B.x - A.x;
+    const dy = B.y - A.y;
+    const all = A.far + B.far + near;
+    if (dx * dx + dy * dy > all * all) pair.n = 0; else meet(pair, near);
     if (!pair.n) { pair.on = false; pair.hit = 0; continue; }
     if (A.what === WOOD && b.front) { b.over = true; pair.n = 0; pair.on = false; pair.hit = 0; continue; }
     if (!(a.im + a.ii + b.im + b.ii)) { pair.n = 0; continue; } // neither can move
