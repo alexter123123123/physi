@@ -468,3 +468,25 @@ test('Three Left Feet: they turn the world over for each other, in turn', () => 
   // Right next to its button, the balloon is too early.
   assert.equal(events(level, level.solution.map((spot, i) => (level.tools[i].kind === 'balloon' ? { x: 240, y: 810, angle: 0 } : spot))).sim.result, 'miss');
 });
+
+test('Man Overboard: one goes under, and everybody else walks', () => {
+  const level = named('Man Overboard');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.ok(all.indexOf('press 0') < all.indexOf('press 1') && all.indexOf('press 1') < all.indexOf('size up') && all.indexOf('size up') < all.indexOf('press 2'));
+  // One bowling ball stays in the ice, the other went over the lake.
+  const [low, high] = sim.loose.map((q) => q.y).sort((a, b) => b - a);
+  assert.ok(high > 660 && high < 720 && low > 1040);
+  // Without frost the lake keeps whoever falls in.
+  const wet = new Sim({ ...level, buttons: level.buttons!.map((b) => ({ ...b, cold: undefined })) }, put(level, level.solution));
+  while (wet.result === 'running') wet.step();
+  assert.deepEqual([wet.result, wet.pressed[1]], ['miss', 0]);
+  // A magnet over the pool holds the bowling ball right above the water.
+  const held = events(level, level.bait!).sim;
+  assert.deepEqual([held.result, held.pressed[0]], ['miss', 0]);
+  assert.ok(held.loose.some((q) => q.x > 300 && q.y > 600 && q.y < 660));
+  // And a ball that stayed small rolls under the last button, past the barrel.
+  const small = new Sim(level, put(level, level.solution).filter((q) => q.kind !== 'sizer'));
+  while (small.result === 'running') small.step();
+  assert.deepEqual([small.result, small.pressed[1] > 0, small.pressed[2]], ['miss', true, 0]);
+});

@@ -149,6 +149,12 @@ Played: won in 6 minutes and 11 tries, with the lamp, 3 stars, "Wow", "just righ
 drops the ball, and then both are stuck and everything is still, except the balloon, because it moves when they rest. The board has a piece of ceiling that slopes the wrong way, and the planks
 are ceilings, never floors.
 
+**X11. Man Overboard (101).** Your ball has to cross a lake, and a ball that falls into it stays there. Two bowling balls go first, and the thought is that they do not both have to arrive: *one has to go under so that the other can walk*.
+The frost button lies on the floor of a little pool under a roof, and frost takes all the water on the board at once. So while the left bowling ball is still in the air, the right one sinks, freezes itself in, and the other comes down on ice.
+It opens the cage, and your ball goes the same way. The obvious place for the magnet, over the pool, holds the bowling ball a finger above the water for ever. It belongs *under* the pool, where it can never get its catch.
+The plank is no bridge, it is too short for the lake and belongs up under the cage, and there is no room for the funnel at the last button, which a small ball rolls under, with three stars, past the barrel.
+Three tools work in the first three seconds and again at the end: the trampoline throws the bowling ball and then your ball. 195 of 200 with everything 8 and 5 degrees off.
+
 What building these taught:
 
 - **Nothing on the board may show where a tool goes.** A narrow neck asks for a funnel, a pile of popcorn for a hot plate. The bits do not see this. Before a level is done, look at the empty board
@@ -194,6 +200,9 @@ What building these taught:
 - **Count wins, not signs of a win.** A quick meter that looked for "button pressed and ball big" said 0 of 17,627 while 82 places under the gap won. One look around a single lucky win found them.
 - **A pool is given by its bottom.** Set too high, its water is caught in the middle of its fall, with a notch under the ball. Look at the still picture, not only at the run.
 - **Watch the obvious answer, not only the right one.** With the bowling ball too small, the run used to end half a second before the lake froze. The player would never have seen the lid, and the lid is the question.
+- **One more of something can be simpler than a tool that makes one.** The first draft of Man Overboard had one bowling ball and a times two line. Its two halves are 46 apart and drift, and one trampoline beside them had to throw the one and spare the other: 55 of 100
+  at best. With two bowling balls, 82 apart, and a plank in the tray instead, it was 97.
+- **Hunt the first step dry.** Water is most of the work of a run. Whether anything gets to the first button without a tool can be asked without water and stopped after five seconds, ten times as many places in the same time. What gets there is then run in full.
 
 ## The seven chapters
 
@@ -278,7 +287,7 @@ Measured. "Meets" is what the player sees for the first time.
 | 42 | Hot Pursuit (55) | 22.1 | 2 | 3 |  |
 | 43 | The Works (84) | 23.6 | 2.9 | 4 |  |
 
-**X. The impossible ones**: 31.6 at the start, 33.1 at the peak, 27.3 on average
+**X. The impossible ones**: 31.6 at the start, 34.8 at the peak, 27.9 on average
 
 | | Name | Bits | Screens | Tools | Meets |
 | --- | --- | --- | --- | --- | --- |
@@ -292,6 +301,7 @@ Measured. "Meets" is what the player sees for the first time.
 | X8 | Potholes (95) | 31.4 | 2.5 | 4 |  |
 | X9 | Return to Sender (92) | 32.6 | 2 | 4 |  |
 | X10 | Three Left Feet (96) | 26.1 | 2 | 4 |  |
+| X11 | Man Overboard (101) | 34.8 | 2 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.
