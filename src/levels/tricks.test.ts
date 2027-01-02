@@ -496,3 +496,19 @@ test('Mind Your Step: every accident happens before the ball comes', () => {
   // Where the bowling ball comes out of the chimney, a trampoline catches nothing. It has to be a lid.
   assert.equal(events(level, level.bait!).sim.result, 'miss');
 });
+
+test('Out of Order: the lift is too weak for the bowling ball, so it comes down', () => {
+  const level = named('Out of Order');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.deepEqual(steps(all, /^(press|size|smash)/), ['press 0', 'size up', 'smash 0']);
+  const moved = (tool: string, x: number, y: number) => events(level, level.solution.map((s, i) => (level.tools[i].kind === tool ? { ...s, x, y } : s)));
+  // Right on its button, the bowling ball opens the door to an empty shaft.
+  const early = moved('iron', 260, 1030);
+  assert.equal(early.sim.result, 'miss');
+  assert.ok(early.sim.pressed[0] > 0);
+  // A magnet right beside the button keeps the bowling ball, and the balloon leaves without the ball.
+  const held = moved('magnet', 230, 930);
+  assert.equal(held.sim.result, 'miss');
+  assert.equal(held.sim.pressed[0], 0);
+});
