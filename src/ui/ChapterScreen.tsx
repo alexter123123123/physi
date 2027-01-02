@@ -1,47 +1,66 @@
 import { StatusBar } from 'expo-status-bar';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Level } from '../game/types';
-import { label, LEVELS, range, type Chapter } from '../levels';
-import { isOpen, tally, upNext, type Best } from '../levels/progress';
-import { StarCount, Stars, TopBar } from './MenuParts';
+import { label, LEVELS, type Chapter } from '../levels';
+import { isOpen, upNext, type Best } from '../levels/progress';
+import { Shelf } from './ChaptersScreen';
+import { useFeedback } from './feedback';
+import { Stars, TopBar } from './MenuParts';
 import { PICTURES } from './pictures';
 import { useSettings } from './settings';
-import { C, FONT } from './theme';
+import { C, FONT, FONT_SOFT, WALL } from './theme';
 
-const LOCK = require('../../assets/menu/lock.png');
-const EDGE = 16;
-const GAP = 12;
-const RATIO = 520 / 390; // of the level pictures
+const LOCK = require('../../assets/menu/lock-mark.png');
+const PLAY = require('../../assets/menu/play.png');
+const PAPER = require('../../assets/menu/paper.png');
+const PAPER_WIDE = require('../../assets/menu/paper-wide.png');
+const EDGE = 20;
+const GAP = 16;
+const TILE = 224 / 260; // the shape of a picture, as in scripts/level-crops.ts
+const WIDE = 190 / 390; // and of the last one of an odd number, which has a row of its own
+const ROUND = 17; // how far the shadow of a sheet reaches, on each side
 
 type Props = { chapter: Chapter; best: Best; onOpen: (level: number) => void; onBack: () => void };
 
-/** The levels of one chapter. */
+/** The levels of one chapter: its shelf, and below it a sheet of paper for each level. */
 export function ChapterScreen({ chapter, best, onOpen, onBack }: Props) {
   const { width } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
-  const columns = width >= 700 ? 5 : 3;
-  const tile = Math.floor((width - EDGE * 2 - GAP * (columns - 1)) / columns);
-  const next = LEVELS[upNext(best)];
-  const { stars, of } = tally(best, chapter);
   const { opened } = useSettings();
+  const [past, setPast] = useState(false); // the shelf is out of sight, and the bar says the name
+  const inner = Math.min(width, 820);
+  const columns = width >= 700 ? 3 : 2;
+  const room = inner - EDGE * 2;
+  const tile = Math.floor((room - GAP * (columns - 1)) / columns);
+  const next = LEVELS[upNext(best)];
+  const alone = columns === 2 && chapter.levels.length % 2 === 1 ? chapter.levels.at(-1) : undefined;
   return (
     <View style={styles.fill}>
       <StatusBar style="dark" />
-      <TopBar over={`Chapter ${label(chapter)}, ${range(chapter).replace('L', 'l')}`} title={chapter.name} onBack={onBack}><StarCount won={stars} of={of} /></TopBar>
-      <ScrollView contentContainerStyle={[styles.grid, { paddingBottom: bottom + EDGE }]}>
-        {chapter.levels.map((level) => (
-          <Tile key={level.id} level={level} width={tile} stars={best[level.id]} open={isOpen(best, LEVELS.indexOf(level), opened)} next={level === next} onOpen={onOpen} />
-        ))}
+      <TopBar title={past ? chapter.name : undefined} onBack={onBack} />
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: bottom + 24 }} scrollEventThrottle={32}
+        onScroll={({ nativeEvent: { contentOffset: { y } } }) => { if (y > 110 !== past) setPast(!past); }}
+      >
+        <Shelf chapter={chapter} best={best} width={width} top />
+        <View style={[styles.grid, { width: inner }]}>
+          {chapter.levels.map((level) => (
+            <Tile
+              key={level.id} level={level} wide={level === alone} width={level === alone ? room : tile} stars={best[level.id]}
+              open={isOpen(best, LEVELS.indexOf(level), opened)} next={level === next && best[level.id] !== level.stars.length} onOpen={onOpen}
+            />
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
 }
 
 type TileProps = {
-  level: Level; width: number;
+  level: Level; width: number; wide: boolean;
   /** Most stars won here. Left out until the first win. */
   stars?: number;
   open: boolean;
@@ -50,22 +69,28 @@ type TileProps = {
   onOpen: (level: number) => void;
 };
 
-const Tile = memo(function Tile({ level, width, stars, open, next, onOpen }: TileProps) {
+const Tile = memo(function Tile({ level, width, wide, stars, open, next, onOpen }: TileProps) {
   const { id, number, name } = level;
+  const feedback = useFeedback();
   const mark = label(level);
-  const spoken = !open ? `Level ${mark}, locked` : `Level ${mark}, ${name}. ${stars === undefined ? 'Not won yet' : `${stars} of ${level.stars.length} stars`}`;
+  const spoken = `Level ${mark}, ${name}. ${!open ? 'Locked. Win the level before it first' : stars === undefined ? (next ? 'Play this next' : 'Not won yet') : `${stars} of ${level.stars.length} stars`}`;
+  const height = Math.round(width * (wide ? WIDE : TILE));
+  const picture = PICTURES[id];
   return (
     <Pressable
-      disabled={!open} onPress={() => onOpen(number)} accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ disabled: !open, selected: next }}
-      style={({ pressed }) => [{ width }, pressed && styles.down]}
+      disabled={!open} accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ disabled: !open }}
+      onPress={() => { feedback.knock(0.25); onOpen(number); }} style={({ pressed }) => [{ width }, pressed && styles.down]}
     >
-      <View style={[styles.card, { width, height: width * RATIO }, !open && styles.shut, next && styles.next]}>
-        {open ? <Image source={PICTURES[id]} style={styles.picture} fadeDuration={0} /> : <Image source={LOCK} style={styles.lock} fadeDuration={0} />}
-        <View style={[styles.tag, next && styles.red]}><Text style={styles.number} maxFontSizeMultiplier={1.1}>{mark}</Text></View>
+      <View style={{ width, height }}>
+        <Image source={wide ? PAPER_WIDE : PAPER} style={{ position: 'absolute', left: -ROUND, top: -ROUND, width: width + 2 * ROUND, height: height + 2 * ROUND }} resizeMode="stretch" fadeDuration={0} />
+        <Image source={open ? picture?.real : picture?.drawn} style={[styles.picture, !open && styles.drawn]} fadeDuration={0} />
+        {next && <Image source={PLAY} style={styles.play} fadeDuration={0} />}
       </View>
-      <View style={styles.label}>
-        <Text style={[styles.level, !open && styles.dim]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{open ? name : 'Locked'}</Text>
-        {open && <Stars won={stars ?? 0} of={level.stars.length} size={18} />}
+      <Text style={[styles.name, !open && styles.dim]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.25}>{name}</Text>
+      <View style={styles.row}>
+        <Text style={styles.number} maxFontSizeMultiplier={1.25}>{mark}</Text>
+        {!open && <Image source={LOCK} style={styles.lock} fadeDuration={0} />}
+        {open && stars !== undefined && <Stars won={stars} of={level.stars.length} size={17} />}
       </View>
     </Pressable>
   );
@@ -73,17 +98,14 @@ const Tile = memo(function Tile({ level, width, stars, open, next, onOpen }: Til
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: C.sheet },
-  grid: { paddingHorizontal: EDGE, paddingTop: 8, flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
-  card: { borderRadius: 8, borderWidth: 2, borderColor: C.walnut[1], backgroundColor: C.sheet, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  next: { borderColor: C.red, borderWidth: 4 },
-  shut: { borderColor: 'rgba(23,50,74,0.25)', borderStyle: 'dashed' },
-  tag: { position: 'absolute', left: 0, top: 0, minWidth: 34, height: 32, paddingHorizontal: 6, borderBottomRightRadius: 9, backgroundColor: C.walnut[1], alignItems: 'center', justifyContent: 'center' },
-  red: { backgroundColor: C.red },
-  number: { fontFamily: FONT, fontSize: 20, lineHeight: 24, color: '#fff3dd' },
-  picture: { width: '100%', height: '100%' },
-  lock: { width: 40, height: 40 },
-  down: { opacity: 0.7 },
-  label: { height: 48, paddingTop: 5, alignItems: 'center' },
-  level: { fontFamily: FONT, fontSize: 14, color: C.ink },
+  grid: { alignSelf: 'center', paddingHorizontal: EDGE, paddingTop: 30, flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 22 },
+  picture: { width: '100%', height: '100%', borderRadius: 3 },
+  drawn: { tintColor: C.ink, opacity: 0.5 },
+  lock: { width: 13, height: 15.5, tintColor: WALL.soft },
+  play: { position: 'absolute', right: -4, bottom: -20, width: 52, height: 52 },
+  down: { transform: [{ scale: 0.97 }] },
+  name: { fontFamily: FONT, fontSize: 18, lineHeight: 22, marginTop: 9, color: C.ink },
   dim: { opacity: 0.55 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 20 },
+  number: { fontFamily: FONT_SOFT, fontSize: 15, lineHeight: 20, color: WALL.soft, fontVariant: ['lining-nums'] },
 });

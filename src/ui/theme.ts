@@ -30,3 +30,8 @@ export const C = {
 };
 
 export const FONT = 'ZillaSlab_700Bold';
+/** For everything that is not a name or a title. */
+export const FONT_SOFT = 'ZillaSlab_600SemiBold';
+
+/** The wall that the menu hangs on, in the lamp's light: `light` is the lamp itself, `soft` for what is not a name, `gold` for a chapter with all its stars. */
+export const WALL = { light: '#f6f2e7', soft: '#4d6070', gold: '#80590f' };

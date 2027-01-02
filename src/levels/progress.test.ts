@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { CROPS, looksOf } from '../../scripts/level-crops';
 import { CHAPTERS, LEVELS } from './index';
 import { isOpen, isWon, starsFor, tally, upNext, withHelp, withWin, type Best } from './progress';
 
@@ -46,12 +46,15 @@ test('a chapter opens when the one before it is finished', () => {
 
 test('the menu has an up-to-date picture of every level', () => {
   const file = (name: string) => `${import.meta.dirname}/../../${name}`;
-  for (const l of LEVELS) assert.ok(existsSync(file(`assets/levels/${l.id}.jpg`)), `no picture of ${l.name}`);
-  for (const l of LEVELS) assert.ok(statSync(file(`assets/levels/${l.id}.jpg`)).size > 20_000, `the picture of ${l.name} is empty`);
   const made: Record<string, string> = JSON.parse(readFileSync(file('assets/levels/made-from.json'), 'utf8'));
-  for (const [name, hash] of Object.entries(made)) {
-    const now = createHash('sha1').update(readFileSync(file(`src/levels/${name}`))).digest('hex');
-    assert.equal(now, hash, `${name} has changed: run scripts/level-pictures.mjs`);
+  for (const chapter of CHAPTERS) for (const level of chapter.levels) {
+    const { id, name } = level;
+    assert.ok(CROPS[id], `${name} (id ${id}) has no line in scripts/level-crops.ts`);
+    for (const [picture, least] of [[`${id}.jpg`, 7_000], [`${id}-line.png`, 2_000]] as const) {
+      const path = file(`assets/levels/${picture}`);
+      assert.ok(existsSync(path) && statSync(path).size > least, `${name} has no picture, or an empty one (${picture}): run scripts/level-pictures.mts`);
+    }
+    assert.equal(made[id], looksOf(chapter, level), `${name} looks different now: run scripts/level-pictures.mts ${id}`);
   }
 });
 

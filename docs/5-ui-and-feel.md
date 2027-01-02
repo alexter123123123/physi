@@ -32,13 +32,13 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
 | Page | What is on it |
 | --- | --- |
 | Home | The name in wooden blocks that fall into place, a small real machine (see below), and under the thumb: **Continue** with the next level's name, New game, Levels, Settings |
-| Chapters | One wide card for each chapter: picture, name, levels won, stars. Tap one to see its levels |
-| A chapter | Only that chapter's levels, each a small picture with its stars. The one to play next has a red frame |
+| Chapters | One wall with a shelf for each chapter: its things, its name, its stars. The whole shelf is the button, like a folder |
+| A chapter | Its shelf on top, and below it a sheet of paper for each level, two in a row. The one to play next has the red play button |
 | Settings | Sound, vibration, ghost trail, a switch that opens all levels for looking around, and one that shows the speed (decide before release if the last two stay) |
 
 - A new player sees one big "Play" and no "New game", because there is nothing to start over.
 - New game asks first, and the big red button is the safe answer.
-- A locked chapter says what opens it. Locked levels show a padlock and a number, so there is always something ahead.
+- What is locked is a pencil drawing with a padlock, so there is always something ahead. VoiceOver says what opens it.
 - The button inside a level leads back to its chapter.
 - Any win opens the next level, with any number of stars. The challenge is in the stars, never in getting through:
   Cut the Rope found that people who got stuck left ([Game design](3-game-design.md)).
@@ -47,7 +47,33 @@ How the view slides and follows is in [Chapter 2](8-chapter-2.md).
   tool at a time. The card closes with "Got it" or by touching a tool. The red mark where a run stopped waits for the third miss too.
 - A tool that turns may stick out half over the sides and the top. Balls may not, and nothing sticks out below.
 - The first landing of a bowling ball on a trampoline always gives a clear bounce, also after a short fall: it looked dead before.
-- The pictures come from the real game: run `scripts/level-pictures.mjs` after changing a level. A test complains when they are old.
+
+### Shelves and sheets
+
+Two earlier menus were lists of cards with frames, numbers and lines of small text. They looked like narrow stripes.
+
+- **No boxes.** Things stand on a board or hang on the wall, and only their shadow sets them apart.
+- **Say it once.** Stars stand for progress. No "3 of 6 won" next to them, and no number before a chapter's name. Nothing is shown as 0.
+- **Red means: play on here.** Nothing else on these pages is red, apart from red things in the pictures.
+- The player's ball lies on the shelf to go on with. When a chapter has just been won, the ball falls from its shelf to the next one, once.
+- A pressed shelf lets its things jump, a pressed sheet sinks. Both knock on wood. Nothing fades.
+- The Chapters page opens with the right shelf in sight, and keeps its place when the player comes back from a chapter.
+- The last level of an odd number gets a wide sheet of its own, so there is never a hole. An iPad shows three in a row.
+- On the page of a chapter, the bar says the name as soon as the shelf is out of sight.
+
+### The pictures
+
+None is drawn by hand, and all can be made again. The scripts say at the top how to run them.
+
+| Pictures | Made by |
+| --- | --- |
+| Levels, and the drawings of locked ones | `scripts/level-pictures.mts`, from the real game |
+| The things on the shelves, the ball, the play button, the board | `scripts/menu-stills.mts`, with the game's own art |
+| Paper, padlock, stars, light, confetti | `scripts/menu-art.mjs` |
+
+- **Which part of a level is shown is chosen by hand**, in `scripts/level-crops.ts`: one clear subject that tells it from its neighbours, and never
+  the solution. A new level needs one line there, and one run of the script.
+- A test complains when a level looks different from its picture. A new name or tip does not count.
 
 ### The home screen is a toy
 
