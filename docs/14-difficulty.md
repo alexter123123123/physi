@@ -149,6 +149,11 @@ Played: won in 6 minutes and 11 tries, with the lamp, 3 stars, "Wow", "just righ
 drops the ball, and then both are stuck and everything is still, except the balloon, because it moves when they rest. The board has a piece of ceiling that slopes the wrong way, and the planks
 are ceilings, never floors.
 
+**X11. Out of Order (99).** Ball and barrel hang side by side, and between them lies a way of two screens down and up again. The only thing that goes up is the balloon, and the balloon is always upstairs already. The thought: *it is
+too weak for the bowling ball, and that is just right*. With the bowling ball on its head it sinks to the bottom, somebody takes the bowling ball off, and the ball gets on. Going Up had the same pair and the opposite thought. The bowling ball
+looks as if it belonged on the button, where it opens the door to an empty shaft, or on the glass, where it breaks the one thing the ball could break itself: after the ride it falls through the funnel, and big it is heavy enough. The magnet right next to the
+way out keeps what it catches, so it stands outside, behind a wall, where it pulls just enough. Not played yet.
+
 What building these taught:
 
 - **Nothing on the board may show where a tool goes.** A narrow neck asks for a funnel, a pile of popcorn for a hot plate. The bits do not see this. Before a level is done, look at the empty board
@@ -184,6 +189,9 @@ What building these taught:
   an answer in the middle of its own room made 79 and 58 of them. Fussy hands are no part of a hard level.
 - **An engine that keeps moving beats one that keeps still.** A ball that hovers right on the times two line doubles too, but two of them come to rest side by side, and that is the end of it. Round and round never stops.
 - **A crowd jams like sand.** Any gap under three balls wide holds up a heap. Give it more room than it seems to need.
+- **Two round things in a tube sort themselves when the tube leans.** In a straight shaft the ball sat left or right of the balloon by luck, and at the top it fell back beside it in 12 of 20 tries. Lean the last part by 13 to 19 degrees: what is heavy lies on the lower wall, what floats on the upper
+  one, and the ball gets off on the right side in 20 of 20. Two on top of each other also sink down any straight shaft, and wedge on the edge of a hopper.
+- **A grid keeps tools out of a shaft without a grille.** In a shaft 50 wide with its middle on a 5, no square of the grid lets a bowling ball or a balloon in, and both pass through on their own.
 - **Turn a wedge into a chute.** Wherever two round things can lean on each other they will. Fill the gap beside the barrel.
 - **After every change of the board, hunt again.** Hard Water had 23,000 runs without a way around it. Then the drain moved, and the next 20,000 found 420: a plank on end beside the lake kept a corner free of water.
   What closed it was a simpler board: the basketball, the hole and the barrel on one straight line, so that every other place is no use.
@@ -292,6 +300,7 @@ Measured. "Meets" is what the player sees for the first time.
 | X8 | Potholes (95) | 31.4 | 2.5 | 4 |  |
 | X9 | Return to Sender (92) | 32.6 | 2 | 4 |  |
 | X10 | Three Left Feet (96) | 26.1 | 2 | 4 |  |
+| X11 | Out of Order (99) | 23.9 | 2 | 4 |  |
 <!-- /curve -->
 
 Where the ruler and the player do not agree: Small Beginnings measures 19, and the player had it in 4 tries, so it stands where a breather belongs.

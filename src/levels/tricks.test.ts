@@ -468,3 +468,19 @@ test('Three Left Feet: they turn the world over for each other, in turn', () => 
   // Right next to its button, the balloon is too early.
   assert.equal(events(level, level.solution.map((spot, i) => (level.tools[i].kind === 'balloon' ? { x: 240, y: 810, angle: 0 } : spot))).sim.result, 'miss');
 });
+
+test('Out of Order: the lift is too weak for the bowling ball, so it comes down', () => {
+  const level = named('Out of Order');
+  const { sim, all } = events(level);
+  assert.equal(sim.result, 'win');
+  assert.deepEqual(steps(all, /^(press|size|smash)/), ['press 0', 'size up', 'smash 0']);
+  const moved = (tool: string, x: number, y: number) => events(level, level.solution.map((s, i) => (level.tools[i].kind === tool ? { ...s, x, y } : s)));
+  // Right on its button, the bowling ball opens the door to an empty shaft.
+  const early = moved('iron', 260, 1030);
+  assert.equal(early.sim.result, 'miss');
+  assert.ok(early.sim.pressed[0] > 0);
+  // A magnet right beside the button keeps the bowling ball, and the balloon leaves without the ball.
+  const held = moved('magnet', 230, 930);
+  assert.equal(held.sim.result, 'miss');
+  assert.equal(held.sim.pressed[0], 0);
+});
