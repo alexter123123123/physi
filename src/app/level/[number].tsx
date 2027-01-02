@@ -23,7 +23,7 @@ export default function LevelRoute() {
       helped={helped.includes(level.id)}
       onHelp={help}
       onWon={won}
-      onMenu={() => router.dismissTo(`/chapters?at=${chapterOf(level).number}`)}
+      onMenu={() => router.dismissTo(`/chapter/${chapterOf(level).number}`)}
       onNext={next && (() => router.setParams({ number: String(next.number) }))}
     />
   );

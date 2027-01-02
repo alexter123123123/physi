@@ -1,3 +1,4 @@
+import { ZillaSlab_600SemiBold } from '@expo-google-fonts/zilla-slab/600SemiBold';
 import { ZillaSlab_700Bold } from '@expo-google-fonts/zilla-slab/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -12,7 +13,7 @@ import { C } from '../ui/theme';
 import { ProgressContext, useSavedProgress } from '../ui/useProgress';
 
 export default function Layout() {
-  const [ready, error] = useFonts({ ZillaSlab_700Bold });
+  const [ready, error] = useFonts({ ZillaSlab_600SemiBold, ZillaSlab_700Bold });
   const saved = useSavedProgress();
   if (!(ready || error) || !saved) return <View style={styles.root} />;
   return (

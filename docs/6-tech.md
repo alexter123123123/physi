@@ -47,7 +47,8 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 - **The tip has its star, lamp and slip as plain views above the board**, because the star has to fly over both. They only move, turn and fade. Reanimated drops even a fade when Reduce Motion is on,
   so `ease` in `Tip.tsx` asks it not to, and everything that moves asks for Reduce Motion itself.
 - **Star and phase changes must not redraw the screen** through React. They are shared values.
-- **Menus use plain images.** Each `Canvas` costs memory, so a page has one at most.
+- **Menus use plain images.** Each `Canvas` costs memory, so a page has one at most. The pages with levels have none, and their shadows are in the
+  pictures. Once the home page has come to rest it unpacks the pictures of the shelves (`ShelvesAhead`), so they do not pop up.
 - **Phones round a little differently**, and marbles make small differences grow. Each marble level has a test that nudges them.
 - **Marble positions are settled beforehand** and saved in the level, so they lie still when it opens.
 - **Gesture callbacks get copies of plain variables.** Anything they change must live in a ref.
@@ -67,7 +68,7 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 | `src/levels` | One file per chapter |
 | `src/app` | The screens, by Expo Router: home, settings, chapters, one chapter, one level |
 | `src/ui` | What the screens show: art, sound, touch. `gadgets.tsx` draws the objects of chapters 3, 5 and 6, `Flood.tsx` the water and ice, `crowds.tsx` everything there is many of |
-| `scripts` | Level checker, sound maker, pictures for the menu |
+| `scripts` | Level checker, sound maker, pictures for the menu. `browser.mjs` serves the web version to those that take pictures |
 
 [db]: https://expo.dev/blog/doodle-brawl-drawn-in-code
 [em]: https://expo.dev/blog/build-2d-game-style-physics-with-matter-js-and-react-native-skia

@@ -8,16 +8,15 @@ const STAR = require('../../assets/menu/star.png');
 const EMPTY = require('../../assets/menu/star-empty.png');
 
 /** The bar on top of every menu page: back on the left, the name, and something small on the right. */
-export function TopBar({ title, over, onBack, children }: { title: string; over?: string; onBack: () => void; children?: ReactNode }) {
+export function TopBar({ title, large, onBack, children }: { title?: string; large?: boolean; onBack: () => void; children?: ReactNode }) {
   const { top } = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingTop: top }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={({ pressed }) => [styles.back, pressed && styles.down]}>
         <View style={styles.arrow} />
       </Pressable>
-      <View style={styles.fit} accessible accessibilityRole="header">
-        {over && <Text style={styles.over} maxFontSizeMultiplier={1.2}>{over}</Text>}
-        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{title}</Text>
+      <View style={styles.fit}>
+        {title && <Text accessibilityRole="header" style={[styles.title, large && styles.large]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{title}</Text>}
       </View>
       {children}
     </View>
@@ -45,21 +44,13 @@ export const Stars = ({ won, of, size }: { won: number; of: number; size: number
   </View>
 );
 
-/** "14 of 24" and a star. */
-export const StarCount = ({ won, of }: { won: number; of: number }) => (
-  <View style={styles.tally} accessible accessibilityLabel={`${won} of ${of} stars`}>
-    <Text style={styles.count} maxFontSizeMultiplier={1.2}>{won} of {of}</Text>
-    <Stars won={1} of={1} size={20} />
-  </View>
-);
-
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingRight: 16, paddingBottom: 6, gap: 2 },
   back: { width: 48, height: 52, alignItems: 'center', justifyContent: 'center' },
   arrow: { width: 13, height: 13, marginLeft: 6, borderLeftWidth: 3.5, borderBottomWidth: 3.5, borderColor: C.ink, transform: [{ rotate: '45deg' }] },
   fit: { flex: 1, marginRight: 10 },
-  over: { fontFamily: FONT, fontSize: 15, color: C.red },
   title: { fontFamily: FONT, fontSize: 23, color: C.ink },
+  large: { fontSize: 30, letterSpacing: -0.3 },
   button: { minHeight: 54, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6 },
   main: { minHeight: 74, borderWidth: 3, borderColor: C.brass[1], backgroundColor: C.red },
   wood: { borderColor: 'rgba(246,220,147,0.35)', backgroundColor: 'rgba(30,17,8,0.45)' },
@@ -71,6 +62,4 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.97 }], opacity: 0.85 },
   down: { opacity: 0.6 },
   stars: { flexDirection: 'row', gap: 2 },
-  tally: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  count: { fontFamily: FONT, fontSize: 17, color: C.ink },
 });
