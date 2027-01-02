@@ -278,28 +278,33 @@ export function Copier({ width }: { width: number }) {
   );
 }
 
-/** A funnel around its own middle, with its wide end up: a small ball at the narrow end, a big one at the wide end. */
+const { width: W, height: H, post: P } = SIZER;
+
+/** What holds the funnel: two turned iron posts with brass caps. They are the solid part. */
+function Posts() {
+  return [-1, 1].map((k) => (
+    <Group key={k} transform={[{ translateX: k * (W / 2 - P / 2) }]}>
+      <BarShade x={-P / 2} y={-H / 2} w={P} h={H} />
+      <RoundedRect x={-P / 2} y={-H / 2} width={P} height={H} r={3}><LinearGradient start={vec(-P / 2, 0)} end={vec(P / 2, 0)} colors={C.forged} /></RoundedRect>
+      {[-1, 1].map((e) => <RoundedRect key={e} x={-P / 2 - 0.6} y={e * (H / 2 - 2.6) - 2.6} width={P + 1.2} height={5.2} r={2}><LinearGradient start={vec(-P / 2, 0)} end={vec(P / 2, 0)} colors={C.brass} /></RoundedRect>)}
+    </Group>
+  ));
+}
+
+/** A funnel around its own middle, with its wide end up: a copper horn, green with age on the inside. */
 export function Sizer() {
-  const { width: w, height: h, post } = SIZER;
-  const x = w / 2 - post;
-  const cone = `M-15 ${h / 2 - 3}L${-x + 3} ${-h / 2 + 3}H${x - 3}L15 ${h / 2 - 3}Z`;
+  const body = 'M-14.5 17C-14 6 -18 -7 -42 -16.5A42 6.4 0 0 0 42 -16.5C18 -7 14 6 14.5 17A14.5 3 0 0 1 -14.5 17Z';
   return (
     <Group>
-      <Path path={cone}><LinearGradient start={vec(0, h / 2)} end={vec(0, -h / 2)} colors={['rgba(47,138,104,0.5)', 'rgba(47,138,104,0.14)']} /></Path>
-      <Path path={`M-15 ${h / 2 - 3}L${-x + 3} ${-h / 2 + 3}M15 ${h / 2 - 3}L${x - 3} ${-h / 2 + 3}`} style="stroke" strokeWidth={3.4} strokeCap="round" color={C.funnel[1]} />
-      <Path path={`M-15 ${h / 2 - 3}H15M${-x + 3} ${-h / 2 + 3}H${x - 3}`} style="stroke" strokeWidth={2.4} strokeCap="round" color={C.funnel[1]}><DashPathEffect intervals={[6, 6]} /></Path>
-      {[-1, 1].map((k) => (
-        <Group key={k} transform={[{ translateX: k * (x + post / 2) }]}>
-          <BarShade x={-post / 2} y={-h / 2} w={post} h={h} />
-          <RoundedRect x={-post / 2} y={-h / 2} width={post} height={h} r={2.5}><LinearGradient start={vec(-post / 2, 0)} end={vec(post / 2, 0)} colors={C.funnel} /></RoundedRect>
-        </Group>
-      ))}
-      {[[10, 3.8], [-6, 8.4]].map(([y, r]) => (
-        <Group key={y}>
-          <Circle cx={0} cy={y} r={r}><LinearGradient start={vec(0, y - r)} end={vec(0, y + r)} colors={C.basketball} /></Circle>
-          <Circle cx={0} cy={y} r={r} style="stroke" strokeWidth={1.6} color="#5a2608" />
-        </Group>
-      ))}
+      <Path path={body} transform={[{ translateX: 3 }, { translateY: 5 }]} color="rgba(43,36,19,0.25)" />
+      <Path path="M-43 9C-32 9 -26 7 -16 8M43 9C32 9 26 7 16 8" style="stroke" strokeWidth={3.4} strokeCap="round" color="#39434a" />
+      <Path path={body}><LinearGradient start={vec(-36, 0)} end={vec(36, 0)} colors={['#6a2f16', '#d98a56', '#ffe3c4', '#d07e49', '#8f4522', '#64290f', '#b0623a']} positions={[0, 0.2, 0.33, 0.47, 0.68, 0.86, 1]} /></Path>
+      <Path path={body}><LinearGradient start={vec(0, -14)} end={vec(0, 18)} colors={['rgba(50,16,4,0.42)', 'rgba(50,16,4,0)', 'rgba(50,16,4,0.28)']} positions={[0, 0.45, 1]} /></Path>
+      <Oval rect={rect(-42, -23, 84, 13)}><LinearGradient start={vec(0, -23)} end={vec(0, -10)} colors={['#11463b', '#2f8a72', '#7fd0b2']} /></Oval>
+      <Oval rect={rect(-15, -19, 30, 6)}><RadialGradient c={vec(0, -16.5)} r={15} colors={['#04110f', '#0b2c26', 'rgba(17,70,59,0)']} /></Oval>
+      <Oval rect={rect(-42, -23, 84, 13)} style="stroke" strokeWidth={2.8}><LinearGradient start={vec(-42, 0)} end={vec(42, 0)} colors={['#8f4522', '#ffd9b3', '#cf7f4c', '#f4c49c', '#8f4522']} /></Oval>
+      <RoundedRect x={-16.5} y={13} width={33} height={7} r={3}><LinearGradient start={vec(-16, 0)} end={vec(16, 0)} colors={['#8a6420', '#fbe9b4', '#cf9f3f', '#8a6420']} /></RoundedRect>
+      <Posts />
     </Group>
   );
 }
