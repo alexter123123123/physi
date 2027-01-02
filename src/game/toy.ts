@@ -143,7 +143,7 @@ export type Toy = {
 
 const WEIGHT: Record<Exclude<Kind, 'board'>, number> = { letter: 0.6, ball: 1, iron: 2, bead: 1.4, tile: 0.5, crate: 0.5, deck: 0.5, balloon: 0.45 };
 const BOUNCE: Record<Exclude<Kind, 'board'>, number> = { letter: 0.12, ball: 0.58, iron: 0.12, bead: 0.1, tile: 0.05, crate: 0.1, deck: 0.05, balloon: 0.45 };
-const GRIP: Record<Exclude<Kind, 'board'>, number> = { letter: 0.5, ball: 0.6, iron: 0.4, bead: 0.2, tile: 0.3, crate: 0.45, deck: 0.6, balloon: 0.3 };
+const GRIP: Record<Exclude<Kind, 'board'>, number> = { letter: 0.35, ball: 0.6, iron: 0.4, bead: 0.2, tile: 0.3, crate: 0.45, deck: 0.12, balloon: 0.3 };
 const RADIUS: Partial<Record<Kind, number>> = { ball: BALL_RADIUS, iron: IRON_RADIUS, bead: BEAD, balloon: BALLOON_RADIUS };
 /** Shelves are smooth enough for the letters to slide when the phone is tilted by 8 degrees. */
 const SHELF_GRIP = 0.05;
@@ -198,8 +198,8 @@ export function makeToy(plan: Plan, room: Room, calm = false): Toy {
     // The floor, the ceiling and the walls: thick, and as long as the room, so nothing finds a way around them.
     part(ground, BOARD.width / 2, floor + 100, wide + 400, 200, 0.1, 0.07),
     part(ground, BOARD.width / 2, room.top - 100, wide + 400, 200, 0.1, 0.07),
-    part(ground, room.left - 100, floor - tall / 2, 200, tall + 400, 0.1, 0.2),
-    part(ground, room.right + 100, floor - tall / 2, 200, tall + 400, 0.1, 0.2),
+    part(ground, room.left - 100, floor - tall / 2, 200, tall + 400, 0.1, 0.02),
+    part(ground, room.right + 100, floor - tall / 2, 200, tall + 400, 0.1, 0.02),
     ...wood.map((w) => part(ground, w.x, w.y, w.width, w.height ?? SHELF_THICKNESS, 0.1, SHELF_GRIP, (w.angle ?? 0) * RAD, 0, WOOD)),
     ...glass.map((w) => part(ground, w.x, w.y, w.width, w.height ?? 8, 0.1, 0.05, (w.angle ?? 0) * RAD)),
     ...(basket ? [

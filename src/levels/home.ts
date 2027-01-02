@@ -1,5 +1,5 @@
 import { BALL_RADIUS, BARREL, CRATE, IRON_RADIUS, SEESAW, SHELF_THICKNESS } from '../game/shapes';
-import { BEAD, BLOCK, DECK, type Plan, type Room, type Thing, TILE } from '../game/toy';
+import { BLOCK, DECK, type Plan, type Room, type Thing, TILE } from '../game/toy';
 import { BOARD } from '../game/types';
 
 /**
@@ -54,7 +54,8 @@ const topShelf: Scene = {
       wood: [{ x: (left + 304) / 2, y, width: 304 - left }],
       basket: { x: 46, y: FLOOR - BARREL.bottom },
       things: [
-        ...letters((i) => ({ x: 32 + i * 60, y: y - T - HALF })),
+        // Polished, or they get stuck between the shelf and the wall when the phone is tilted far.
+        ...letters((i) => ({ x: 32 + i * 60, y: y - T - HALF })).map((t) => ({ ...t, grip: 0.1 })),
         { kind: 'ball', ...seat }, ball(372, FLOOR - 2 * CRATE - BALL_RADIUS), ball(338),
         { kind: 'iron', x: 122, y: 225 },
         crate(372, 0), crate(372, 1),
@@ -112,21 +113,21 @@ const dominoes: Scene = {
 const pit: Scene = {
   name: 'Ball pit',
   build: ({ top }) => {
-    const [w, door] = [252, top + 118 + (FLOOR - top - 445) * 0.1];
+    const [w, door] = [190, top + 118 + (FLOOR - top - 445) * 0.1];
     const [l, r] = [MID - w / 2, MID + w / 2];
-    const rows = [8, 7, 8];
+    const rows = [6, 5, 6]; // with more of them the heap is packed so tight that it does not roll at 10 degrees
     return {
       bob: 358,
       wood: [l - 5, r + 5].map((x) => ({ x, y: (top + door) / 2, width: 10, height: door - top })),
       things: [
-        ...letters((i) => ({ x: MID + (i - 2) * 64, y: FLOOR - HALF })),
+        ...letters((i) => ({ x: MID + (i - 2) * 64, y: FLOOR - HALF })).map((t) => ({ ...t, grip: 0.2 })),
         ...rows.flatMap((n, k) => Array.from({ length: n }, (_, i): Thing => ball(MID + (i - (n - 1) / 2) * 30.6, door - 5 - BALL_RADIUS - k * 26.4, (i * 2 + k * 3) % 5)).map((b) => ({ ...b, grip: 0.15 }))),
       ],
       boards: [1, -1].map((k) => ({
         look: 'door', x: k > 0 ? l : r, y: door, turn: 0, low: k > 0 ? 0 : -86, high: k > 0 ? 86 : 0,
         parts: [{ x: k * (w / 4 - 1), y: 0, w: w / 2 - 2, h: 10, weight: 1400, grip: 0.1 }],
       })),
-      pins: [{ body: 28, lets: 1.8, bolt: { x: MID, y: door + 8, turn: 90 } }, { body: 29, lets: 1.8 }],
+      pins: [{ body: 22, lets: 1.8, bolt: { x: MID, y: door + 8, turn: 90 } }, { body: 23, lets: 1.8 }],
     };
   },
 };
@@ -218,7 +219,7 @@ const bridge: Scene = {
         ...letters((i) => ({ x: mid + (i - 2) * 57, y: deck - HALF })),
         { kind: 'deck', x: mid, y: deck + DECK / 2, width: 288 },
         ...[-1, 1].flatMap((k) => Array.from({ length: legs }, (_, i) => ({ ...crate(mid + k * 112, i), grip: 0.3 }))),
-        { kind: 'iron', x: 26, y: 156 }, ball(mid), ball(mid + 40),
+        { kind: 'iron', x: 26, y: 148 }, ball(mid - 114, deck - BLOCK - BALL_RADIUS), ball(mid + 114, deck - BLOCK - BALL_RADIUS),
       ],
       pins: [{ body: 6 + 2 * legs, lets: 1.8, nail: true }],
     };

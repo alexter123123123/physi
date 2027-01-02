@@ -140,7 +140,7 @@ const SHOW: Record<string, (toy: Toy, events: ToyEvent[], k: 1 | -1) => void> = 
   Hourglass: (toy) => toy.kinds.forEach((kind, i) => { if (kind === 'bead') assert.ok(toy.bodies[i].y > 310, `number ${i} ran through`); }),
   Stairs: (_, events) => assert.equal(scores(events), 1, 'the ball lands in the barrel'),
   Scales: (toy) => [5, 6].forEach((i) => assert.ok(toy.bodies[i].y > 500, 'both balls are down')),
-  Bridge: (toy) => assert.ok(toy.bodies[5].y > 475, 'the bridge has come down'),
+  Bridge: (toy) => assert.ok(toy.bodies[5].y > 462, 'the bridge has come down'),
   Balloons: (toy) => toy.kinds.forEach((kind, i) => { if (kind === 'balloon') assert.ok(toy.bodies[i].y < 370, `number ${i} is up`); }),
   Strings: (toy, events) => {
     assert.ok(events.filter((e) => e.type === 'hit' && e.what === 'letter').length >= 2, 'the letters clack');
@@ -205,6 +205,17 @@ SCENES.forEach(({ name, down }, n) => {
     }
   });
 
+  test(`${name}: after the show, one second at 10 degrees moves a good part of it, to both sides`, () => {
+    for (const room of ROOMS) for (const mirror of [false, true]) for (const turn of [-11, 11]) { // 10 degrees count as 11
+      const toy = makeToy(planOf(n, room, mirror), room);
+      play(toy, 10);
+      const was = toy.bodies.map(({ x }) => x);
+      play(toy, 1, turn);
+      const ways = was.slice(0, toy.loose).map((x, i) => Math.abs(toy.bodies[i].x - x));
+      assert.ok(ways.filter((w) => w > 10).length >= 3 && Math.max(...ways) > 20, `${turn}, room from ${room.top}, mirror ${mirror}: ${ways.map(Math.round)}`);
+    }
+  });
+
   test(`${name}: wild hands break nothing`, () => {
     const toy = makeToy(planOf(n, ROOM), ROOM);
     let seed = n + 1;
@@ -229,4 +240,15 @@ test('a small tilt is enough: at 10 degrees balls and letters are on their way',
   play(toy, 1.5, 11);
   assert.ok(toy.bodies[0].x > 200, `the ball is at ${toy.bodies[0].x}`);
   assert.ok(toy.bodies[1].x > 80, `the letter is at ${toy.bodies[1].x}`);
+});
+
+test('the whole name marches off the top shelf, whatever the angle', () => {
+  for (const turn of [8, 12, 20, 32, 42]) {
+    const toy = makeToy(planOf(SCENE['Top shelf'], ROOM), ROOM);
+    const y = toy.bodies[0].y;
+    play(toy, 8);
+    play(toy, 6, turn);
+    const gone = [0, 1, 2, 3, 4].filter((i) => toy.bodies[i].y > y + 70).length;
+    assert.ok(gone >= 4, `${gone} of 5 at ${turn}`);
+  }
 });

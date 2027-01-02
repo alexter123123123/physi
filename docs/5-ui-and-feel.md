@@ -58,11 +58,11 @@ It is a workshop wall with a small machine on it, and the machine is another one
 | Top Shelf | A bowling ball drops on a seesaw and throws a basketball into the barrel | The letters march off the shelf, one after the other |
 | Tower | A bowling ball rolls down and knocks at the foot of the name. It holds, just | The tower falls over |
 | Domino Street | Two rows of dominoes, one starts the other, and a ball in the barrel | Everything slides to one end |
-| Ball Pit | A crate opens and pours 23 balls over the name | The heap rolls from wall to wall |
+| Ball Pit | A crate opens and pours 17 balls over the name | The heap rolls from wall to wall |
 | Hourglass | The sand runs when you come in | Turn the phone over, and it runs back |
 | Stairs | A ball hops down the letters into the barrel | All five letters leave their steps |
 | Scales | Two balls come down, and the name tips right, then left | The name slides off the end |
-| Bridge | A bowling ball takes one leg of the bridge away | What is left of it slides along the floor |
+| Bridge | A bowling ball takes one leg of the bridge away | Balls and crates run to the other end, and a steep tilt takes the name off it |
 | Balloons | Five balloons go up on their strings | They all lean the other way |
 | Strings | The first letter swings and knocks the last one out | Everything hangs the way the phone is turned |
 

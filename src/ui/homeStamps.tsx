@@ -62,7 +62,7 @@ const see = (k: 1 | -1): Cell => {
 };
 
 export const BEAM = { width: 316, height: 12 } as const;
-export const DOOR = 124;
+export const DOOR = 93;
 
 /** The letters of the title font, 52 high around their own middle. */
 const GLYPHS: Record<(typeof LETTERS)[number], string> = {
