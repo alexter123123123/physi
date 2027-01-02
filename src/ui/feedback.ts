@@ -64,6 +64,8 @@ function useMakeFeedback() {
       place: () => { play(wood, 0.5); buzz(() => Haptics.impactAsync(Impact.Medium)); },
       reject: () => buzz(() => Haptics.notificationAsync(Note.Warning)),
       bounce: (strength: number) => { play(bounce, strength); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
+      /** A bounce in a heap of balls. */
+      tumble: (strength: number) => { play(bounce, strength); buzz(() => Haptics.impactAsync(Impact.Light)); },
       knock: (strength: number) => { play(wood, strength); buzz(() => Haptics.impactAsync(Impact.Light)); },
       clank: (strength: number) => { play(clank, strength); buzz(() => Haptics.impactAsync(Impact.Heavy)); },
       /** Dominoes and marbles come in dozens, so they are heard but not felt. */

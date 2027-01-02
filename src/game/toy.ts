@@ -67,7 +67,7 @@ export type Board = Point & {
 /** From a thing to another one, or to a place on the wall. `at` and `to` are seen from the middle of each. */
 export type Rope = { from: number; at: Point; body?: number; to: Point; long: number };
 /** Holds a thing until `lets` seconds are over, or until something knocks it off. A `nail` can be used again. */
-export type Pin = { body: number; lets: number; nail?: boolean };
+export type Pin = { body: number; lets: number; nail?: boolean; /** Where the bolt is that holds it, and which way it points, in degrees. Only for the eye. */ bolt?: Point & { turn: number } };
 /** One scene, ready to be built. The five letters come first in `things`. Boards are numbered after all things. */
 export type Plan = {
   wood: Plank[];
@@ -78,6 +78,8 @@ export type Plan = {
   boards?: Board[];
   ropes?: Rope[];
   pins?: Pin[];
+  /** Where the plumb bob hangs. */
+  bob: number;
   /** Below this speed things count as still. Lower where things swing. */
   calm?: number;
 };

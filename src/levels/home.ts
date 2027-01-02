@@ -50,6 +50,7 @@ const topShelf: Scene = {
     const a = SEESAW.rest * RAD;
     const seat = { x: see.x + (SEESAW.arm - 19) * Math.cos(a) + 20 * Math.sin(a), y: see.y + (SEESAW.arm - 19) * Math.sin(a) - 20 * Math.cos(a) };
     return {
+      bob: 347,
       wood: [{ x: (left + 304) / 2, y, width: 304 - left }],
       basket: { x: 36, y: FLOOR - BARREL.bottom },
       things: [
@@ -71,13 +72,14 @@ const tower: Scene = {
   build: ({ left }) => {
     const ramp = [left, 206, 112, 234] as const;
     return {
+      bob: 334,
       wood: [from(...ramp), from(206, 306, 74, 338), from(left, 412, 108, 454)],
       things: [
         ...letters((i) => ({ x: 262, y: FLOOR - HALF - (4 - i) * BLOCK })),
         { kind: 'iron', ...on(...ramp, 30, IRON_RADIUS) },
         ball(330), ball(366), ball(30),
       ],
-      pins: [{ body: 5, lets: 1.8 }],
+      pins: [{ body: 5, lets: 1.8, bolt: { ...on(...ramp, 57, 5), turn: 14 } }],
     };
   },
 };
@@ -90,6 +92,7 @@ const dominoes: Scene = {
     const ledge = [left, 196, 40, 230] as const;
     const wedge = [right, b - 66, right - 46, b - 20] as const;
     return {
+      bob: 214,
       wood: [from(...ledge), from(left, a, 317, a), from(87, b, right, b), from(wedge[2], wedge[3], wedge[0], wedge[1])],
       basket: { x: 60, y: FLOOR - BARREL.bottom },
       things: [
@@ -100,7 +103,7 @@ const dominoes: Scene = {
         ...Array.from({ length: 11 }, (_, i): Thing => ({ kind: 'tile', x: 68 + i * 20.5, y: a - TILE.height / 2, tint: i })),
         ...Array.from({ length: 10 }, (_, i): Thing => ({ kind: 'tile', x: 318 - i * 20.5, y: b - TILE.height / 2, tint: 11 + i })),
       ],
-      pins: [{ body: 5, lets: 1.8 }],
+      pins: [{ body: 5, lets: 1.8, bolt: { ...on(...ledge, 42, 5), turn: 40 } }],
     };
   },
 };
@@ -113,7 +116,8 @@ const pit: Scene = {
     const [l, r] = [MID - w / 2, MID + w / 2];
     const rows = [8, 7, 8];
     return {
-      wood: [{ x: l - 5, y: door - 50, width: 10, height: 100 }, { x: r + 5, y: door - 50, width: 10, height: 100 }],
+      bob: 358,
+      wood: [l - 5, r + 5].map((x) => ({ x, y: (top + door) / 2, width: 10, height: door - top })),
       things: [
         ...letters((i) => ({ x: MID + (i - 2) * 64, y: FLOOR - HALF })),
         ...rows.flatMap((n, k) => Array.from({ length: n }, (_, i): Thing => ball(MID + (i - (n - 1) / 2) * 30.6, door - 5 - BALL_RADIUS - k * 26.4, (i * 2 + k * 3) % 5)).map((b) => ({ ...b, grip: 0.15 }))),
@@ -122,7 +126,7 @@ const pit: Scene = {
         look: 'door', x: k > 0 ? l : r, y: door, turn: 0, low: k > 0 ? 0 : -86, high: k > 0 ? 86 : 0,
         parts: [{ x: k * (w / 4 - 1), y: 0, w: w / 2 - 2, h: 10, weight: 1400, grip: 0.1 }],
       })),
-      pins: [{ body: 28, lets: 1.8 }, { body: 29, lets: 1.8 }],
+      pins: [{ body: 28, lets: 1.8, bolt: { x: MID, y: door + 8, turn: 90 } }, { body: 29, lets: 1.8 }],
     };
   },
 };
@@ -145,6 +149,7 @@ const hourglass: Scene = {
     const { half, tall, neck, side, throat } = GLASS;
     const wall = (x1: number, y1: number, x2: number, y2: number) => ({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, width: Math.hypot(x2 - x1, y2 - y1) + 4, angle: Math.atan2(y2 - y1, x2 - x1) / RAD, height: 8 });
     return {
+      bob: 352,
       wood: [-1, 1].map((k) => ({ x: MID, y: y + k * (tall + 7), width: 2 * half + 44, height: 14 })),
       glass: [-1, 1].flatMap((k) => [-1, 1].flatMap((d) => [
         wall(MID + k * (half + 4), y + d * tall, MID + k * (half + 4), y + d * (tall - side)),
@@ -166,13 +171,14 @@ const stairs: Scene = {
     const [x0, dx, y0, dy] = [31, 61, 240, 60];
     const chute = [left, 138, 30, 156] as const;
     return {
+      bob: 292,
       wood: [from(...chute), ...Array.from({ length: 5 }, (_, i) => ({ x: x0 + i * dx, y: y0 + i * dy + T, width: 58 }))],
       basket: { x: 352, y: FLOOR - BARREL.bottom },
       things: [
         ...letters((i) => ({ x: x0 + i * dx, y: y0 + i * dy - HALF })),
         { kind: 'ball', ...on(...chute, 17, BALL_RADIUS) }, ball(40), ball(76), ball(112),
       ],
-      pins: [{ body: 5, lets: 1.6 }],
+      pins: [{ body: 5, lets: 1.6, bolt: { ...on(...chute, 32, 5), turn: 30 } }],
     };
   },
 };
@@ -187,6 +193,7 @@ const scales: Scene = {
     const a = lean * RAD;
     const up = (x: number, h: number) => ({ x: MID + x * Math.cos(a) + h * Math.sin(a), y: y + x * Math.sin(a) - h * Math.cos(a) });
     return {
+      bob: 195,
       wood: [],
       things: [
         ...letters((i) => ({ ...up((i - 2) * 56.4, 6 + HALF), turn: lean })),
@@ -205,6 +212,7 @@ const bridge: Scene = {
     const [mid, legs] = [240, 4];
     const deck = FLOOR - legs * CRATE - DECK;
     return {
+      bob: 226,
       wood: [from(left, FLOOR - 62, 58, FLOOR - 2)],
       things: [
         ...letters((i) => ({ x: mid + (i - 2) * 57, y: deck - HALF })),
@@ -223,6 +231,7 @@ const balloons: Scene = {
   build: ({ top }) => {
     const more = Math.min(70, FLOOR - top - 445);
     return {
+      bob: 350,
       wood: [],
       things: [
         ...letters((i) => ({ x: MID + (i - 2) * 66, y: FLOOR - HALF })),
@@ -244,6 +253,7 @@ const strings: Scene = {
     const gap = 57.5;
     const out = Math.asin(50 / (long + HALF));
     return {
+      bob: 360,
       wood: [],
       things: [
         ...letters((i) => {
@@ -253,7 +263,7 @@ const strings: Scene = {
         ball(60), ball(96), ball(330), { kind: 'iron', x: 290, y: FLOOR - IRON_RADIUS },
       ],
       ropes: [0, 1, 2, 3, 4].map((i) => ({ from: i, at: { x: 0, y: -HALF }, to: { x: MID + (i - 2) * gap, y: top }, long })),
-      pins: [{ body: 0, lets: 1.7 }],
+      pins: [{ body: 0, lets: 1.7, bolt: { x: MID - 2 * gap - Math.sin(out) * (long + HALF) - 31, y: top + Math.cos(out) * (long + HALF), turn: 90 } }],
       calm: 5,
     };
   },
@@ -278,7 +288,8 @@ export function mirrored(plan: Plan, down = false): Plan {
       ...r, from: order(r.from), body: r.body === undefined ? undefined : order(r.body),
       at: { x: -r.at.x, y: r.at.y }, to: { x: r.body === undefined ? flip(r.to.x) : -r.to.x, y: r.to.y },
     })),
-    pins: plan.pins?.map((p) => ({ ...p, body: order(p.body) })),
+    pins: plan.pins?.map((p) => ({ ...p, body: order(p.body), bolt: p.bolt && { x: flip(p.bolt.x), y: p.bolt.y, turn: -p.bolt.turn } })),
+    bob: flip(plan.bob),
   };
 }
 

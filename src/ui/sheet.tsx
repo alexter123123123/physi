@@ -4,14 +4,11 @@ import { createContext, use, useMemo, type ReactElement, type ReactNode } from '
 import { Dimensions, PixelRatio } from 'react-native';
 
 import { BALL_RADIUS, BALLOON_RADIUS, CORN, CRATE, DOMINO, IRON_RADIUS, MARBLE_RADIUS } from '../game/shapes';
-import { BLOCK, LETTERS } from '../game/toy';
 import { BOARD } from '../game/types';
-import { BALL_SEAM, BarShade, FINGERS, FLAKE, path, RoundShade, swirls } from './art';
+import { BALL_SEAM, BarShade, FINGERS, FLAKE, RoundShade, swirls } from './art';
+import { HOME_CELLS, type Cell } from './homeStamps';
 import { BIG, type Sheet, type Spot } from './sprites';
 import { C } from './theme';
-
-/** One kind of thing around its own middle, `w` by `h` board units with some air around it. */
-type Cell = { w: number; h: number; art: ReactElement };
 
 const blob = (r: number, color: string, soft = 0.8): Cell => ({
   w: r * 2 + 4, h: r * 2 + 4,
@@ -23,6 +20,7 @@ const M = MARBLE_RADIUS;
 /** The lumps of a piece of popcorn: x, y and radius of each. */
 const PUFFS = [[-5.6, -3.4, 5.9], [4.6, -5, 6.1], [6.2, 3.6, 5.6], [-1.2, 5.9, 5.9], [-6.8, 3, 4.9]] as const;
 
+/** Each is one kind of thing around its own middle, `w` by `h` board units with some air around it. */
 const CELLS: Record<string, Cell> = {
   domino: {
     w: DOMINO.width * BIG + 6, h: DOMINO.height * BIG + 6,
@@ -122,18 +120,19 @@ const CELLS: Record<string, Cell> = {
   air1: dash(13, 2, 'rgba(47,111,150,0.5)'),
   air2: dash(13, 2, 'rgba(47,111,150,0.3)'),
   air3: dash(13, 2, 'rgba(47,111,150,0.16)'),
-  ...Object.fromEntries(LETTERS.map((_, i): [string, Cell] => [`letter${i}`, { w: BLOCK + 22, h: BLOCK + 22, art: <Block letter={i} /> }])),
+  ...HOME_CELLS,
 };
 
-const WIDE = 1000; // pixels
+const WIDE = 1440; // pixels. The widest thing is a beam of 320 units
 
 const { spots: SPOTS, density: DENSITY, size: SIZE, art: ART } = (() => {
   const { width, height } = Dimensions.get('window');
-  const density = Math.min(PixelRatio.get(), 3) * Math.min(1.7, Math.max(1, Math.min(width, height) / BOARD.width));
+  const density = Math.min(PixelRatio.get(), 3) * Math.min(2.1, Math.max(1, Math.min(width, height) / BOARD.width));
   const spots: Record<string, Spot> = {};
   const all: ReactElement[] = [];
   let [x, y, row] = [0, 0, 0];
-  for (const [name, cell] of Object.entries(CELLS)) {
+  // The tallest first, so that the rows are full.
+  for (const [name, cell] of Object.entries(CELLS).sort((a, b) => b[1].h - a[1].h)) {
     const [w, h] = [Math.ceil(cell.w * density) + 2, Math.ceil(cell.h * density) + 2];
     if (x + w > WIDE) { x = 0; y += row; row = 0; }
     spots[name] = { x, y, w, h };
@@ -152,31 +151,3 @@ export function SheetProvider({ children }: { children: ReactNode }) {
 }
 
 export const useSheet = () => use(Context)!;
-
-/** The letters of the title font, 52 high around their own middle. */
-const GLYPHS: Record<(typeof LETTERS)[number], string> = {
-  P: 'M21.8-9Q21.8-.2 16 4.2Q10.2 8.6 2.5 8.6L-5.5 8.6L-5.5 16.9L2.5 16.9L2.5 26L-21.8 26L-21.8 16.9L-16.2 16.9L-16.2-16.9L-21.8-16.9L-21.8-26L2-26Q11.7-26 16.8-21.4Q21.8-16.9 21.8-9ZM10.3-8.9Q10.3-12.7 8.2-14.8Q6-16.9 .7-16.9L-5.5-16.9L-5.5-.5L.5-.5Q6-.5 8.2-2.8Q10.3-5.1 10.3-8.9Z',
-  H: 'M27.3 16.9L27.3 26L5.4 26L5.4 16.9L11 16.9L11 4.2L-11 4.2L-11 16.9L-5.4 16.9L-5.4 26L-27.3 26L-27.3 16.9L-21.7 16.9L-21.7-16.9L-27.3-16.9L-27.3-26L-5.4-26L-5.4-16.9L-11-16.9L-11-4.9L11-4.9L11-16.9L5.4-16.9L5.4-26L27.3-26L27.3-16.9L21.7-16.9L21.7 16.9Z',
-  Y: 'M25.3-26L25.3-16.9L20.8-16.9L5.7 5.7L5.7 16.9L14.2 16.9L14.2 26L-13 26L-13 16.9L-5 16.9L-5 5.6L-20.6-16.9L-25.3-16.9L-25.3-26L-3.8-26L-3.8-16.9L-8.1-16.9L.6-3.8L1.1-3.8L9.8-16.9L4.8-16.9L4.8-26Z',
-  S: 'M19.6 10.2Q19.6 18.3 14.2 22.6Q8.7 26.8-.8 26.8Q-6.1 26.8-11.3 25.4Q-16.6 24.1-19.6 21.4L-18 8.5L-9.4 9.3L-9.5 15.6Q-6.8 17-4.9 17.3Q-3 17.6-1.6 17.6Q2.6 17.6 5.4 16.5Q8.1 15.4 8.1 11.5Q8.1 7.2 4.9 5.7Q1.7 4.2-2.6 3.4Q-6.4 2.8-10.2 1.6Q-14 .3-16.6-2.5Q-19.1-5.4-19.1-11Q-19.1-19.7-13.2-23.2Q-7.3-26.8-.2-26.8Q4.9-26.8 9.5-25.2Q14.2-23.7 16.6-21L17.1-9.8L8.6-9L7.8-15Q5.8-16.4 3.8-16.9Q1.8-17.4-.2-17.4Q-3.4-17.4-5.5-16.2Q-7.6-15.1-7.6-12.3Q-7.6-9-4.9-7.8Q-2.2-6.5 1.4-5.7Q4.6-5 8.8-3.9Q13.1-2.7 16.4 .4Q19.6 3.6 19.6 10.2Z',
-  I: 'M11 16.9L11 26L-11 26L-11 16.9L-5.4 16.9L-5.4-16.9L-11-16.9L-11-26L11-26L11-16.9L5.4-16.9L5.4 16.9Z',
-};
-const shapes = LETTERS.map((l) => path(GLYPHS[l]));
-const GRAIN = 'M-22 -18Q-6 -22 22 -17M-23 19Q2 15 23 20M-23 2Q-19 0 -15 2';
-
-function Block({ letter }: { letter: number }) {
-  const h = BLOCK / 2;
-  return (
-    <Group>
-      <BarShade x={-h} y={-h} w={BLOCK} h={BLOCK} r={4} />
-      <RoundedRect x={-h} y={-h} width={BLOCK} height={BLOCK} r={4} color="#3a2015" />
-      <RoundedRect x={-h + 1.5} y={-h + 1.5} width={BLOCK - 3} height={BLOCK - 3} r={3}>
-        <LinearGradient start={vec(0, -h)} end={vec(0, h)} colors={C.walnut} />
-      </RoundedRect>
-      <Path path={GRAIN} style="stroke" strokeWidth={1.1} strokeCap="round" color="rgba(28,13,6,0.45)" />
-      <RoundedRect x={-h + 5} y={-h + 5} width={BLOCK - 10} height={BLOCK - 10} r={3} style="stroke" strokeWidth={1.2} color="rgba(246,220,147,0.4)" />
-      <Path path={shapes[letter]} transform={[{ translateY: 1.8 }, { scale: 0.7 }]} color="rgba(28,13,6,0.6)" />
-      <Path path={shapes[letter]} transform={[{ scale: 0.7 }]} color="#f8e7c1" />
-    </Group>
-  );
-}
