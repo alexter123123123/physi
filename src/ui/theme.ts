@@ -26,6 +26,7 @@ export const C = {
   funnel: ['#8fd3b4', '#2f8a68', '#14503a'],
   magnet: ['#e0634a', '#b03522', '#6e1c10'],
   portal: ['#e6f7ff', '#4fa6dc', '#1c4f86'],
+  portal2: ['#fff6dd', '#f0a030', '#8f4a0c'],
   red: '#a8321f',
   redLight: '#ea7a5d',
   shadow: 'rgba(43,36,19,0.42)',

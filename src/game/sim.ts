@@ -908,7 +908,7 @@ export class Sim {
         this.passed.delete(body);
         body.setLinearVelocity(new Vec2(out.x * speed, out.y * speed));
         body.setAwake(true);
-        this.events.push({ type: 'warp' });
+        this.events.push({ type: 'warp', pair: i >> 1 });
         if (!this.copiers.length) this.warps++; // a line and a teleport together may go round as long as they like
         break;
       }

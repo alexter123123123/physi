@@ -62,6 +62,7 @@ export const CROPS: Record<number, [x: number, y: number, width: number]> = {
   95: [90, 685, 300], // Potholes
   92: [15, 566, 365], // Return to Sender
   96: [0, 18, 360], // Three Left Feet
+  97: [55, 905, 265], // Sorry, Taken
 };
 
 /** Height divided by width. The last level of a chapter with an odd number of levels has a row of its own, so its picture is wide. */

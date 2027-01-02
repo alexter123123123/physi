@@ -59,7 +59,7 @@ export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper
           <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Nail r={p.small ? MARBLE_RADIUS : undefined} /></Group>
         ))}
         {level.balloons?.map((p, i) => <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }]}><Peg /></Group>)}
-        {level.rings?.map((r, i) => <Group key={i} transform={[{ translateX: r.x }, { translateY: r.y }, { rotate: (r.angle * Math.PI) / 180 }]}><Ring /></Group>)}
+        {level.rings?.map((r, i) => <Group key={i} transform={[{ translateX: r.x }, { translateY: r.y }, { rotate: (r.angle * Math.PI) / 180 }]}><Ring second={i > 1} /></Group>)}
         {level.magnets?.map((m, i) => <Group key={i} transform={[{ translateX: m.x }, { translateY: m.y }, { rotate: (m.angle * Math.PI) / 180 }]}><MagnetField /><Magnet /></Group>)}
         {level.copiers?.map((c, i) => <Group key={i} transform={[{ translateX: c.x }, { translateY: c.y }, { rotate: (c.angle * Math.PI) / 180 }]}><Copier width={c.width} /></Group>)}
         {level.sizers?.map((s, i) => <Group key={i} transform={spin(s)}><Sizer /></Group>)}
@@ -73,7 +73,7 @@ export const Backdrop = memo(function Backdrop({ level, area, scale, claw, paper
   );
 });
 
-type MachineProps = { level: Level; scene: Scene; sheet: Sprites; /** Turns the belts. */ flow?: SharedValue<number>; /** Lights the teleports. */ flash?: SharedValue<number> };
+type MachineProps = { level: Level; scene: Scene; sheet: Sprites; /** Turns the belts. */ flow?: SharedValue<number>; /** Lights the teleports, each pair by itself. */ flash?: readonly SharedValue<number>[] };
 
 /** The parts of the scene that can move, except the ball. */
 export const Machine = memo(function Machine({ level, scene, sheet, flow, flash }: MachineProps) {
@@ -84,7 +84,7 @@ export const Machine = memo(function Machine({ level, scene, sheet, flow, flash 
       {level.buttons?.map((b, i) => <Button key={i} level={level} spot={b} index={i} pressed={scene.pressed} />)}
       {level.doors?.map((d, i) => <Door key={i} spot={d} index={i} standing={scene.standing} />)}
       {level.panes?.map((p, i) => <Pane key={i} spot={p} index={i} broken={scene.broken} />)}
-      {flash && level.rings?.map((r, i) => <Group key={i} transform={[{ translateX: r.x }, { translateY: r.y }, { rotate: (r.angle * Math.PI) / 180 }]}><RingFlash flash={flash} /></Group>)}
+      {flash && level.rings?.map((r, i) => <Group key={i} transform={[{ translateX: r.x }, { translateY: r.y }, { rotate: (r.angle * Math.PI) / 180 }]}><RingFlash flash={flash[i >> 1]} second={i > 1} /></Group>)}
       {level.seesaw && <Seesaw {...level.seesaw} tilt={scene.tilt} />}
       {level.hoists?.map((h, i) => <HoistBack key={i} hoist={h} sunk={scene.sunk} index={i} />)}
       {level.levers?.map((l, i) => <Lever key={i} {...l} turned={scene.turned} index={i} />)}

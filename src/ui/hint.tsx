@@ -28,14 +28,14 @@ const SIDES: Partial<Record<ToolKind, string>> = {
 const LOOSE_BELT = { x: 0, y: 0, width: BELT.tool };
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
 
-type Props = { spot: Spot; kind: ToolKind; sheet: Sheet; /** From 0 to 1 as it settles onto the paper. */ arrive: SharedValue<number>; /** Whether the tool lies there: as it should, turned wrongly, or not at all. */ fit: 'yes' | 'turn' | 'no' };
+type Props = { spot: Spot; kind: ToolKind; sheet: Sheet; /** A teleport of the second pair. */ second: boolean; /** From 0 to 1 as it settles onto the paper. */ arrive: SharedValue<number>; /** Whether the tool lies there: as it should, turned wrongly, or not at all. */ fit: 'yes' | 'turn' | 'no' };
 
 /**
  * The tool as a pale drawing with an ink line and four brass corners around it. A tool is drawn as it is, not as a plain box, so that which way up can be seen:
  * a bowling ball and a balloon have the same outline, and a player once had the whole answer with the two swapped.
  * It goes when the tool lies there. When that is only turned wrongly, the line stays on top of it, with the arrows of the turning knob.
  */
-export const HintSpot = memo(function HintSpot({ spot: { x, y, angle }, kind, sheet, arrive, fit }: Props) {
+export const HintSpot = memo(function HintSpot({ spot: { x, y, angle }, kind, sheet, second, arrive, fit }: Props) {
   const still = useReducedMotion();
   const right = useSharedValue(fit === 'yes' ? 1 : 0);
   useEffect(() => { right.value = withTiming(fit === 'yes' ? 1 : 0, { duration: 180, reduceMotion: ReduceMotion.Never }); }, [fit, right]);
@@ -52,7 +52,7 @@ export const HintSpot = memo(function HintSpot({ spot: { x, y, angle }, kind, sh
     <Group transform={[{ translateX: x }, { translateY: y }]} opacity={opacity}>
       <Group transform={[{ rotate: (angle * Math.PI) / 180 }]}>
         <Group transform={settle}>
-          {fit !== 'turn' && <Group opacity={0.5}><Picture kind={kind} sheet={sheet} /></Group>}
+          {fit !== 'turn' && <Group opacity={0.5}><Picture kind={kind} sheet={sheet} second={second} /></Group>}
           <Path path={lines} style="stroke" strokeWidth={5} strokeCap="round" strokeJoin="round" color={C.slip} />
           <Path path={lines} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" color={C.ink} />
         </Group>
@@ -80,7 +80,7 @@ function Corner({ x, y, sx, sy, gap }: { x: number; y: number; sx: number; sy: n
   );
 }
 
-function Picture({ kind, sheet }: { kind: ToolKind; sheet: Sheet }) {
+function Picture({ kind, sheet, second }: { kind: ToolKind; sheet: Sheet; second: boolean }) {
   const still = useSharedValue(0);
   switch (kind) {
     case 'trampoline': return <Trampoline sag={still} />;
@@ -88,7 +88,7 @@ function Picture({ kind, sheet }: { kind: ToolKind; sheet: Sheet }) {
     case 'iron': return <Iron turn={still} />;
     case 'balloon': return <Balloon />;
     case 'fan': return <Fan spin={still} />;
-    case 'ring': return <Ring />;
+    case 'ring': return <Ring second={second} />;
     case 'belt': return <Belt sheet={sheet} spot={LOOSE_BELT} flow={still} />;
     case 'magnet': return <Magnet />;
     case 'copier': return <Copier width={COPIER.tool} />;

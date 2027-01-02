@@ -193,9 +193,10 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
   const basketY = level.basket.y;
   const marker = useDerivedValue(() => withTiming(basketHidden(basketY, camera.y.value) ? 1 : 0, { duration: 180 }) as number);
 
+  const second = level.rings?.length === 2;
   const sprite = (t: ToolState, on: boolean, fixed: boolean) => (
     <ToolSprite
-      key={t.id} sheet={sheet} tool={t} sag={run.sag} flow={flow} flash={run.flash} reach={reaches.tools[t.id]} standing={run.scene.standing} broken={run.scene.broken}
+      key={t.id} sheet={sheet} tool={t} sag={run.sag} flow={flow} flash={run.flash[second ? 1 : 0]} second={second} reach={reaches.tools[t.id]} standing={run.scene.standing} broken={run.scene.broken}
       nail={phase === 'edit' && (on || held?.id === t.id)} docked={!on && held?.id !== t.id} view={fixed ? camera.y : undefined}
     />
   );
@@ -238,7 +239,7 @@ export function GameScreen({ level, done, had, helped, onHelp, onWon, onMenu, on
               })}
               {phase === 'edit' && tip.shown.map((i) => {
                 const [spot, { kind }] = [level.solution[i], level.tools[i]];
-                return <HintSpot key={i} spot={spot} kind={kind} sheet={sheet} arrive={moves.arrive[i]} fit={fits(spot, kind, placed)} />;
+                return <HintSpot key={i} spot={spot} kind={kind} sheet={sheet} second={second} arrive={moves.arrive[i]} fit={fits(spot, kind, placed)} />;
               })}
               {tip.offered && <StarDust sheet={sheet} at={level.solution[tip.shown[0]]} go={moves.spark} />}
               <Puffs sheet={sheet} fx={run.fx} basket={level.basket} burst={run.burst} />
@@ -399,10 +400,10 @@ function useFlow(on: boolean) {
 
 const LOOSE_BELT = { x: 0, y: 0, width: BELT.tool };
 
-type SpriteProps = { sheet: Sheet; tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; reach?: Wind; standing: SharedValue<number[]>; broken: SharedValue<number[]>; nail: boolean; /** In the tray. */ docked: boolean; view?: SharedValue<number> };
+type SpriteProps = { sheet: Sheet; tool: ToolState; sag: SharedValue<number>; flow: SharedValue<number>; flash: SharedValue<number>; /** A teleport of the second pair: the board has two of its own. */ second: boolean; reach?: Wind; standing: SharedValue<number[]>; broken: SharedValue<number[]>; nail: boolean; /** In the tray. */ docked: boolean; view?: SharedValue<number> };
 
 /** `view` is given for a tool drawn above the bench, which does not slide with the board: in the tray or in the hand. */
-function ToolSprite({ sheet, tool, sag, flow, flash, reach, standing, broken, nail, docked, view }: SpriteProps) {
+function ToolSprite({ sheet, tool, sag, flow, flash, second, reach, standing, broken, nail, docked, view }: SpriteProps) {
   const { kind } = tool;
   const loose = comesLoose(kind);
   const transform = useDerivedValue(() => [
@@ -416,8 +417,8 @@ function ToolSprite({ sheet, tool, sag, flow, flash, reach, standing, broken, na
       {kind === 'trampoline' && <Trampoline sag={sag} />}
       {kind === 'plank' && <Plank />}
       {kind === 'belt' && <Belt sheet={sheet} spot={LOOSE_BELT} flow={flow} />}
-      {kind === 'ring' && <Ring />}
-      {kind === 'ring' && <RingFlash flash={flash} />}
+      {kind === 'ring' && <Ring second={second} />}
+      {kind === 'ring' && <RingFlash flash={flash} second={second} />}
       {kind === 'magnet' && !docked && <MagnetField />}
       {kind === 'magnet' && <Magnet />}
       {kind === 'copier' && <Copier width={COPIER.tool} />}

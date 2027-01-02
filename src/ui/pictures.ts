@@ -53,4 +53,5 @@ export const PICTURES: Record<number, { real: number; drawn: number } | undefine
   95: { real: require('../../assets/levels/95.jpg'), drawn: require('../../assets/levels/95-line.png') },
   92: { real: require('../../assets/levels/92.jpg'), drawn: require('../../assets/levels/92-line.png') },
   96: { real: require('../../assets/levels/96.jpg'), drawn: require('../../assets/levels/96-line.png') },
+  97: { real: require('../../assets/levels/97.jpg'), drawn: require('../../assets/levels/97-line.png') },
 };

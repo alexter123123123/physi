@@ -201,29 +201,29 @@ export function Pane({ spot, index, broken }: { spot: Wood; index: number; broke
   );
 }
 
-/** A teleport around its own centre, facing up. The light in front of it shows which way things come out. */
-export function Ring() {
+/** A teleport around its own centre, facing up. The light in front of it shows which way things come out. A second pair is amber: what goes in at one colour comes out at the same. */
+export function Ring({ second = false }: { second?: boolean }) {
   const { width: w, height: h, opening } = RING;
   return (
     <Group>
       <Path path={`M${-opening / 2} -4L${-opening / 2 - 5} -34H${opening / 2 + 5}L${opening / 2} -4Z`}>
-        <LinearGradient start={vec(0, -4)} end={vec(0, -34)} colors={['rgba(64,154,214,0.5)', 'rgba(64,154,214,0)']} />
+        <LinearGradient start={vec(0, -4)} end={vec(0, -34)} colors={second ? ['rgba(240,160,48,0.55)', 'rgba(240,160,48,0)'] : ['rgba(64,154,214,0.5)', 'rgba(64,154,214,0)']} />
       </Path>
       <Oval rect={rect(-w / 2 + 2, -h / 2, w, h + 9)} color="rgba(43,36,19,0.22)" />
       <Oval rect={rect(-w / 2, -h / 2 - 3, w, h + 6)}><LinearGradient start={vec(0, -h / 2 - 3)} end={vec(0, h / 2 + 3)} colors={C.forged} /></Oval>
-      <Oval rect={rect(-opening / 2, -h / 2, opening, h - 1)}><RadialGradient c={vec(0, 0)} r={opening / 2} colors={C.portal} /></Oval>
+      <Oval rect={rect(-opening / 2, -h / 2, opening, h - 1)}><RadialGradient c={vec(0, 0)} r={opening / 2} colors={second ? C.portal2 : C.portal} /></Oval>
       <Path path="M-16 -1Q-4 -6 8 -2.5M16 0Q4 5 -9 1.8" style="stroke" strokeWidth={2} strokeCap="round" color="rgba(255,255,255,0.85)" />
     </Group>
   );
 }
 
 /** The light when something goes through. Without it a ball that is suddenly somewhere else is easy to lose. */
-export function RingFlash({ flash }: { flash: SharedValue<number> }) {
+export function RingFlash({ flash, second = false }: { flash: SharedValue<number>; second?: boolean }) {
   const half = RING.opening / 2;
   return (
     <Group opacity={flash}>
       <Path path={`M${-half} -2L${-half - 12} -58H${half + 12}L${half} -2Z`}>
-        <LinearGradient start={vec(0, -2)} end={vec(0, -58)} colors={['rgba(255,255,255,0.95)', 'rgba(120,200,245,0)']} />
+        <LinearGradient start={vec(0, -2)} end={vec(0, -58)} colors={['rgba(255,255,255,0.95)', second ? 'rgba(250,190,90,0)' : 'rgba(120,200,245,0)']} />
       </Path>
       <Oval rect={rect(-half, -RING.height / 2, half * 2, RING.height - 1)} color="#ffffff" />
     </Group>

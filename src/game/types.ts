@@ -143,7 +143,7 @@ export type SimEvent =
   | { type: 'tick'; speed: number }
   | { type: 'star'; index: number }
   | { type: 'press'; index: number }
-  | { type: 'warp' }
+  | { type: 'warp'; /** 0 for the blue teleports, 1 for a second pair. */ pair: number }
   | { type: 'copy'; x: number; y: number }
   /** Gravity turned over. */
   | { type: 'flip'; up: boolean }

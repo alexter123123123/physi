@@ -45,7 +45,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
   const sag = useMemo(() => makeMutable(0), []);
   const burst = useMemo(() => makeMutable(0), []);
   /** Lights up the teleports when something goes through. */
-  const flash = useMemo(() => makeMutable(0), []);
+  const flash = useMemo(() => [makeMutable(0), makeMutable(0)] as const, []);
   const dip = useMemo(() => makeMutable(0), []);
 
   const fx = useMemo(() => makeEffects(), []);
@@ -94,7 +94,7 @@ export function useRun(level: Level, camera: Camera, feedback: Feedback, onTry: 
       // A sparkle at the button and at everything it switches, at the same moment.
       for (const p of [level.buttons![e.index], ...(level.doors ?? []).filter((d) => d.button === e.index), ...(level.belts ?? []).filter((b) => b.button === e.index)]) show.puff('twin', { x: p.x, y: p.y, nx: 0, ny: -1 }, 1, born);
     } else if (e.type === 'warp') {
-      flash.value = withSequence(withTiming(1, { duration: 0 }), withTiming(0, { duration: 320 }));
+      flash[e.pair ? 1 : 0].value = withSequence(withTiming(1, { duration: 0 }), withTiming(0, { duration: 320 }));
       feedback.whoosh();
     } else if (e.type === 'copy') {
       feedback.pop();
