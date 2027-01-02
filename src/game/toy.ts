@@ -32,6 +32,7 @@ const SOFTEST = 60; // below this speed nothing bounces
 const TAP = 0.25; // seconds
 const ROLLING = 0.06; // a ball does not roll forever on a level floor
 const EASY = 0.012; // the same once the phone is tilted
+const SLOW = 30; // below this speed, what hangs on a rope or a balloon is held back more, so it does not swing forever
 const STIR = 0.03 * GRAVITY; // the pull has to change this much to wake what lies still
 
 export type Kind = 'letter' | 'ball' | 'iron' | 'bead' | 'tile' | 'crate' | 'deck' | 'balloon' | 'board';
@@ -144,8 +145,8 @@ const WEIGHT: Record<Exclude<Kind, 'board'>, number> = { letter: 0.6, ball: 1, i
 const BOUNCE: Record<Exclude<Kind, 'board'>, number> = { letter: 0.12, ball: 0.58, iron: 0.12, bead: 0.1, tile: 0.05, crate: 0.1, deck: 0.05, balloon: 0.45 };
 const GRIP: Record<Exclude<Kind, 'board'>, number> = { letter: 0.5, ball: 0.6, iron: 0.4, bead: 0.2, tile: 0.3, crate: 0.45, deck: 0.6, balloon: 0.3 };
 const RADIUS: Partial<Record<Kind, number>> = { ball: BALL_RADIUS, iron: IRON_RADIUS, bead: BEAD, balloon: BALLOON_RADIUS };
-/** Shelves are smooth enough for the letters to slide when the phone is tilted by 12 degrees. */
-const SHELF_GRIP = 0.1;
+/** Shelves are smooth enough for the letters to slide when the phone is tilted by 8 degrees. */
+const SHELF_GRIP = 0.05;
 const RAD = Math.PI / 180;
 
 /** How large a thing is. `r` is 0 for a block. */
@@ -180,7 +181,7 @@ export function makeToy(plan: Plan, room: Room, calm = false): Toy {
     if (t.kind === 'balloon') { b.falls = -1.1; b.drag = 3; }
     return b;
   });
-  for (const rope of ropes) loose[rope.from].drag = Math.max(loose[rope.from].drag, 0.35); // ropes rub where they are tied
+  for (const rope of ropes) loose[rope.from].drag = Math.max(loose[rope.from].drag, 0.65); // ropes rub where they are tied
   const turning = boards.map((b) => {
     const weight = b.parts.reduce((sum, p) => sum + p.weight, 0);
     const out = body(b.x, b.y, 0, b.parts.reduce((sum, p) => sum + p.weight * ((p.w ** 2 + p.h ** 2) / 12 + p.x ** 2 + p.y ** 2), 0), b.turn * RAD);
@@ -195,8 +196,8 @@ export function makeToy(plan: Plan, room: Room, calm = false): Toy {
   const bodies = [...loose, ...turning, body(0, 0, 0, 0)];
   const parts = [
     // The floor, the ceiling and the walls: thick, and as long as the room, so nothing finds a way around them.
-    part(ground, BOARD.width / 2, floor + 100, wide + 400, 200, 0.1, 0.12),
-    part(ground, BOARD.width / 2, room.top - 100, wide + 400, 200, 0.1, 0.12),
+    part(ground, BOARD.width / 2, floor + 100, wide + 400, 200, 0.1, 0.07),
+    part(ground, BOARD.width / 2, room.top - 100, wide + 400, 200, 0.1, 0.07),
     part(ground, room.left - 100, floor - tall / 2, 200, tall + 400, 0.1, 0.2),
     part(ground, room.right + 100, floor - tall / 2, 200, tall + 400, 0.1, 0.2),
     ...wood.map((w) => part(ground, w.x, w.y, w.width, w.height ?? SHELF_THICKNESS, 0.1, SHELF_GRIP, (w.angle ?? 0) * RAD, 0, WOOD)),
@@ -431,7 +432,7 @@ function step(toy: Toy, events: ToyEvent[]) {
   for (let i = 0; i < loose; i++) {
     const b = bodies[i];
     if (!b.im) continue;
-    if (b.drag) { const keep = 1 - b.drag * STEP; b.vx *= keep; b.vy *= keep; b.spin *= keep; }
+    if (b.drag) { const keep = 1 - (Math.abs(b.vx) + Math.abs(b.vy) < SLOW ? b.drag + 1.5 : b.drag) * STEP; b.vx *= keep; b.vy *= keep; b.spin *= keep; }
     b.vx += gx * b.falls * STEP;
     b.vy += gy * b.falls * STEP;
     b.over = false;
@@ -852,8 +853,8 @@ export function letGo(toy: Toy) {
   let above = Math.hypot(b.vx, b.vy) < 250;
   for (let i = 0; i < pairs.length; i++) {
     const pair = pairs[i];
-    pair.t.push = pair.t.rub = pair.t.roll = pair.o.push = pair.o.rub = pair.o.roll = 0;
     const { A, B } = pair;
+    if (A.body === held.body || B.body === held.body) pair.t.push = pair.t.rub = pair.t.roll = pair.o.push = pair.o.rub = pair.o.roll = 0;
     if (A.what !== WOOD || B.body !== held.body || pair.a.im) continue;
     const u = Math.abs((B.x - A.x) * A.c + (B.y - A.y) * A.s);
     const v = (B.y - A.y) * A.c - (B.x - A.x) * A.s;

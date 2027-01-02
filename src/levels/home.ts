@@ -52,7 +52,7 @@ const topShelf: Scene = {
     return {
       bob: 347,
       wood: [{ x: (left + 304) / 2, y, width: 304 - left }],
-      basket: { x: 36, y: FLOOR - BARREL.bottom },
+      basket: { x: 46, y: FLOOR - BARREL.bottom },
       things: [
         ...letters((i) => ({ x: 32 + i * 60, y: y - T - HALF })),
         { kind: 'ball', ...seat }, ball(372, FLOOR - 2 * CRATE - BALL_RADIUS), ball(338),

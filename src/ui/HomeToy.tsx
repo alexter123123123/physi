@@ -26,8 +26,7 @@ import type { HomeScene } from './useHomeScene';
 
 const KNOCK_GAP = 0.08; // seconds between two sounds
 const STEADY = 0.012; // see usePlayer
-const WIDEST = 210; // board units from the middle to a wall. A wider screen gets posts at the sides
-const LOW = 440; // the room is never lower than this, or the scenes do not fit
+const LOW = 440; // the room is never lower than this, or the scenes do not fit. A wider screen than that gets posts at the sides
 const ABOVE = 5; // points between the status bar or the Dynamic Island and the ceiling
 const SHADE = 5.4; // how far a shadow falls
 const RAD = Math.PI / 180;
@@ -73,7 +72,7 @@ export const HomeToy = memo(function HomeToy({ scene, mirror, set, light, width,
   const scale = Math.min(width / BOARD.width, (height - safeTop - ABOVE) / LOW);
   const half = width / scale / 2;
   const area = useMemo(() => ({ left: BOARD.width / 2 - half, right: BOARD.width / 2 + half, top: BOARD.height - height / scale, bottom: BOARD.height }), [half, height, scale]);
-  const room = useMemo<Room>(() => ({ left: Math.max(area.left, BOARD.width / 2 - WIDEST), right: Math.min(area.right, BOARD.width / 2 + WIDEST), top: area.top + (safeTop + ABOVE) / scale }), [area, safeTop, scale]);
+  const room = useMemo<Room>(() => ({ left: 0, right: BOARD.width, top: area.top + (safeTop + ABOVE) / scale }), [area, safeTop, scale]);
   const plan = useMemo(() => planOf(scene, room, mirror), [mirror, room, scene]);
   const { name } = SCENES[scene];
 
