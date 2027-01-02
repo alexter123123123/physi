@@ -24,7 +24,7 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
   more than 30 units from one row to the next, the new place is shown at once.
 - **Draw still things once.** `Backdrop` turns paper, shelves and hooks into one picture. Only `Machine` is drawn again in each frame.
 - **Stamp, do not draw.** Everything that comes in numbers or changes shape in every frame (dominoes, marbles, belts, air, fire, dust,
-  the letters and balls at home) is drawn once, at the start, onto one sheet: `src/ui/sheet.tsx`. `Sprites` then only places copies.
+  everything loose at home) is drawn once, at the start, onto one sheet: `src/ui/sheet.tsx`. `Sprites` then only places copies.
   New paths in every frame made an iPhone stutter.
 - **Things at rest cost nothing.** `usePlayer` tells a drawing only about parts that moved. Every shared value that changes runs all the
   functions that depend on it, on the thread that draws.
@@ -41,8 +41,14 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 - **Build the party before it is needed.** It is made while a level is still dark and kept hidden. All confetti is one `Atlas`.
 - **Effects follow the clock of the run.** They live in `src/ui/effects.tsx`. `usePlayer` fills in where the ball was and how hot it is.
 - **The home screen has a physics engine of its own**, `src/game/toy.ts`, because nobody knows what the player will throw. It works like the
-  one of the levels (contacts, friction, piles, a hinge) but is written for these few things only. It runs on the thread that draws and takes
-  about 0.3 milliseconds a picture, and nothing when all lies still. A bowling ball and a seesaw in both engines give the same throw.
+  one of the levels (contacts, friction, piles, hinges, ropes) but is written for these few kinds of things only. It runs on the thread that
+  draws. A picture takes 0.3 to 1.5 milliseconds in the iPhone's engine on a computer, about 2 at worst (the hourglass while it is turned over),
+  and nothing when all lies still. Only pairs that are close are looked at, and the list is made again when something has moved 12 units.
+- **The tilt** is in `src/game/tilt.ts`. The sensor is read as it comes, without rounding, and smoothed over 30 milliseconds. Small angles count
+  up to 1.6 times as much. Up to 6 degrees of a crooked hand at the start count as straight. In a browser, which has no sensor,
+  `/?scene=3&tilt=12&mirror=1&hour=21&set=1` opens one scene and `physi.tilt(25)` in the console tilts it (`src/ui/homeTest.ts`).
+- **A new scene for the home screen** is one more entry in `SCENES`, built from the floor up, so that it fits rooms from 440 to 610 units high.
+  `src/game/toy.test.ts` runs each in four rooms, both ways round, tilts it, turns it over and throws things about. Say there what its show is.
 - **In code that runs in every picture**, no `const [a, b] = [x, y]` and no `for (const x of list)`. The iPhone's engine is seven times faster without.
 - **The tip has its star, lamp and slip as plain views above the board**, because the star has to fly over both. They only move, turn and fade. Reanimated drops even a fade when Reduce Motion is on,
   so `ease` in `Tip.tsx` asks it not to, and everything that moves asks for Reduce Motion itself.
@@ -67,7 +73,7 @@ Matter.js, used in [Expo's own tutorial][em], was the other candidate. Its last 
 | `src/game` | Physics, sizes, placement rules |
 | `src/levels` | One file per chapter |
 | `src/app` | The screens, by Expo Router: home, settings, chapters, one chapter, one level |
-| `src/ui` | What the screens show: art, sound, touch. `gadgets.tsx` draws the objects of chapters 3, 5 and 6, `Flood.tsx` the water and ice, `crowds.tsx` everything there is many of |
+| `src/ui` | What the screens show: art, sound, touch. `gadgets.tsx` draws the objects of chapters 3, 5 and 6, `Flood.tsx` the water and ice, `crowds.tsx` everything there is many of. The home screen is `HomeScreen.tsx` (the buttons), `HomeToy.tsx` (what moves), `HomeWall.tsx` (what does not) and `homeStamps.tsx` (the stamps) |
 | `scripts` | Level checker, sound maker, pictures for the menu. `browser.mjs` serves the web version to those that take pictures |
 
 [db]: https://expo.dev/blog/doodle-brawl-drawn-in-code
